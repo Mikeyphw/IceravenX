@@ -11,8 +11,8 @@ import tempfile
 import urllib.request
 import zipfile
 
-VERSION = '9.7.1'
-SHA256 = 'acd53f1edaf02f1a8ff99879f8a34b302661a057d9b063ae9e35b552f804d20a'
+VERSION = '9.5.0'
+SHA256 = '553c78f50dafcd54d65b9a444649057857469edf836431389695608536d6b746'
 URL = f'https://services.gradle.org/distributions/gradle-{VERSION}-bin.zip'
 MAX_BYTES = 512 * 1024 * 1024
 

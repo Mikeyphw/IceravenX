@@ -69,3 +69,5 @@ Memory pressure; inactive-tab eligibility/protection; extension diagnostics; obs
 Audit every promise; exact hooks and lifecycle; unsupported version and isolation; intent/application identity; private/credential and URL safety; extension permission/bridge security; migration/corruption/process death; portrait/landscape/accessibility; performance; Core-only/Web-only/combined; disable/uninstall; exact APK/XPI; required CI/CI24 reconciliation; actual device acceptance; signing/release checks; documentation and compatibility matrix. Independent source, package, native, hosted, device and release gates. No public release without separate authorization.
 
 M00-HF02: correct API 37.0 SDK package identity in both required workflows and hosted verification; preserve full CI24 aggregation. Hosted/device acceptance remains pending.
+
+M00-HF03: consolidated HookLab-based SDK package XML verification, explicit API 37.0 Gradle DSL and compatible hosted toolchain. Retain required CI/CI24 IDs and gates. Hosted/device acceptance pending.

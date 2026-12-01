@@ -57,7 +57,7 @@ def check_components(root, doc):
         for name in ('tools/gradle_hosted.py','tools/jvm_evidence.py','gradle.properties'):
             p=root/name; require(p.is_file() and not p.is_symlink() and p.stat().st_size>0, f'Core missing {name}')
         hosted=(root/'tools/gradle_hosted.py').read_text()
-        require("VERSION = '9.7.1'" in hosted and "SHA256 = 'acd53f1edaf02f1a8ff99879f8a34b302661a057d9b063ae9e35b552f804d20a'" in hosted,'unpinned Gradle distribution')
+        require("VERSION = '9.5.0'" in hosted and "SHA256 = '553c78f50dafcd54d65b9a444649057857469edf836431389695608536d6b746'" in hosted,'unpinned Gradle distribution')
         require(any((root/p).is_file() for p in ('settings.gradle','settings.gradle.kts')),'missing Gradle settings')
         require(any((root/p).is_file() for p in ('app/build.gradle','app/build.gradle.kts')),'missing app build file')
         require((root/'app/src/main/AndroidManifest.xml').is_file(),'missing Android manifest')
