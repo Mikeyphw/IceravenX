@@ -16,8 +16,8 @@ class SDKVerificationTests(unittest.TestCase):
         self.manager = self.sdk / 'cmdline-tools/22.0/bin/sdkmanager'
         self.file(self.manager, f'#!{sys.executable}\nprint("22.0")\n', 0o755)
         self.file(self.manager.parent.parent / 'source.properties', 'Pkg.Revision=22.0\n')
-        self.platform = self.sdk / 'platforms/android-37'
-        self.file(self.platform / 'source.properties', 'AndroidVersion.ApiLevel=37\n')
+        self.platform = self.sdk / 'platforms/android-37.0'
+        self.file(self.platform / 'source.properties', 'AndroidVersion.ApiLevel=37\nAndroidVersion.MinorApiLevel=0\nPkg.Path=platforms;android-37.0\n')
         self.file(self.platform / 'android.jar', 'controlled fixture')
         self.build = self.sdk / 'build-tools/37.0.0'
         self.file(self.build / 'source.properties', 'Pkg.Revision=37.0.0\n')
@@ -69,6 +69,28 @@ class SDKVerificationTests(unittest.TestCase):
         self.file(self.platform / 'source.properties', 'AndroidVersion.ApiLevel=36\n')
         self.reject('platform API level')
 
+    def test_legacy_integer_directory_refused(self):
+        self.platform.rename(self.sdk / 'platforms/android-37')
+        self.reject('missing SDK package metadata')
+
+    def test_other_minor_directory_refused(self):
+        self.platform.rename(self.sdk / 'platforms/android-37.1')
+        self.reject('missing SDK package metadata')
+
+    def test_wrong_platform_package_identity(self):
+        self.file(self.platform / 'source.properties',
+                  'AndroidVersion.ApiLevel=37\nPkg.Path=platforms;android-37.1\n')
+        self.reject('package identity')
+
+    def test_wrong_minor_api_metadata(self):
+        self.file(self.platform / 'source.properties',
+                  'AndroidVersion.ApiLevel=37\nAndroidVersion.MinorApiLevel=1\n')
+        self.reject('minor API level')
+
+    def test_metadata_without_optional_fields(self):
+        self.file(self.platform / 'source.properties', 'AndroidVersion.ApiLevel=37\n')
+        hosted_sdk.verify(self.env)
+
     def test_missing_android_jar(self):
         (self.platform / 'android.jar').unlink()
         self.reject('android.jar missing')
@@ -97,7 +119,8 @@ class SDKWorkflowTests(unittest.TestCase):
                 text = (qa.ROOT / '.github/workflows' / filename).read_text()
                 self.assertEqual(text.count('uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd'), 1)
                 self.assertIn("cmdline-tools-version: '15859902'", text)
-                self.assertIn("packages: 'platforms;android-37 build-tools;37.0.0'", text)
+                self.assertIn(f"packages: '{hosted_sdk.PLATFORM_PACKAGE} build-tools;{hosted_sdk.BUILD_TOOLS}'", text)
+                self.assertNotIn("platforms;android-37 ", text)
                 self.assertNotIn("sdkmanager 'platforms;", text)
                 self.assertLess(text.index('name: Verify exact Android source'), text.index('uses: android-actions/setup-android@'))
                 self.assertLess(text.index('uses: android-actions/setup-android@'), text.index('python -B tools/hosted_sdk.py'))

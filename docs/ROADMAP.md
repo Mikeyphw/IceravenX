@@ -67,3 +67,5 @@ Memory pressure; inactive-tab eligibility/protection; extension diagnostics; obs
 
 ## M11 — Consolidated security and release
 Audit every promise; exact hooks and lifecycle; unsupported version and isolation; intent/application identity; private/credential and URL safety; extension permission/bridge security; migration/corruption/process death; portrait/landscape/accessibility; performance; Core-only/Web-only/combined; disable/uninstall; exact APK/XPI; required CI/CI24 reconciliation; actual device acceptance; signing/release checks; documentation and compatibility matrix. Independent source, package, native, hosted, device and release gates. No public release without separate authorization.
+
+M00-HF02: correct API 37.0 SDK package identity in both required workflows and hosted verification; preserve full CI24 aggregation. Hosted/device acceptance remains pending.
