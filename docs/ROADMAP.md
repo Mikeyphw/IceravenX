@@ -1,6 +1,6 @@
 # IceravenX roadmap v1.0
 
-Status: M00, M07A, M01, M07B, W00 and W01 merged and hosted-qualified. B05 M02 source candidate; 7/15 source milestones including candidate, 6/15 hosted-qualified, 0/15 device-accepted. Automatic native WebExtension bridge remains unavailable pending verified embedder delegation. B05 hosted, signed XPI and device gates pending. Remaining milestones PLANNED. M03 (privacy profiles) and M08 (Tasker) are retired; no indirect reintroduction. Preserve baseline browser security and private browsing boundaries. IDs and denominator remain stable.
+Status: M00, M07A, M01, M07B, W00, W01 and M02 merged and hosted-qualified. B06 M05/W02 source candidate; 9/15 source milestones including candidate, 7/15 hosted-qualified, 0/15 device-accepted. Automatic native WebExtension bridge remains unavailable pending verified embedder delegation. B06 hosted, signed XPI and device gates pending. Remaining milestones PLANNED. M03 (privacy profiles) and M08 (Tasker) are retired; no indirect reintroduction. Preserve baseline browser security and private browsing boundaries. IDs and denominator remain stable.
 
 | Batch | ID | Name | Prerequisites |
 |---|---|---|---|
@@ -51,9 +51,11 @@ B05 source candidate: [implementation, boundaries and device checklist](M02-WORK
 Native tab-store identity; named workspaces/colored groups; automatic grouping; pin/protect; duplicate detection; search/sort; eligible suspension; snapshots/restoration; expiry; recently closed; bulk actions; private workspace access protection; M07B routing; import/export; native interface; persistence/process-death recovery. Test tab lifecycle, protection, restore, private separation, process death and workspace navigation. Do not claim genuine cookie isolation without verified Gecko contexts.
 
 ## M05 — Native appearance and gestures
+B06 source candidate: [implementation and acceptance](B06-APPEARANCE.md). Hosted and device acceptance pending.
 Exact UI hook discovery; toolbar position/height/density/colors/buttons/order; menu ordering/visibility; grid/list/compact tab tray; homepage shortcuts/layout; AMOLED/Material You/custom palettes; toolbar swipes/native gestures/long press; immersive mode; typography/scrolling; desktop-mode site rules; preview and reset. Test portrait/landscape, touch dispatch, accessibility, layout lifecycle and original behavior restoration.
 
 ## W02 — Webpage appearance and gestures
+B06 source candidate: [implementation and acceptance](B06-APPEARANCE.md). Hosted and device acceptance pending.
 Global and site CSS; editor/validation/preview; font scaling/families; color schemes/palettes; touch gestures/configurable actions; element/link inspection and contextual actions; site exceptions; import/export; optional native gesture coordination. Test forms, text selection, scroll, accessibility, permissions and gesture conflicts.
 
 ## M04 — Extension management

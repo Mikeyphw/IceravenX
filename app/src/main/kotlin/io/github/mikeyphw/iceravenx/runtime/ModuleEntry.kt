@@ -93,7 +93,59 @@ class ModuleEntry : XposedModule() {
             val apk = File(app.sourceDir)
             if (!TargetProfile.allowsArtifact(sha256(apk), !app.splitSourceDirs.isNullOrEmpty())) { event("UNSUPPORTED_APK"); return }
             preferences = getRemotePreferences(ConfigCodec.GROUP)
+            // Layout and theme are process-bound. Mid-session edits take effect on a browser restart.
+            val bootAppearance=readConfig()?.takeIf{it.allows(Feature.APPEARANCE)}?.appearance
             val r = HookRegistry(HookInstaller { feature ->
+                if(feature==Feature.APPEARANCE){
+                    val settings=bootAppearance ?: return@HookInstaller null
+                    val methods=HookSpecs.appearance.map{resolve(it,param.classLoader,apk.path) ?: return@HookInstaller null}
+                    val surfaces=AppearanceSurfaces(param.classLoader)
+                    val immersiveMethods=if(settings.immersive)HookSpecs.immersive.map{resolve(it,param.classLoader,apk.path) ?: return@HookInstaller null}else emptyList()
+                    val immersive=if(settings.immersive)ImmersiveAppearance(param.classLoader){registry?.active(feature)==true}else null
+                    val immersiveDispatch=if(immersive!=null)resolve(HookSpecs.workspaceDispatch,param.classLoader,apk.path) ?: return@HookInstaller null else null
+                    val handles=mutableListOf<io.github.libxposed.api.XposedInterface.HookHandle>()
+                    try {
+                        handles+=hook(surfaces.menuConstructor).intercept { chain ->
+                            val args=if(registry?.active(feature)==true)try {
+                                val sections=surfaces.menuSections(chain.args[0],settings)
+                                if(sections===chain.args[0])null else arrayOf(sections,chain.args[1])
+                            }catch(_:Exception){registry?.callbackFailure(feature);null}catch(_:LinkageError){registry?.callbackFailure(feature);null} else null
+                            if(args==null)chain.proceed() else chain.proceed(args)
+                        }
+                        if(immersiveDispatch!=null)handles+=hook(immersiveDispatch).intercept{chain->val original=chain.proceed();try{immersive?.afterDispatch(chain.thisObject)}catch(_:Exception){registry?.callbackFailure(feature)}catch(_:LinkageError){registry?.callbackFailure(feature)};original}
+                        for(method in immersiveMethods) handles+=hook(method).intercept { chain ->
+                            if(method.name!="onResume" && (method.name!="fullScreenChanged\$app" || chain.args.firstOrNull()==true))try{immersive?.leave(chain.thisObject)}catch(_:Exception){registry?.callbackFailure(feature)}catch(_:LinkageError){registry?.callbackFailure(feature)}
+                            val original=chain.proceed()
+                            if(method.name=="onResume")try{immersive?.resume(chain.thisObject)}catch(_:Exception){registry?.callbackFailure(feature)}catch(_:LinkageError){registry?.callbackFailure(feature)}
+                            original
+                        }
+                        for(method in methods) handles += hook(method).intercept { chain ->
+                            val active=registry?.active(feature)==true
+                            // Disabling a gesture before native admission avoids interrupting an already-started gesture.
+                            if(active && method.name=="onSwipeStarted" && settings.traySwipe==AppearanceToggle.OFF) false
+                            else if(active && method.name=="height-3ABfNKs") {
+                                val args=try{surfaces.heightArgs(chain.args,settings)}catch(_:Exception){registry?.callbackFailure(feature);null}
+                                if(args==null)chain.proceed() else chain.proceed(args)
+                            } else {
+                                val original=chain.proceed()
+                                if(!active)original else try {
+                                    when(method.name){
+                                        "buildAction\$app"->{val adjusted=surfaces.longPress(original,settings);surfaces.capture(chain.args.firstOrNull(),adjusted);adjusted}
+                                        "buildEndBrowserActions","buildNavigationActions"->surfaces.reorder(original,settings)
+                                        "getValue"->if(method.declaringClass.name.endsWith("FloatPreference"))surfaces.fontValue(chain.thisObject,chain.args,original,settings) else surfaces.batteryTheme(chain.thisObject,chain.args,original,settings)
+                                        "getActiveSimpleToolbarShortcutKey"->surfaces.activeShortcut(chain.thisObject,original,settings)
+                                        "getBrowserToolbarHeight"->surfaces.compensatedHeight(chain.args,original,settings)
+                                        "getGridItemAspectRatio"->if(original is Float)settings.gridAspect(original)else original
+                                        "acornLightColorScheme","acornDarkColorScheme"->surfaces.palette(original,settings,context.get(),method.name=="acornDarkColorScheme")
+                                        else->settings.override(method.name,original)
+                                    }
+                                }catch(_:Exception){registry?.callbackFailure(feature);original}
+                                catch(_:LinkageError){registry?.callbackFailure(feature);original}
+                            }
+                        }
+                    }catch(e:Throwable){immersive?.disable();handles.asReversed().forEach{try{it.unhook()}catch(_:Exception){}catch(_:LinkageError){}};throw e}
+                    return@HookInstaller HookHandle { immersive?.disable();var failure:Throwable?=null;handles.asReversed().forEach{try{it.unhook()}catch(e:Exception){failure=e}catch(e:LinkageError){failure=e}};failure?.let{throw it} }
+                }
                 if(feature==Feature.WORKSPACES){
                     val methods=listOf(HookSpecs.workspaceDispatch,HookSpecs.workspaceTrayResume,HookSpecs.workspaceTrayDestroy,HookSpecs.appLinks).map{resolve(it,param.classLoader,apk.path) ?: return@HookInstaller null}
                     val runtime=ensureWorkspace(param.classLoader);runtime.admit()

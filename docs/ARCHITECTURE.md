@@ -20,3 +20,6 @@ The independently installable MV2 WebExtension has a nonpersistent background pa
 
 ## B05 workspace ownership
 The exact BrowserStore owns tab identity and engine state. The workspace lease observes serialized native dispatch and the stock tab tray lifecycle, using bounded browser-private metadata for normal groups. The common navigation lease adds one-shot newly created native identity suppression ahead of B03 and M07A. Private workspace UI requires actual unlocked matching mode/page; private metadata never persists. No new exported IPC, Gecko cookie context or WebExtension capability is introduced. See M02-WORKSPACES.md.
+
+## B06 appearance ownership
+Native appearance changes are bound to the startup configuration and exact APK signatures. Stock preference values, menu constructors, native action models and browser-owned private fullscreen remain authoritative. Scoped replacements do not write Fenix preferences. The webpage tool has an independent MV2 permission and document lifecycle, a bounded appearance-only CSS grammar, and an opt-in touch handle; it does not emulate native tab controls or add an unauthenticated IPC bridge. See [B06](B06-APPEARANCE.md).

@@ -22,17 +22,18 @@ def inspect(apk):
     def has(name,*terms):
         require(all(term in text[name] for term in terms),'API evidence absent: '+name)
     has('modules/AppConstants.sys.mjs','MOZ_APP_VERSION: "159.0"')
-    has(G+'schemas/tabs.json','"name": "query"','"name": "executeScript"','"max_manifest_version": 2','"incognito"')
-    has(P+'schemas/extension_types.json','"frameId"','"matchAboutBlank"')
+    has(G+'schemas/tabs.json','"name": "query"','"name": "get"','"name": "onUpdated"','"name": "executeScript"','"max_manifest_version": 2','"incognito"')
+    has(P+'schemas/extension_types.json','"frameId"','"matchAboutBlank"','"code"','"runAt"')
     has(P+'schemas/web_navigation.json','"name": "getAllFrames"','"frameId"','"documentId"')
-    has(P+'schemas/permissions.json','"name": "request"','"name": "contains"','"name": "remove"','"name": "getAll"')
+    has(P+'schemas/permissions.json','"name": "request"','"name": "contains"','"name": "remove"','"name": "getAll"','"name": "onRemoved"')
+    has(P+'schemas/storage.json','"name": "onChanged"')
     has(P+'schemas/runtime.json','"name": "sendMessage"','"name": "onMessage"','"name": "sendNativeMessage"')
     has(P+'schemas/manifest.json','"not_allowed"','"data_collection_permissions"')
     has(G+'ext-downloads.js','GeckoView:WebExtension:Download','download(options)','throw new ExtensionError("Not implemented")')
     has('modules/GeckoViewWebExtension.sys.mjs','GeckoView:WebExtension:Message','this.nativeApp','extensionId: this.sender.id','nativeMessagingFromContent')
     builtin=sorted(v.get('browser_specific_settings',{}).get('gecko',{}).get('id','') for v in manifests.values())
     require('iceravenx-web@mikeyphw.github.io' not in builtin,'unexpected bundled ICX identity')
-    return {'schema_version':1,'apk_sha256':digest,'gecko_version':'159.0','omni_sha256':hashlib.sha256(raw).hexdigest(),'members':{k:hashlib.sha256(v).hexdigest() for k,v in sorted(data.items())},'built_in_ids':builtin,'manifest_version':2,'bridge':'EMBEDDER_DELEGATE_UNVERIFIED','api_status':{'tabs.query':'SCHEMA','tabs.executeScript':'MV2_SCHEMA','webNavigation.getAllFrames':'SCHEMA_OPTIONAL','permissions':'SCHEMA_OPTIONAL','runtime.messaging':'SCHEMA','storage.local':'SCHEMA','downloads.download':'EMBEDDER_DELEGATE_REQUIRED','downloads.pause_resume_cancel_search':'UNIMPLEMENTED_IN_ANDROID_ADAPTER','nativeMessaging':'EMBEDDER_DELEGATE_REQUIRED'},'scope':'static-only'}
+    return {'schema_version':1,'apk_sha256':digest,'gecko_version':'159.0','omni_sha256':hashlib.sha256(raw).hexdigest(),'members':{k:hashlib.sha256(v).hexdigest() for k,v in sorted(data.items())},'built_in_ids':builtin,'manifest_version':2,'bridge':'EMBEDDER_DELEGATE_UNVERIFIED','api_status':{'tabs.query':'SCHEMA','tabs.get':'SCHEMA','tabs.onUpdated':'SCHEMA','storage.onChanged':'SCHEMA','permissions.onRemoved':'SCHEMA_OPTIONAL','tabs.executeScript':'MV2_SCHEMA','webNavigation.getAllFrames':'SCHEMA_OPTIONAL','permissions':'SCHEMA_OPTIONAL','runtime.messaging':'SCHEMA','storage.local':'SCHEMA','downloads.download':'EMBEDDER_DELEGATE_REQUIRED','downloads.pause_resume_cancel_search':'UNIMPLEMENTED_IN_ANDROID_ADAPTER','nativeMessaging':'EMBEDDER_DELEGATE_REQUIRED'},'scope':'static-only'}
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('apk',type=Path);p.add_argument('--emit',action='store_true');a=p.parse_args()
     try:
