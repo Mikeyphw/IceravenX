@@ -59,11 +59,22 @@ jobs:
         if: needs.preflight.outputs.core == 'active'
         with:
           python-version: '3.13'
-      - name: Verify exact checkout and prepare SDK
+      - name: Verify exact Android source
         if: needs.preflight.outputs.core == 'active'
         env:
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA" && sdkmanager 'platforms;android-37' 'build-tools;37.0.0'
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - name: Provision Android SDK and command-line tools
+        if: needs.preflight.outputs.core == 'active'
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          cmdline-tools-version: '15859902'
+          packages: 'platforms;android-37 build-tools;37.0.0'
+          accept-android-sdk-licenses: 'true'
+          log-accepted-android-sdk-licenses: 'false'
+      - name: Verify installed Android SDK
+        if: needs.preflight.outputs.core == 'active'
+        run: python -B tools/hosted_sdk.py
       - name: Build, JVM tests and lint
         if: needs.preflight.outputs.core == 'active'
         run: python -B tools/gradle_hosted.py :app:testDebugUnitTest :app:lintDebug :app:assembleDebug

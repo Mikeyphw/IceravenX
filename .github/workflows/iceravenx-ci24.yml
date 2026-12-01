@@ -74,8 +74,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
-      - name: Exact source and SDK preflight
-        run: test "$(git rev-parse HEAD)" = "$ICX_EXPECTED_SHA" && sdkmanager 'platforms;android-37' 'build-tools;37.0.0'
+      - name: Verify exact Android source
+        run: test "$(git rev-parse HEAD)" = "$ICX_EXPECTED_SHA"
+      - name: Provision Android SDK and command-line tools
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          cmdline-tools-version: '15859902'
+          packages: 'platforms;android-37 build-tools;37.0.0'
+          accept-android-sdk-licenses: 'true'
+          log-accepted-android-sdk-licenses: 'false'
+      - name: Verify installed Android SDK
+        run: python -B tools/hosted_sdk.py
       - name: Run actual foundation JVM suite
         run: python -B tools/gradle_hosted.py :app:testDebugUnitTest
       - name: Validate and bind test XML
