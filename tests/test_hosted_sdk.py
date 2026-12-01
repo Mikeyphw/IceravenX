@@ -16,10 +16,10 @@ class SDKVerificationTests(unittest.TestCase):
         self.manager = self.sdk / 'cmdline-tools/22.0/bin/sdkmanager'
         self.file(self.manager, f'#!{sys.executable}\nprint("22.0")\n', 0o755)
         self.file(self.manager.parent.parent / 'source.properties', 'Pkg.Revision=22.0\n')
-        self.platform = self.sdk / 'platforms/android-37.0'
+        self.platform = self.sdk / 'platforms/android-37.1'
         self.package(self.platform, hosted_sdk.PLATFORM_PACKAGE, '<major>2</major>',
-                     '<type-details><api-level>37.0</api-level></type-details>')
-        self.file(self.platform / 'source.properties', 'AndroidVersion.ApiLevel=37.0\nPkg.Revision=2\n')
+                     '<type-details><api-level>37.1</api-level></type-details>')
+        self.file(self.platform / 'source.properties', 'AndroidVersion.ApiLevel=37.1\nPkg.Revision=2\n')
         self.file(self.platform / 'android.jar', 'controlled fixture')
         self.build = self.sdk / 'build-tools/36.0.0'
         self.package(self.build, 'build-tools;36.0.0', '<major>36</major><minor>0</minor><micro>0</micro>')
@@ -82,21 +82,21 @@ class SDKVerificationTests(unittest.TestCase):
         self.reject('missing or unsafe SDK package')
 
     def test_other_minor_directory_refused(self):
-        self.platform.rename(self.sdk / 'platforms/android-37.1')
+        self.platform.rename(self.sdk / 'platforms/android-37.0')
         self.reject('missing or unsafe SDK package')
 
     def test_wrong_platform_package_identity(self):
-        self.package(self.platform, 'platforms;android-37.1', '<major>2</major>')
+        self.package(self.platform, 'platforms;android-37.0', '<major>2</major>')
         self.reject('package identity')
 
     def test_wrong_minor_api_metadata(self):
         self.package(self.platform, hosted_sdk.PLATFORM_PACKAGE, '<major>2</major>',
-                     '<type-details><api-level>37</api-level><minor-api-level>1</minor-api-level></type-details>')
+                     '<type-details><api-level>37</api-level><minor-api-level>0</minor-api-level></type-details>')
         self.reject('minor-api-level')
 
     def test_wrong_full_api_metadata(self):
         self.package(self.platform, hosted_sdk.PLATFORM_PACKAGE, '<major>2</major>',
-                     '<type-details><api-level>37.1</api-level></type-details>')
+                     '<type-details><api-level>37.0</api-level></type-details>')
         self.reject('api-level')
 
     def test_metadata_without_optional_fields(self):
@@ -106,7 +106,20 @@ class SDKVerificationTests(unittest.TestCase):
 
     def test_split_api_metadata(self):
         self.package(self.platform, hosted_sdk.PLATFORM_PACKAGE, '<major>2</major>',
-                     '<type-details><api-level>37</api-level><minor-api-level>0</minor-api-level></type-details>')
+                     '<type-details><api-level>37</api-level><minor-api-level>1</minor-api-level></type-details>')
+        hosted_sdk.verify(self.env)
+
+    def test_future_minor_rejected(self):
+        self.package(self.platform, 'platforms;android-37.2', '<major>2</major>')
+        self.reject('package identity')
+
+    def test_conflicting_full_and_split_api_metadata(self):
+        self.package(self.platform, hosted_sdk.PLATFORM_PACKAGE, '<major>2</major>',
+                     '<type-details><api-level>37.1</api-level><minor-api-level>0</minor-api-level></type-details>')
+        self.reject('minor-api-level')
+
+    def test_historical_source_properties_not_authoritative(self):
+        self.file(self.platform / 'source.properties', 'AndroidVersion.ApiLevel=37\nPkg.Revision=2\n')
         hosted_sdk.verify(self.env)
 
     def test_preview_revision_refused(self):
@@ -185,6 +198,22 @@ class SDKWorkflowTests(unittest.TestCase):
         self.assertIn(f'version = release({hosted_sdk.API_LEVEL}) {{ minorApiLevel = {hosted_sdk.MINOR_API_LEVEL} }}', text)
         self.assertNotIn('compileSdk = ', text)
         self.assertIn(f'buildToolsVersion = "{hosted_sdk.BUILD_TOOLS}"', text)
+
+    def test_compose_aar_minimum_and_android_runtime_bounds(self):
+        text = (qa.ROOT / 'app/build.gradle.kts').read_text()
+        self.assertEqual((hosted_sdk.API_LEVEL, hosted_sdk.MINOR_API_LEVEL), ('37', '1'))
+        self.assertIn('minSdk = 26', text)
+        self.assertIn('targetSdk = 36', text)
+        for dependency in ('androidx.compose.foundation:foundation:1.13.0',
+                           'androidx.compose.ui:ui:1.13.0',
+                           'androidx.compose.material3:material3:1.5.0'):
+            self.assertIn(dependency, text)
+        for filename in qa.WORKFLOWS:
+            workflow = (qa.ROOT / '.github/workflows' / filename).read_text()
+            self.assertNotIn('platforms;android-37.0', workflow)
+            self.assertIn(':app:testDebugUnitTest', workflow)
+        self.assertNotIn('android.suppressUnsupportedCompileSdk',
+                         (qa.ROOT / 'gradle.properties').read_text())
 
     def test_supported_toolchain_pins(self):
         from tools import gradle_hosted

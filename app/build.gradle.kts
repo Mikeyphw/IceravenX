@@ -5,7 +5,7 @@ plugins {
 android {
     namespace = "io.github.mikeyphw.iceravenx"
     compileSdk {
-        version = release(37) { minorApiLevel = 0 }
+        version = release(37) { minorApiLevel = 1 }
     }
     buildToolsVersion = "36.0.0"
     defaultConfig {

@@ -71,3 +71,5 @@ Audit every promise; exact hooks and lifecycle; unsupported version and isolatio
 M00-HF02: correct API 37.0 SDK package identity in both required workflows and hosted verification; preserve full CI24 aggregation. Hosted/device acceptance remains pending.
 
 M00-HF03: consolidated HookLab-based SDK package XML verification, explicit API 37.0 Gradle DSL and compatible hosted toolchain. Retain required CI/CI24 IDs and gates. Hosted/device acceptance pending.
+
+M00-HF04: address Compose 1.13.0 AAR minimum compile SDK 37.1 in both required workflows, Gradle configuration and exact SDK verifier. Runtime API bounds and all hosted/device gates unchanged; acceptance pending.

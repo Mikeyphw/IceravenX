@@ -10,7 +10,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 API_LEVEL = '37'
-MINOR_API_LEVEL = '0'
+MINOR_API_LEVEL = '1'
 PLATFORM_ID = f'android-{API_LEVEL}.{MINOR_API_LEVEL}'
 PLATFORM_PACKAGE = f'platforms;{PLATFORM_ID}'
 BUILD_TOOLS = '36.0.0'
