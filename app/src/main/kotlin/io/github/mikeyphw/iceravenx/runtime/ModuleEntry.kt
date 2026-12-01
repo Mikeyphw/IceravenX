@@ -30,6 +30,7 @@ class ModuleEntry : XposedModule() {
     private val diagnosticsExecutor = ThreadPoolExecutor(0, 1, 10L, TimeUnit.SECONDS,
         ArrayBlockingQueue(1), { task -> Thread(task, "iceravenx-diagnostics").apply { isDaemon = true } }, ThreadPoolExecutor.DiscardOldestPolicy())
     @Volatile private var b03Runtime:B03Runtime?=null
+    @Volatile private var workspaceRuntime:WorkspaceRuntime?=null
     private var navigationHandle:io.github.libxposed.api.XposedInterface.HookHandle?=null
     private var navigationLeases=0
     @Volatile private var linksRuntime: AppLinksRuntime? = null
@@ -55,15 +56,21 @@ class ModuleEntry : XposedModule() {
     @Synchronized private fun ensureLinks(loader: ClassLoader): AppLinksRuntime = linksRuntime ?: AppLinksRuntime(LinkSurfaces(loader),{
         val accepted=registry?.activeConfig(Feature.APP_LINKS)
         accepted?.takeIf { it==readConfig() }
-    },::event,{b03Runtime?.hasPrompt()==true}).also { linksRuntime=it; (context.get() as? Application)?.let(it::attach) }
+    },::event,{b03Runtime?.hasPrompt()==true||workspaceRuntime?.hasPrompt()==true}).also { linksRuntime=it; (context.get() as? Application)?.let(it::attach) }
     @Synchronized private fun ensureB03(loader:ClassLoader):B03Runtime = b03Runtime ?: B03Runtime(B03Surfaces(loader),{feature ->
         registry?.activeConfig(feature)?.takeIf{it==readConfig()}
-    },{linksRuntime?.hasPrompt()==true},::event).also{b03Runtime=it;(context.get() as? Application)?.let(it::attach)}
+    },{linksRuntime?.hasPrompt()==true||workspaceRuntime?.hasPrompt()==true},::event,{workspaceRuntime}).also{b03Runtime=it;(context.get() as? Application)?.let(it::attach)}
+    @Synchronized private fun ensureWorkspace(loader:ClassLoader):WorkspaceRuntime = workspaceRuntime ?: WorkspaceRuntime(WorkspaceSurfaces(loader),{
+        registry?.activeConfig(Feature.WORKSPACES)?.takeIf{it==readConfig()}
+    },{linksRuntime?.hasPrompt()==true||b03Runtime?.hasPrompt()==true},::event).also{workspaceRuntime=it;(context.get() as? Application)?.let(it::attach)}
     @Synchronized private fun acquireNavigation(method:Method,loader:ClassLoader):HookHandle {
         if(navigationHandle==null){
             navigationHandle=hook(method).intercept{chain->
                 var result=LinkHookResult(false)
-                if(registry?.active(Feature.URL_ROUTING)==true){
+                if(registry?.active(Feature.WORKSPACES)==true){
+                    try{if(workspaceRuntime?.consumeBypass(chain.thisObject,chain.args)==true)result=LinkHookResult(true)}catch(_:Exception){registry?.callbackFailure(Feature.WORKSPACES)}catch(_:LinkageError){registry?.callbackFailure(Feature.WORKSPACES)}
+                }
+                if(!result.handled&&registry?.active(Feature.URL_ROUTING)==true){
                     result=try{b03Runtime?.navigate(chain.thisObject,chain.args) ?: LinkHookResult(false)}catch(_:Exception){registry?.callbackFailure(Feature.URL_ROUTING);LinkHookResult(true)}catch(_:LinkageError){registry?.callbackFailure(Feature.URL_ROUTING);LinkHookResult(true)}
                     if(result.handled){registry?.callbackSuccess(Feature.URL_ROUTING);publishSnapshot(readConfig())}
                 }
@@ -87,6 +94,30 @@ class ModuleEntry : XposedModule() {
             if (!TargetProfile.allowsArtifact(sha256(apk), !app.splitSourceDirs.isNullOrEmpty())) { event("UNSUPPORTED_APK"); return }
             preferences = getRemotePreferences(ConfigCodec.GROUP)
             val r = HookRegistry(HookInstaller { feature ->
+                if(feature==Feature.WORKSPACES){
+                    val methods=listOf(HookSpecs.workspaceDispatch,HookSpecs.workspaceTrayResume,HookSpecs.workspaceTrayDestroy,HookSpecs.appLinks).map{resolve(it,param.classLoader,apk.path) ?: return@HookInstaller null}
+                    val runtime=ensureWorkspace(param.classLoader);runtime.admit()
+                    val handles=mutableListOf<io.github.libxposed.api.XposedInterface.HookHandle>()
+                    val lease=acquireNavigation(methods.last(),param.classLoader)
+                    try{
+                        handles+=hook(methods[0]).intercept{chain->
+                            val s=chain.thisObject;val a=chain.args.firstOrNull()
+                            if(runtime.observesAccess(s)){val result=chain.proceed();try{runtime.accessChanged()}catch(_:Exception){registry?.callbackFailure(feature)}catch(_:LinkageError){registry?.callbackFailure(feature)};result}
+                            else if(s==null||a==null||!runtime.activeStore(s))chain.proceed() else synchronized(s){
+                                var admitted=true;var prior:WorkspaceSurfaces.View?=null
+                                try{admitted=runtime.before(s,a);if(admitted)prior=runtime.beforeView(s,a)}catch(e:Exception){if(runtime.managedCreation())throw e;registry?.callbackFailure(feature)}catch(e:LinkageError){if(runtime.managedCreation())throw e;registry?.callbackFailure(feature)}
+                                if(!admitted)null else {
+                                    val result=chain.proceed()
+                                    try{if(runtime.needsObservation(a)){runtime.after(s,a,prior);registry?.callbackSuccess(feature);publishSnapshot(readConfig())}}catch(_:Exception){registry?.callbackFailure(feature)}catch(_:LinkageError){registry?.callbackFailure(feature)}
+                                    result
+                                }
+                            }
+                        }
+                        handles+=hook(methods[1]).intercept{chain->val result=chain.proceed();try{chain.thisObject?.let(runtime::trayResumed);registry?.callbackSuccess(feature);publishSnapshot(readConfig())}catch(_:Exception){registry?.callbackFailure(feature)}catch(_:LinkageError){registry?.callbackFailure(feature)};result}
+                        handles+=hook(methods[2]).intercept{chain->try{chain.thisObject?.let(runtime::trayDestroyed)}catch(_:Exception){};chain.proceed()}
+                    }catch(e:Throwable){handles.asReversed().forEach{try{it.unhook()}catch(_:Exception){}catch(_:LinkageError){}};runtime.disable();lease.close();throw e}
+                    return@HookInstaller HookHandle{runtime.disable();var failure:Throwable?=null;handles.asReversed().forEach{try{it.unhook()}catch(e:Exception){failure=e}catch(e:LinkageError){failure=e}};try{lease.close()}catch(e:Exception){failure=e}catch(e:LinkageError){failure=e};failure?.let{throw it}}
+                }
                 if(feature==Feature.DOWNLOADS){
                     val method=resolve(HookSpecs.download,param.classLoader,apk.path) ?: return@HookInstaller null
                     val runtime=ensureB03(param.classLoader);runtime.admit(feature)
@@ -181,7 +212,7 @@ class ModuleEntry : XposedModule() {
                         if (instance != null) {
                             context = WeakReference(instance)
                             // Track foreground lifecycle even before the independent feature is enabled.
-                            try { ensureLinks(param.classLoader).attach(instance); b03Runtime?.attach(instance) } catch (_: Exception) { event("LINK_SURFACES_UNAVAILABLE") } catch (_: LinkageError) { event("LINK_SURFACES_UNAVAILABLE") }
+                            try { ensureLinks(param.classLoader).attach(instance); b03Runtime?.attach(instance); workspaceRuntime?.attach(instance) } catch (_: Exception) { event("LINK_SURFACES_UNAVAILABLE") } catch (_: LinkageError) { event("LINK_SURFACES_UNAVAILABLE") }
                         }
                         publishSnapshot(readConfig())
                     } catch (_: Exception) { event("DIAGNOSTICS_CONTEXT_UNAVAILABLE") }
@@ -220,6 +251,8 @@ class ModuleEntry : XposedModule() {
         try { registry?.close() } catch (_: Exception) { }
         try { linksRuntime?.close() } catch (_: Exception) {}
         try{b03Runtime?.close()}catch(_:Exception){}
+        try{workspaceRuntime?.close()}catch(_:Exception){}
+        workspaceRuntime=null
         b03Runtime=null; linksRuntime=null; listener = null; preferences = null; registry = null; context.clear(); diagnosticsExecutor.shutdownNow()
     }
 }

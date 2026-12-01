@@ -138,13 +138,13 @@ object NavigationPolicy {
         val d=AppLinksPolicy.decide(profile,LinkRequest(request.url,listOf(app),app,request.regular,request.privateTab,request.gesture||request.direct,request.redirect,request.subframe))
         return d.action==LinkAction.NATIVE||d.action!=LinkAction.BROWSER&&app in d.apps
     }
-    fun decide(profile: B03Profile, request: NavigationRequest): NavigationDecision {
+    fun decide(profile: B03Profile, request: NavigationRequest, workspacesAvailable: Boolean = false): NavigationDecision {
         fun native(reason: String) = NavigationDecision(NavigationAction.NATIVE,reason)
         if (!request.regular || request.privateTab || request.subframe) return native("SESSION_RESTRICTED")
         val matching=profile.routes.filter { it.selector.matches(request.url) }.sortedWith(order)
         val rule=matching.firstOrNull() ?: return native("NO_RULE")
         if (rule.id in B03Profile(routes=matching).routeConflicts()) return native("CONFLICT")
-        if (rule.action == NavigationAction.WORKSPACE) return native("M02_REQUIRED")
+        if (rule.action == NavigationAction.WORKSPACE && !workspacesAvailable) return native("M02_REQUIRED")
         if (rule.action == NavigationAction.NATIVE) return native("RULE_NATIVE")
         if (rule.action == NavigationAction.BLOCK) return NavigationDecision(rule.action,"RULE_BLOCK",if(!request.gesture&&!request.direct||request.redirect)rule.copy(confirm=false) else rule)
         if (rule.action == NavigationAction.BROWSER && !rule.confirm) return NavigationDecision(rule.action,"RULE_BROWSER",rule,request.url)
@@ -152,7 +152,7 @@ object NavigationPolicy {
         val target=when(rule.action) {
             NavigationAction.REWRITE -> if (PublicTransfer.web(request.url) != null) rule.argument else return native("SENSITIVE_URL")
             NavigationAction.STRIP_TRACKING -> strip(request.url) ?: return native("INVALID_TARGET")
-            NavigationAction.DOWNLOAD, NavigationAction.PRIVATE_TAB -> if (PublicTransfer.target(request.url) != null) request.url else return native("SENSITIVE_URL")
+            NavigationAction.DOWNLOAD, NavigationAction.PRIVATE_TAB, NavigationAction.WORKSPACE -> if (PublicTransfer.target(request.url) != null) request.url else return native("SENSITIVE_URL")
             NavigationAction.EXTERNAL -> if (rule.selector.scheme !in setOf("http","https") && URI(request.url).rawQuery==null && URI(request.url).rawFragment==null && '?' !in request.url || PublicTransfer.web(request.url) != null) request.url else return native("SENSITIVE_URL")
             else -> request.url
         }

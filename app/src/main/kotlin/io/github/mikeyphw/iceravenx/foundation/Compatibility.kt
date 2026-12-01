@@ -65,5 +65,11 @@ object HookSpecs {
     val download = MethodSpec("mozilla.components.feature.downloads.DownloadsFeature", "processDownload\$feature_downloads",
         listOf("mozilla.components.browser.state.state.SessionState", "mozilla.components.browser.state.state.content.DownloadState"), "void",
         "Lmozilla/components/feature/downloads/DownloadsFeature;->processDownload\$feature_downloads(Lmozilla/components/browser/state/state/SessionState;Lmozilla/components/browser/state/state/content/DownloadState;)V",17)
-    fun forFeature(feature: Feature) = when(feature) { Feature.LIFECYCLE -> lifecycle; Feature.RELOAD -> reload; Feature.APP_LINKS, Feature.URL_ROUTING -> appLinks; Feature.DOWNLOADS -> download }
+    val workspaceDispatch = MethodSpec("mozilla.components.lib.state.Store", "dispatch", listOf("mozilla.components.lib.state.Action"), "void",
+        "Lmozilla/components/lib/state/Store;->dispatch(Lmozilla/components/lib/state/Action;)V",17)
+    val workspaceTrayResume = MethodSpec("org.mozilla.fenix.tabstray.ui.TabManagementFragment", "onResume", emptyList(), "void",
+        "Lorg/mozilla/fenix/tabstray/ui/TabManagementFragment;->onResume()V",17)
+    val workspaceTrayDestroy = MethodSpec("org.mozilla.fenix.tabstray.ui.TabManagementFragment", "onDestroyView", emptyList(), "void",
+        "Lorg/mozilla/fenix/tabstray/ui/TabManagementFragment;->onDestroyView()V",17)
+    fun forFeature(feature: Feature) = when(feature) { Feature.LIFECYCLE -> lifecycle; Feature.RELOAD -> reload; Feature.APP_LINKS, Feature.URL_ROUTING -> appLinks; Feature.DOWNLOADS -> download; Feature.WORKSPACES -> workspaceDispatch }
 }

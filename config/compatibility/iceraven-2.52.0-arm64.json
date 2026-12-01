@@ -48,6 +48,24 @@
       "descriptor": "Lmozilla/components/feature/downloads/DownloadsFeature;->processDownload$feature_downloads(Lmozilla/components/browser/state/state/SessionState;Lmozilla/components/browser/state/state/content/DownloadState;)V",
       "dex": "classes2.dex",
       "flags": 17
+    },
+    {
+      "code_offset": 8043832,
+      "descriptor": "Lmozilla/components/lib/state/Store;->dispatch(Lmozilla/components/lib/state/Action;)V",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 8855356,
+      "descriptor": "Lorg/mozilla/fenix/tabstray/ui/TabManagementFragment;->onResume()V",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 8855228,
+      "descriptor": "Lorg/mozilla/fenix/tabstray/ui/TabManagementFragment;->onDestroyView()V",
+      "dex": "classes3.dex",
+      "flags": 17
     }
   ],
   "android_components_revision": "5d1ba5a731796253beb47ec7c6e0060420974c6d",
@@ -330,5 +348,327 @@
   "source_tree": "047878cc6d7fde0787ff069648446eb800ff2334",
   "upstream_release_apk_sha256": "25e169540225059591b01db9b2a507c7e91cf0aa8452315c082014d01cec9157",
   "version_code": 2016193010,
-  "version_name": "iceraven-2.52.0"
+  "version_name": "iceraven-2.52.0",
+  "workspace_accessors": [
+    {
+      "code_offset": 8043972,
+      "descriptor": "Lmozilla/components/lib/state/Store;->getState()Lmozilla/components/lib/state/State;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 0,
+      "descriptor": "Lmozilla/components/browser/state/state/SessionState;->getId()Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 1025
+    },
+    {
+      "code_offset": 0,
+      "descriptor": "Lmozilla/components/browser/state/state/SessionState;->getContent()Lmozilla/components/browser/state/state/ContentState;",
+      "dex": "classes2.dex",
+      "flags": 1025
+    },
+    {
+      "code_offset": 0,
+      "descriptor": "Lmozilla/components/browser/state/state/SessionState;->getSource()Lmozilla/components/browser/state/state/SessionState$Source;",
+      "dex": "classes2.dex",
+      "flags": 1025
+    },
+    {
+      "code_offset": 8839332,
+      "descriptor": "Lorg/mozilla/fenix/FenixApplication;->getComponents()Lorg/mozilla/fenix/components/Components;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 6765852,
+      "descriptor": "Lorg/mozilla/fenix/components/Components;->getCore()Lorg/mozilla/fenix/components/Core;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 6775392,
+      "descriptor": "Lorg/mozilla/fenix/components/Core;->getStore()Lmozilla/components/browser/state/store/BrowserStore;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 6765744,
+      "descriptor": "Lorg/mozilla/fenix/components/Components;->getAppStore()Lorg/mozilla/fenix/components/AppStore;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 6376624,
+      "descriptor": "Lorg/mozilla/fenix/HomeActivity;->getBrowsingModeManager()Lorg/mozilla/fenix/browser/browsingmode/BrowsingModeManager;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 0,
+      "descriptor": "Lorg/mozilla/fenix/browser/browsingmode/BrowsingModeManager;->getMode()Lorg/mozilla/fenix/browser/browsingmode/BrowsingMode;",
+      "dex": "classes3.dex",
+      "flags": 1025
+    },
+    {
+      "code_offset": 6704192,
+      "descriptor": "Lorg/mozilla/fenix/browser/browsingmode/BrowsingMode;->isPrivate()Z",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 8853936,
+      "descriptor": "Lorg/mozilla/fenix/tabstray/ui/TabManagementFragment;->getTabsTrayStore$app()Lorg/mozilla/fenix/tabstray/redux/store/TabsTrayStore;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 6388192,
+      "descriptor": "Lorg/mozilla/fenix/HomeActivity;->openToBrowser(Lorg/mozilla/fenix/BrowserDirection;Ljava/lang/String;)V",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 6820232,
+      "descriptor": "Lmozilla/components/browser/state/action/TabListAction$SelectTabAction;-><init>(Ljava/lang/String;)V",
+      "dex": "classes2.dex",
+      "flags": 65537
+    },
+    {
+      "code_offset": 6819472,
+      "descriptor": "Lmozilla/components/browser/state/action/TabListAction$RemoveTabsAction;-><init>(Ljava/util/List;Ljava/util/Set;)V",
+      "dex": "classes2.dex",
+      "flags": 65537
+    },
+    {
+      "code_offset": 6806228,
+      "descriptor": "Lmozilla/components/browser/state/action/EngineAction$SuspendEngineSessionAction;-><init>(Ljava/lang/String;)V",
+      "dex": "classes2.dex",
+      "flags": 65537
+    },
+    {
+      "code_offset": 7945020,
+      "descriptor": "Lmozilla/components/feature/tabs/TabsUseCases$AddNewTabUseCase;-><init>(Lmozilla/components/browser/state/store/BrowserStore;)V",
+      "dex": "classes2.dex",
+      "flags": 65537
+    },
+    {
+      "code_offset": 7945056,
+      "descriptor": "Lmozilla/components/feature/tabs/TabsUseCases$AddNewTabUseCase;->invoke$default(Lmozilla/components/feature/tabs/TabsUseCases$AddNewTabUseCase;Ljava/lang/String;ZZLjava/lang/String;Lmozilla/components/concept/engine/EngineSession$LoadUrlFlags;Ljava/lang/String;Ljava/lang/String;Lmozilla/components/concept/engine/EngineSession;Lmozilla/components/browser/state/state/SessionState$Source;ZLjava/lang/String;Ljava/util/Map;Ljava/lang/String;I)Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 9
+    }
+  ],
+  "workspace_fields": [
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/BrowserState;->tabs:Ljava/util/List;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/BrowserState;->selectedTabId:Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/BrowserState;->restoreComplete:Z",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/BrowserState;->downloads:Ljava/util/Map;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/content/DownloadState;->sessionId:Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/content/DownloadState;->status:Lmozilla/components/browser/state/state/content/DownloadState$Status;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/content/DownloadState$Status;->COMPLETED:Lmozilla/components/browser/state/state/content/DownloadState$Status;",
+      "dex": "classes2.dex",
+      "flags": 16409
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/content/DownloadState$Status;->FAILED:Lmozilla/components/browser/state/state/content/DownloadState$Status;",
+      "dex": "classes2.dex",
+      "flags": 16409
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/content/DownloadState$Status;->CANCELLED:Lmozilla/components/browser/state/state/content/DownloadState$Status;",
+      "dex": "classes2.dex",
+      "flags": 16409
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/TabSessionState;->createdAt:J",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/TabSessionState;->lastAccess:J",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/TabSessionState;->engineState:Lmozilla/components/browser/state/state/EngineState;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/TabSessionState;->mediaSessionState:Lmozilla/components/browser/state/state/MediaSessionState;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/TabSessionState;->lastMediaAccessState:Lmozilla/components/browser/state/state/LastMediaAccessState;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/EngineState;->engineSession:Lmozilla/components/concept/engine/EngineSession;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/EngineState;->initializing:Z",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/LastMediaAccessState;->mediaSessionActive:Z",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->private:Z",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->url:Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->title:Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->loading:Z",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->hasFormData:Z",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->fullScreen:Z",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->pictureInPictureEnabled:Z",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->promptRequests:Ljava/util/List;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->permissionRequestsList:Ljava/util/List;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->appPermissionRequestsList:Ljava/util/List;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->recordingDevices:Ljava/util/List;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->download:Lmozilla/components/browser/state/state/content/DownloadState;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->windowRequest:Lmozilla/components/concept/engine/window/WindowRequest;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->appIntent:Lmozilla/components/browser/state/state/AppIntentState;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/fenix/components/appstate/AppState;->isPrivateScreenLocked:Z",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/fenix/components/appstate/AppState;->isTabsTrayVisible:Z",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/fenix/components/appstate/AppState;->mode:Lorg/mozilla/fenix/browser/browsingmode/BrowsingMode;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/fenix/tabstray/redux/state/TabsTrayState;->selectedPage:Lorg/mozilla/fenix/tabstray/redux/state/Page;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/fenix/tabstray/redux/state/Page;->NormalTabs:Lorg/mozilla/fenix/tabstray/redux/state/Page;",
+      "dex": "classes3.dex",
+      "flags": 16409
+    },
+    {
+      "descriptor": "Lorg/mozilla/fenix/tabstray/redux/state/Page;->PrivateTabs:Lorg/mozilla/fenix/tabstray/redux/state/Page;",
+      "dex": "classes3.dex",
+      "flags": 16409
+    },
+    {
+      "descriptor": "Lorg/mozilla/fenix/BrowserDirection;->FromGlobal:Lorg/mozilla/fenix/BrowserDirection;",
+      "dex": "classes3.dex",
+      "flags": 16409
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/action/TabListAction$RemoveTabAction;->tabId:Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/action/TabListAction$RemoveTabsAction;->tabIds:Ljava/util/List;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/action/TabListAction$RemoveAllTabsAction;->recoverable:Z",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/action/TabListAction$AddTabAction;->tab:Lmozilla/components/browser/state/state/TabSessionState;",
+      "dex": "classes2.dex",
+      "flags": 17
+    }
+  ]
 }

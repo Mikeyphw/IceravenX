@@ -17,3 +17,6 @@ B03 adds one shared navigation lease, a separately admitted native download call
 
 ## B04
 The independently installable MV2 WebExtension has a nonpersistent background page, per-request isolated DOM scan, exact tab/frame checks, local settings and typed popup-only messaging. No webpage message or native IPC endpoint is exposed. The owner-mediated W01/1 clipboard format enters the visible B03 review form and reuses the bounded native queue and routing simulator. No automatic cross-process authorization is inferred from clipboard data. See [B04](B04-WEBEXTENSION.md).
+
+## B05 workspace ownership
+The exact BrowserStore owns tab identity and engine state. The workspace lease observes serialized native dispatch and the stock tab tray lifecycle, using bounded browser-private metadata for normal groups. The common navigation lease adds one-shot newly created native identity suppression ahead of B03 and M07A. Private workspace UI requires actual unlocked matching mode/page; private metadata never persists. No new exported IPC, Gecko cookie context or WebExtension capability is introduced. See M02-WORKSPACES.md.
