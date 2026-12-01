@@ -1,5 +1,4 @@
-# Native Devtool configuration; initial repository is a Python QA-only target.
-# Android/Node targets are admitted with actual M00/W00 source and lockfiles.
+# Native lightweight validation target; Android Gradle is hosted-only.
 [project]
 runner = "python"
 platform = "server"
@@ -25,3 +24,24 @@ name = "IceravenX repository and CI contract"
 runner = "command"
 timeout_seconds = 60
 command = ["python3", "-B", "tools/qa.py", "fast"]
+
+[targets.core]
+runner = "android"
+platform = "android"
+root = "."
+
+[targets.core.android]
+variant = "debug"
+instrumentation = "disabled"
+
+[targets.core.tasks]
+build = [":app:assembleDebug"]
+test = [":app:testDebugUnitTest"]
+lint = [":app:lintDebug"]
+
+[[test]]
+id = "foundation-fast"
+name = "IceravenX foundation local regression"
+runner = "command"
+timeout_seconds = 90
+command = ["python3", "-B", "-m", "unittest", "discover", "-s", "tests", "-t", "."]

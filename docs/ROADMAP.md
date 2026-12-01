@@ -1,6 +1,6 @@
 # IceravenX roadmap v1.0
 
-Status baseline: 0/15 implemented; 0/15 independently accepted. Bootstrap is not M00 acceptance. All milestones below are PLANNED. M03 (privacy profiles) and M08 (Tasker) are retired; no indirect reintroduction. Preserve baseline browser security and private browsing boundaries. The following IDs are stable; batches do not increase the denominator.
+Status: M00 source present; hosted and device qualification pending. 0/15 independently accepted. All remaining milestones are PLANNED. M03 (privacy profiles) and M08 (Tasker) are retired; no indirect reintroduction. Preserve baseline browser security and private browsing boundaries. The following IDs are stable; batches do not increase the denominator.
 
 | Batch | ID | Name | Prerequisites |
 |---|---|---|---|
@@ -21,7 +21,10 @@ Status baseline: 0/15 implemented; 0/15 independently accepted. Bootstrap is not
 | B10 | M11 | Consolidated security and release | All active predecessors |
 
 ## M00 — Foundation and compatibility
+Source implementation is present; see [M00 evidence boundaries](M00-FOUNDATION.md). Hosted build and device qualification are not inferred.
 Repository Gradle architecture; libxposed; exact APK/source correspondence; hook registry/lifecycle; named and DexKit resolution; per-feature capability registry; persistence/migrations; secure cross-process communication; Material 3 Expressive companion; independent activation; safe mode/crash recovery; structured diagnostics; shared routing primitives; Devtool and hosted CI; actual foundation qualification. Test authorized-process restriction, disable/restore, unknown versions, failure isolation, corrupt configuration and restart. Activate Core CI only with real build inputs and tests.
+
+**M00-HF01 — Hosted Android SDK preparation:** repair explicit SDK provisioning in both workflows; keep required JVM, lint, APK and CI24 gates. Observed M00 PR #1 CI failed before Gradle (SDK CLI missing); hosted acceptance remains pending on repaired head.
 
 ## M07A — Advanced App Links Manager
 Verify app-link surfaces; discover eligible installed handlers; persistent per-app Default/Always/Ask/Never/Manual-only; domain, domain+app, URL pattern policies; preferred alternative handlers; native confirmation dialog with remember once/app/domain/both; redirect protection; private browsing policies; temporary overrides and expiry; manual context-menu chooser; allow/deny lists; app signature binding; uninstalled handler and launch-failure browser fallback; link/intent inspector; rule simulator/conflicts/priorities/explanations; batch configuration and profiles; import/export/restore; sanitized history; emergency override; native settings. Test exact policy precedence, user gesture versus redirect, identity changes, restart, private restrictions, fallback and disable behavior.
@@ -64,3 +67,9 @@ Memory pressure; inactive-tab eligibility/protection; extension diagnostics; obs
 
 ## M11 — Consolidated security and release
 Audit every promise; exact hooks and lifecycle; unsupported version and isolation; intent/application identity; private/credential and URL safety; extension permission/bridge security; migration/corruption/process death; portrait/landscape/accessibility; performance; Core-only/Web-only/combined; disable/uninstall; exact APK/XPI; required CI/CI24 reconciliation; actual device acceptance; signing/release checks; documentation and compatibility matrix. Independent source, package, native, hosted, device and release gates. No public release without separate authorization.
+
+M00-HF02: correct API 37.0 SDK package identity in both required workflows and hosted verification; preserve full CI24 aggregation. Hosted/device acceptance remains pending.
+
+M00-HF03: consolidated HookLab-based SDK package XML verification, explicit API 37.0 Gradle DSL and compatible hosted toolchain. Retain required CI/CI24 IDs and gates. Hosted/device acceptance pending.
+
+M00-HF04: address Compose 1.13.0 AAR minimum compile SDK 37.1 in both required workflows, Gradle configuration and exact SDK verifier. Runtime API bounds and all hosted/device gates unchanged; acceptance pending.

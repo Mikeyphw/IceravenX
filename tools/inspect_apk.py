@@ -1,0 +1,96 @@
+import zipfile,struct,json,hashlib,re,sys
+from pathlib import Path
+u16=lambda b,o:struct.unpack_from('<H',b,o)[0]
+u32=lambda b,o:struct.unpack_from('<I',b,o)[0]
+def leb(b,o):
+ r=0
+ for i in range(5):
+  n=b[o];o+=1;r|=(n&127)<<(7*i)
+  if n<128:return r,o
+ raise ValueError('uleb overflow')
+def manifest(b):
+ o=8;strings=[];els=[]
+ while o<len(b):
+  typ,hs,size=struct.unpack_from('<HHI',b,o)
+  if not (size>=hs>=8 and o+size<=len(b)): raise ValueError("invalid AXML chunk")
+  if typ==1:
+   n=u32(b,o+8);flags=u32(b,o+16);start=u32(b,o+20)
+   for i in range(n):
+    p=o+start+u32(b,o+hs+4*i)
+    if flags&256:
+     def length(p):
+      c=b[p];return (((c&127)<<8)|b[p+1],p+2) if c&128 else (c,p+1)
+     _,p=length(p);nbytes,p=length(p);strings.append(b[p:p+nbytes].decode('utf8',errors='replace'))
+    else:
+     nchar=u16(b,p);p+=2
+     if nchar&32768:nchar=((nchar&32767)<<16)|u16(b,p);p+=2
+     strings.append(b[p:p+nchar*2].decode('utf-16le'))
+  elif typ==0x102:
+   p=o+16;name=strings[u32(b,p+4)];aoff,asz,an=struct.unpack_from('<HHH',b,p+8);at={}
+   for i in range(an):
+    q=p+aoff+i*asz;ns,key,raw=struct.unpack_from('<III',b,q);vtype=b[q+15];value=u32(b,q+16)
+    at[strings[key]]=strings[raw] if raw!=0xffffffff else strings[value] if vtype==3 else value
+   els.append((name,at))
+  o+=size
+ return els
+class Dex:
+ def __init__(self,b):
+  self.b=b
+  if not b.startswith(b'dex\n') or len(b)<112 or u32(b,32)!=len(b): raise ValueError('invalid DEX header')
+  ns,so,nt,to,np,po,nf,fo,nm,mo,nc,co=struct.unpack_from('<12I',b,56)
+  self.strings=[]
+  for i in range(ns):
+   q=u32(b,so+i*4);_,q=leb(b,q);self.strings.append(b[q:b.index(b'\0',q)].decode('utf8',errors='replace'))
+  self.types=[self.strings[u32(b,to+4*i)] for i in range(nt)];self.protos=[]
+  for i in range(np):
+   _,r,p=struct.unpack_from('<III',b,po+12*i);self.protos.append((''.join(self.types[u16(b,p+4+2*j)] for j in range(u32(b,p))) if p else '',self.types[r]))
+  self.methods=[]
+  for i in range(nm):
+   c,p,n=struct.unpack_from('<HHI',b,mo+8*i);args,ret=self.protos[p];self.methods.append((self.types[c],self.strings[n],args,ret))
+  self.classes={}
+  for i in range(nc):
+   c,flags,sup,inter,src,ann,data,val=struct.unpack_from('<8I',b,co+i*32);name=self.types[c];methods=[]
+   if data:
+    p=data;counts=[]
+    for j in range(4):n,p=leb(b,p);counts.append(n)
+    for n in counts[:2]:
+     for j in range(n):_,p=leb(b,p);_,p=leb(b,p)
+    for n in counts[2:]:
+     idx=0
+     for j in range(n):
+      delta,p=leb(b,p);idx+=delta;access,p=leb(b,p);code,p=leb(b,p);m=self.methods[idx];
+      if m[0]!=name: raise ValueError("DEX owner mismatch")
+      methods.append({'name':m[1],'descriptor':'('+m[2]+')'+m[3],'flags':access,'code_offset':code})
+   self.classes[name]={'super':self.types[sup] if sup!=0xffffffff else None,'source':self.strings[src] if src!=0xffffffff else None,'methods':methods}
+
+def verify(apk, profile):
+    with apk.open('rb') as f:
+        digest=hashlib.file_digest(f,'sha256').hexdigest()
+    if digest!=profile['apk_sha256']: raise ValueError('APK digest is not the admitted supplied binary')
+    with zipfile.ZipFile(apk) as z:
+        if z.testzip() is not None: raise ValueError('APK member CRC mismatch')
+        m=manifest(z.read('AndroidManifest.xml'))[0][1]
+        if (m.get('package'),m.get('versionName'),m.get('versionCode'))!=(profile['package'],profile['version_name'],profile['version_code']): raise ValueError('manifest identity mismatch')
+        revision=re.search(r'revision: "([0-9a-f]+)"',z.read('META-INF/version-control-info.textproto').decode())
+        if not revision or revision[1]!=profile['source_revision']: raise ValueError('embedded source mismatch')
+        if {n for n in z.namelist() if re.fullmatch(r'classes\d*\.dex',n)}!=set(profile['dex']): raise ValueError('DEX inventory mismatch')
+        for name,expected in profile['dex'].items():
+            b=z.read(name);d=Dex(b)
+            if hashlib.sha256(b).hexdigest()!=expected['sha256'] or len(d.classes)!=expected['classes']: raise ValueError('DEX digest/class roster mismatch')
+            for row in profile['active_methods']+profile['app_links_candidates']:
+                if row['dex']!=name: continue
+                owner,method=row['descriptor'].split('->',1)
+                matches=[m for m in d.classes.get(owner,{}).get('methods',[]) if m['name']+m['descriptor']==method and m['flags']==row['flags'] and m['code_offset']==row['code_offset']]
+                if len(matches)!=1 or row['code_offset']==0: raise ValueError('exact method missing: '+row['descriptor'])
+    return {'apk_sha256':digest,'package':m['package'],'classes':sum(x['classes'] for x in profile['dex'].values()),'active_methods':len(profile['active_methods']),'candidate_methods':len(profile['app_links_candidates']),'scope':'static-only'}
+
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser(description='Verify an exact locally supplied Iceraven APK against the static profile')
+    parser.add_argument('apk',type=Path)
+    args=parser.parse_args()
+    try:
+        profile=json.loads((Path(__file__).resolve().parents[1]/'config/compatibility/iceraven-2.52.0-arm64.json').read_text())
+        print(json.dumps(verify(args.apk,profile),sort_keys=True))
+    except (ValueError,OSError,KeyError,IndexError,struct.error,zipfile.BadZipFile) as e:
+        print('REFUSED: '+str(e),file=sys.stderr);sys.exit(1)

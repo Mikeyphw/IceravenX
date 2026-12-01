@@ -14,3 +14,5 @@ local.properties
 .env.*
 .devtool/
 out/
+.kotlin/
+**/.kotlin/
