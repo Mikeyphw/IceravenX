@@ -1,0 +1,27 @@
+# Native Devtool configuration; initial repository is a Python QA-only target.
+# Android/Node targets are admitted with actual M00/W00 source and lockfiles.
+[project]
+runner = "python"
+platform = "server"
+
+[workspace]
+default_target = "bootstrap"
+
+[targets.bootstrap]
+runner = "python"
+platform = "server"
+root = "."
+
+[python]
+manager = "auto"
+install_project = false
+
+[execution]
+environment = "auto"
+
+[[test]]
+id = "bootstrap-contract"
+name = "IceravenX repository and CI contract"
+runner = "command"
+timeout_seconds = 60
+command = ["python3", "-B", "tools/qa.py", "fast"]

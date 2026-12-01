@@ -1,0 +1,109 @@
+name: IceravenX CI
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: iceravenx-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  preflight:
+    name: Repository and component preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      core: ${{ steps.components.outputs.core }}
+      web: ${{ steps.components.outputs.web }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Validate exact source and repository contract
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA" && python -B tools/qa.py fast --require-policy
+      - name: Read component admission
+        id: components
+        run: python -B -c 'import json,os; d=json.load(open("config/components.json")); f=open(os.environ["GITHUB_OUTPUT"],"a"); f.write("core="+d["core"]+"\nweb="+d["web"]+"\n"); f.close()'
+  core:
+    name: Core build and tests (when admitted)
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Report planning-only scope
+        if: needs.preflight.outputs.core == 'planned'
+        run: echo 'Core not implemented; no Android build or device acceptance claimed.'
+      - uses: actions/checkout@v6
+        if: needs.preflight.outputs.core == 'active'
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        if: needs.preflight.outputs.core == 'active'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v5
+        if: needs.preflight.outputs.core == 'active'
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Build, JVM tests and lint
+        if: needs.preflight.outputs.core == 'active'
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+      - uses: actions/upload-artifact@v7
+        if: needs.preflight.outputs.core == 'active'
+        with:
+          name: iceravenx-core-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+  web:
+    name: Web lint, tests and build (when admitted)
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Report planning-only scope
+        if: needs.preflight.outputs.web == 'planned'
+        run: echo 'Web not implemented; no XPI or browser acceptance claimed.'
+      - uses: actions/checkout@v6
+        if: needs.preflight.outputs.web == 'active'
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        if: needs.preflight.outputs.web == 'active'
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+      - name: Install locked dependencies, lint, test, package
+        if: needs.preflight.outputs.web == 'active'
+        working-directory: extension
+        run: npm ci && npm run lint && npm test && npm run build
+      - uses: actions/upload-artifact@v7
+        if: needs.preflight.outputs.web == 'active'
+        with:
+          name: iceravenx-web-unsigned
+          path: extension/dist/*.xpi
+          if-no-files-found: error
+  required:
+    name: IceravenX required CI
+    if: always()
+    needs: [preflight, core, web]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      PREFLIGHT: ${{ needs.preflight.result }}
+      CORE: ${{ needs.core.result }}
+      WEB: ${{ needs.web.result }}
+    steps:
+      - name: Require successful declared gates
+        run: test "$PREFLIGHT" = success && test "$CORE" = success && test "$WEB" = success

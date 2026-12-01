@@ -1,0 +1,16 @@
+.gradle/
+**/build/
+local.properties
+**/node_modules/
+**/dist/
+**/__pycache__/
+*.pyc
+*.apk
+*.aab
+*.xpi
+*.jks
+*.keystore
+.env
+.env.*
+.devtool/
+out/

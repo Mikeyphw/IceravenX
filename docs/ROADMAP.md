@@ -1,0 +1,66 @@
+# IceravenX roadmap v1.0
+
+Status baseline: 0/15 implemented; 0/15 independently accepted. Bootstrap is not M00 acceptance. All milestones below are PLANNED. M03 (privacy profiles) and M08 (Tasker) are retired; no indirect reintroduction. Preserve baseline browser security and private browsing boundaries. The following IDs are stable; batches do not increase the denominator.
+
+| Batch | ID | Name | Prerequisites |
+|---|---|---|---|
+| B01 | M00 | Foundation and compatibility | — |
+| B02 | M07A | Advanced App Links Manager | M00 |
+| B03 | M01 | Advanced download management | M00 |
+| B03 | M07B | General URL routing | M00, M07A, M01 |
+| B04 | W00 | Extension foundation and bridge feasibility | M00 |
+| B04 | W01 | Link collector and batch operations | W00; M01/M07B for native handoff |
+| B05 | M02 | Advanced tabs and workspaces | M00, M07B |
+| B06 | M05 | Native appearance and gestures | M00, M02 |
+| B06 | W02 | Webpage appearance and gestures | W00; M05 for coordination |
+| B07 | M04 | Extension management | M00, W00 |
+| B08 | M06 | Native media integration | M00 |
+| B08 | W03 | Advanced webpage media toolkit | W00; M06 for integration |
+| B09 | M09 | Advanced Gecko configuration | M00 |
+| B09 | M10 | Performance and diagnostics | M00, M02, M04, M06, M09 |
+| B10 | M11 | Consolidated security and release | All active predecessors |
+
+## M00 — Foundation and compatibility
+Repository Gradle architecture; libxposed; exact APK/source correspondence; hook registry/lifecycle; named and DexKit resolution; per-feature capability registry; persistence/migrations; secure cross-process communication; Material 3 Expressive companion; independent activation; safe mode/crash recovery; structured diagnostics; shared routing primitives; Devtool and hosted CI; actual foundation qualification. Test authorized-process restriction, disable/restore, unknown versions, failure isolation, corrupt configuration and restart. Activate Core CI only with real build inputs and tests.
+
+## M07A — Advanced App Links Manager
+Verify app-link surfaces; discover eligible installed handlers; persistent per-app Default/Always/Ask/Never/Manual-only; domain, domain+app, URL pattern policies; preferred alternative handlers; native confirmation dialog with remember once/app/domain/both; redirect protection; private browsing policies; temporary overrides and expiry; manual context-menu chooser; allow/deny lists; app signature binding; uninstalled handler and launch-failure browser fallback; link/intent inspector; rule simulator/conflicts/priorities/explanations; batch configuration and profiles; import/export/restore; sanitized history; emergency override; native settings. Test exact policy precedence, user gesture versus redirect, identity changes, restart, private restrictions, fallback and disable behavior.
+
+## M01 — Advanced download management
+Native interception/chooser; external compatible downloader and XDM-XGO integration; authorized Termux handoff; per-site/MIME/extension rules; directory and filename validation; duplicate detection; queue; batch requests; scheduling/Wi-Fi/size restrictions; supported resume/retry/cancel; progress/errors/history; authentication safety and external failure fallback; W01 contract; settings. Test dispatch, missing handlers, transfer lifecycle, process death, server resume limits, no silent cookie/header disclosure and normal downloader preservation.
+
+## M07B — General URL routing
+Single native navigation interception; scheme/host/port/path/pattern matching; validated rewrites and tracking removal; external browsers/apps/downloads; private tabs; workspace contract; desktop mode; explicit blocking and confirmation; loop prevention; ordering/conflicts/profiles/backup/simulator; W01 integration. Preserve sensitive/signed URL bytes by default. Workspace dispatch is completed in M02; track dependency explicitly. Test competing rules, recursion, invalid URLs, unavailable destinations and exactly-once dispatch.
+
+## W00 — Extension foundation and bridge feasibility
+TypeScript project, exact Android API matrix and manifest selection; background/content lifecycles; responsive popup/options; feature switches; settings/migration; optional host permissions; tab/frame identity; typed messages; bridge feasibility, negotiation and authorization; standalone operation; build/lint/test; XPI packaging/signing workflow. Safe bridge absence is an explicit capability, not a working integration. Test permission denial, unsupported APIs, native absence, malformed and unauthorized messages. Activate Web CI with real locked sources and tests.
+
+## W01 — Link collector and batch operations
+Accessible link/DOM/image/media discovery, relative URL resolution, deduplication, type/domain/URL filtering, search/sort, multi-selection, copy/export, inspector, standalone supported download actions, M01 batch and M07B routing handoff, frame/origin permissions. Test dynamically generated links, duplicate and invalid links, frame access and native absence. No hidden credential extraction.
+
+## M02 — Advanced tabs and workspaces
+Native tab-store identity; named workspaces/colored groups; automatic grouping; pin/protect; duplicate detection; search/sort; eligible suspension; snapshots/restoration; expiry; recently closed; bulk actions; private workspace access protection; M07B routing; import/export; native interface; persistence/process-death recovery. Test tab lifecycle, protection, restore, private separation, process death and workspace navigation. Do not claim genuine cookie isolation without verified Gecko contexts.
+
+## M05 — Native appearance and gestures
+Exact UI hook discovery; toolbar position/height/density/colors/buttons/order; menu ordering/visibility; grid/list/compact tab tray; homepage shortcuts/layout; AMOLED/Material You/custom palettes; toolbar swipes/native gestures/long press; immersive mode; typography/scrolling; desktop-mode site rules; preview and reset. Test portrait/landscape, touch dispatch, accessibility, layout lifecycle and original behavior restoration.
+
+## W02 — Webpage appearance and gestures
+Global and site CSS; editor/validation/preview; font scaling/families; color schemes/palettes; touch gestures/configurable actions; element/link inspection and contextual actions; site exceptions; import/export; optional native gesture coordination. Test forms, text selection, scroll, accessibility, permissions and gesture conflicts.
+
+## M04 — Extension management
+Native controller integration; inventory/versions; enable/disable; named profiles/group activation; favorite shortcuts; permission inspection; supported private availability; list export; troubleshooting/quick disable; observable updates; dashboard; Web integration. Test failure paths and preserve native signatures and permission prompts.
+
+## M06 — Native media integration
+Native lifecycle/media sessions; installed player discovery/chooser and VLC/mpv dispatch; PiP; fullscreen orientation; supported background and audio-only operation; available format metadata; non-protected stream routing; diagnostics; W03 contract; settings. Test lifecycle, player absence, orientation, PiP and protected media refusal.
+
+## W03 — Advanced webpage media toolkit
+HTML/dynamic media discovery; multiple-player selection; speed/presets; position and resume; duration/metadata/format/resolution where observable; accessible media URL discovery/copy/share; supported audio-only/background; media and site preferences; M06 external dispatch and native state coordination; diagnostics. Test multiple elements, SPA lifecycle, cross-origin limits, blob/MSE/DRM unsupported handling, permission denial and standalone operation.
+
+## M09 — Advanced Gecko configuration
+Typed setting/capability/scope registry; font scale/color scheme; desktop viewport/user agent; supported inactive media and extension process settings; accessibility/zoom/scroll factor; explicit debugging; named profiles; import/export/reset; default/requested/effective values; invalid config recovery; visual editor. Exclude M03. Test effective values, unsupported scope, migration, rollback and global-vs-session distinctions.
+
+## M10 — Performance and diagnostics
+Memory pressure; inactive-tab eligibility/protection; extension diagnostics; observable crashes; hook signature/capability status; routing/download/media diagnostics; sanitized logs; measured overhead; last-known-valid state; emergency recovery and feature-specific safe mode; browser-update reports; optional Web diagnostics. Measure against unmodified Iceraven; test failure/recovery and report limits honestly.
+
+## M11 — Consolidated security and release
+Audit every promise; exact hooks and lifecycle; unsupported version and isolation; intent/application identity; private/credential and URL safety; extension permission/bridge security; migration/corruption/process death; portrait/landscape/accessibility; performance; Core-only/Web-only/combined; disable/uninstall; exact APK/XPI; required CI/CI24 reconciliation; actual device acceptance; signing/release checks; documentation and compatibility matrix. Independent source, package, native, hosted, device and release gates. No public release without separate authorization.
