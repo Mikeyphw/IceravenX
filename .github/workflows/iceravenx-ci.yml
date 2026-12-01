@@ -28,7 +28,7 @@ jobs:
       - name: Validate exact source and repository contract
         env:
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA" && python -B tools/qa.py fast --require-policy
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA" && python -B tools/qa.py fast --require-policy && python -B -m unittest discover -s tests -t .
       - name: Read component admission
         id: components
         run: python -B -c 'import json,os; d=json.load(open("config/components.json")); f=open(os.environ["GITHUB_OUTPUT"],"a"); f.write("core="+d["core"]+"\nweb="+d["web"]+"\n"); f.close()'
@@ -55,9 +55,29 @@ jobs:
         if: needs.preflight.outputs.core == 'active'
         with:
           cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - uses: actions/setup-python@v6
+        if: needs.preflight.outputs.core == 'active'
+        with:
+          python-version: '3.13'
+      - name: Verify exact checkout and prepare SDK
+        if: needs.preflight.outputs.core == 'active'
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA" && sdkmanager 'platforms;android-37' 'build-tools;37.0.0'
       - name: Build, JVM tests and lint
         if: needs.preflight.outputs.core == 'active'
-        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+        run: python -B tools/gradle_hosted.py :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+      - name: Preserve actual JVM result evidence
+        if: needs.preflight.outputs.core == 'active'
+        env:
+          ICX_EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python -B -m tools.jvm_evidence --xml app/build/test-results/testDebugUnitTest --out out/core-jvm
+      - uses: actions/upload-artifact@v7
+        if: needs.preflight.outputs.core == 'active'
+        with:
+          name: iceravenx-core-jvm
+          path: out/core-jvm/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         if: needs.preflight.outputs.core == 'active'
         with:

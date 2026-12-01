@@ -1,0 +1,86 @@
+{
+  "abi": "arm64-v8a",
+  "active_methods": [
+    {
+      "code_offset": 8839612,
+      "descriptor": "Lorg/mozilla/fenix/FenixApplication;->onCreate()V",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 6386696,
+      "descriptor": "Lorg/mozilla/fenix/HomeActivity;->onResume()V",
+      "dex": "classes3.dex",
+      "flags": 1
+    },
+    {
+      "code_offset": 9476960,
+      "descriptor": "Lorg/mozilla/geckoview/GeckoSession;->reload()V",
+      "dex": "classes3.dex",
+      "flags": 1
+    }
+  ],
+  "android_components_revision": "5d1ba5a731796253beb47ec7c6e0060420974c6d",
+  "apk_sha256": "b04d16444a53435652ed34f60c6824fe6a68f77ee532e7817fd416b5460c7d17",
+  "app_links_candidates": [
+    {
+      "code_offset": 7373080,
+      "descriptor": "Lmozilla/components/feature/app/links/AppLinksInterceptor;->onLoadRequest(Lmozilla/components/concept/engine/EngineSession;Ljava/lang/String;Ljava/lang/String;ZZZZZ)Lmozilla/components/concept/engine/request/RequestInterceptor$InterceptionResponse;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 7376336,
+      "descriptor": "Lmozilla/components/feature/app/links/AppLinksUseCases;->getAppLinkRedirect()Lmozilla/components/feature/app/links/AppLinksUseCases$GetAppLinkRedirect;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 7376372,
+      "descriptor": "Lmozilla/components/feature/app/links/AppLinksUseCases;->getOpenAppLink()Lmozilla/components/feature/app/links/AppLinksUseCases$OpenAppLinkRedirect;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 7372252,
+      "descriptor": "Lmozilla/components/feature/app/links/AppLinksFeature;->start()V",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 7372364,
+      "descriptor": "Lmozilla/components/feature/app/links/AppLinksFeature;->stop()V",
+      "dex": "classes2.dex",
+      "flags": 17
+    }
+  ],
+  "dex": {
+    "classes.dex": {
+      "classes": 15523,
+      "sha256": "ea3c39baabd5daf4c1482f1a2978a0c638da590100eeb990ea04f7fb28c4f3a3"
+    },
+    "classes2.dex": {
+      "classes": 12046,
+      "sha256": "4a6ce8984a30d1c7c95de977431e7fe2a8263a810d242d768c46479f79f7bb6b"
+    },
+    "classes3.dex": {
+      "classes": 13186,
+      "sha256": "bad0a727678252a665a5eef98d314f1c2c3c657f01cbf0033abdf287e7a46a04"
+    }
+  },
+  "fenix_version": "159.0",
+  "package": "io.github.forkmaintainers.iceraven",
+  "qualification": "SUPPLIED_APK_STATIC_INSPECTION_ONLY",
+  "schema_version": 1,
+  "signer_sha256": "79137cd3f502fd9df9b0bb6a97d518fa28345f03fff0cefa409f689abb39e214",
+  "source_matches": {
+    "android-components/components/feature/app-links/src/main/java/mozilla/components/feature/app/links/AppLinksInterceptor.kt": "5888ec365007dc6d4af039328ed702d7da52bca0",
+    "app/src/main/java/org/mozilla/fenix/FenixApplication.kt": "8b6d67e235f7afaff3e94db5e3420cebdb0b24cf",
+    "app/src/main/java/org/mozilla/fenix/HomeActivity.kt": "8efca0f6f88e9e7af3c1e28523d32503827e52df"
+  },
+  "source_revision": "bf611e46c81a823e04671ab8237a4939023d0fb9",
+  "source_tree": "047878cc6d7fde0787ff069648446eb800ff2334",
+  "upstream_release_apk_sha256": "25e169540225059591b01db9b2a507c7e91cf0aa8452315c082014d01cec9157",
+  "version_code": 2016193010,
+  "version_name": "iceraven-2.52.0"
+}

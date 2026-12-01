@@ -1,6 +1,6 @@
 # IceravenX roadmap v1.0
 
-Status baseline: 0/15 implemented; 0/15 independently accepted. Bootstrap is not M00 acceptance. All milestones below are PLANNED. M03 (privacy profiles) and M08 (Tasker) are retired; no indirect reintroduction. Preserve baseline browser security and private browsing boundaries. The following IDs are stable; batches do not increase the denominator.
+Status: M00 source present; hosted and device qualification pending. 0/15 independently accepted. All remaining milestones are PLANNED. M03 (privacy profiles) and M08 (Tasker) are retired; no indirect reintroduction. Preserve baseline browser security and private browsing boundaries. The following IDs are stable; batches do not increase the denominator.
 
 | Batch | ID | Name | Prerequisites |
 |---|---|---|---|
@@ -21,6 +21,7 @@ Status baseline: 0/15 implemented; 0/15 independently accepted. Bootstrap is not
 | B10 | M11 | Consolidated security and release | All active predecessors |
 
 ## M00 — Foundation and compatibility
+Source implementation is present; see [M00 evidence boundaries](M00-FOUNDATION.md). Hosted build and device qualification are not inferred.
 Repository Gradle architecture; libxposed; exact APK/source correspondence; hook registry/lifecycle; named and DexKit resolution; per-feature capability registry; persistence/migrations; secure cross-process communication; Material 3 Expressive companion; independent activation; safe mode/crash recovery; structured diagnostics; shared routing primitives; Devtool and hosted CI; actual foundation qualification. Test authorized-process restriction, disable/restore, unknown versions, failure isolation, corrupt configuration and restart. Activate Core CI only with real build inputs and tests.
 
 ## M07A — Advanced App Links Manager

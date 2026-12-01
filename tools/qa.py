@@ -12,6 +12,7 @@ import tomllib
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path: sys.path.insert(0,str(ROOT))
 REPOSITORY = 'Mikeyphw/IceravenX'
 WORKFLOWS = {'iceravenx-ci.yml': 'IceravenX CI', 'iceravenx-ci24.yml': 'IceravenX CI24 (24 Shards)'}
 MILESTONES = ('M00','M07A','M01','M07B','W00','W01','M02','M05','W02','M04','M06','W03','M09','M10','M11')
@@ -51,9 +52,12 @@ def check_components(root, doc):
         if state[key]=='planned':
             require(not any((root/p).exists() or (root/p).is_symlink() for p in paths), f'{key}: source exists but component is planned; admit real sources and tests atomically')
     if state['core']=='active':
-        for name in ('gradlew','gradle/wrapper/gradle-wrapper.jar','gradle/wrapper/gradle-wrapper.properties'):
+        # The native scaffold cannot preserve a new executable's mode. Use an explicit,
+        # checksum-pinned hosted runner rather than a mode-losing shell wrapper.
+        for name in ('tools/gradle_hosted.py','tools/jvm_evidence.py','gradle.properties'):
             p=root/name; require(p.is_file() and not p.is_symlink() and p.stat().st_size>0, f'Core missing {name}')
-        require(os.access(root/'gradlew',os.X_OK),'gradlew is not executable')
+        hosted=(root/'tools/gradle_hosted.py').read_text()
+        require("VERSION = '9.7.1'" in hosted and "SHA256 = 'acd53f1edaf02f1a8ff99879f8a34b302661a057d9b063ae9e35b552f804d20a'" in hosted,'unpinned Gradle distribution')
         require(any((root/p).is_file() for p in ('settings.gradle','settings.gradle.kts')),'missing Gradle settings')
         require(any((root/p).is_file() for p in ('app/build.gradle','app/build.gradle.kts')),'missing app build file')
         require((root/'app/src/main/AndroidManifest.xml').is_file(),'missing Android manifest')
@@ -109,7 +113,7 @@ def source_identity(root):
     run=os.environ.get('GITHUB_RUN_ID',''); attempt=os.environ.get('GITHUB_RUN_ATTEMPT','')
     require(run.isdecimal() and int(run)>0 and attempt.isdecimal() and int(attempt)>0,'missing run/attempt identity')
     require(not git('status','--porcelain','--untracked-files=all'),'dirty source checkout')
-    return {'repository':REPOSITORY,'source_sha':sha,'source_tree':tree,'run_id':int(run),'run_attempt':int(attempt),'scope':'bootstrap-python-regression'}
+    return {'repository':REPOSITORY,'source_sha':sha,'source_tree':tree,'run_id':int(run),'run_attempt':int(attempt),'scope':'core-m00-python-and-jvm-regression' if component_state(read_json(root/'config/components.json'))['core']=='active' else 'bootstrap-python-regression'}
 
 def verify_receipts(ids, identity, receipts):
     require(set(receipts)==set(range(1,SHARDS+1)),'missing or unexpected shard receipts')
@@ -131,7 +135,10 @@ def write_json(path,doc):
 
 def check_ci24_scope(root):
     state=check_repo(root,require_policy=True)
-    require(state['core']==state['web']=='planned', 'CI24 bootstrap-only roster must be extended with real component regression coverage before admitting active source')
+    require(state['web']=='planned', 'CI24 Web coverage must be admitted before W00')
+    if state['core']=='active':
+        from tools import jvm_evidence
+        jvm_evidence.roster(root)
 
 def main():
     parser=argparse.ArgumentParser(); subs=parser.add_subparsers(dest='cmd',required=True)
@@ -150,6 +157,8 @@ def main():
         write_json(args.out/'receipt.json',{'schema_version':1,'identity':identity,'shard':args.shard,'tests':chosen,'status':'PASS' if passed else 'FAIL','ran':result.testsRun,**counts})
         return 0 if passed else 1
     folders={p.name for p in args.artifacts.iterdir()}; expected={f'iceravenx-ci24-shard-{i}' for i in range(1,SHARDS+1)}
+    active=component_state(read_json(ROOT/'config/components.json'))['core']=='active'
+    if active: expected.add('iceravenx-ci24-jvm')
     require(folders==expected,'CI24 artifact roster mismatch')
     receipts={}; digests={}
     for i in range(1,SHARDS+1):
@@ -157,8 +166,13 @@ def main():
         require(p.is_file() and not p.is_symlink() and p.stat().st_size<=256*1024,'invalid receipt file')
         receipts[i]=read_json(p); digests[str(i)]=hashlib.sha256(p.read_bytes()).hexdigest()
     count=verify_receipts(ids,identity,receipts)
-    write_json(args.out/'summary.json',{'schema_version':1,'identity':identity,'status':'PASS','shards':SHARDS,'test_count':count,'receipt_sha256':digests,'release_qualified':False})
-    print(f'Verified {SHARDS} shards, {count} actual bootstrap tests; not product/device/release qualification.')
+    summary={'schema_version':1,'identity':identity,'status':'PASS','shards':SHARDS,'test_count':count,'receipt_sha256':digests,'release_qualified':False}
+    if active:
+        from tools import jvm_evidence
+        jvm_dir=args.artifacts/'iceravenx-ci24-jvm'; summary['jvm']=jvm_evidence.verify(ROOT,jvm_dir,identity)
+        summary['jvm_receipt_sha256']=hashlib.sha256((jvm_dir/'receipt.json').read_bytes()).hexdigest()
+    write_json(args.out/'summary.json',summary)
+    print(f'Verified {SHARDS} shards, {count} Python tests and {summary.get("jvm",{}).get("test_count",0)} JVM tests; not device/release qualification.')
     return 0
 
 if __name__=='__main__':

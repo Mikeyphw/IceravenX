@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">IceravenX</string>
+    <string name="module_description">Iceraven-only browser enhancement foundation. Independent features and recovery.</string>
+    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

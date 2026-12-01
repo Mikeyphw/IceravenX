@@ -12,8 +12,22 @@ concurrency:
 env:
   ICX_EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 jobs:
+  preflight:
+    name: Exact source and foundation contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.ICX_EXPECTED_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: test "$(git rev-parse HEAD)" = "$ICX_EXPECTED_SHA" && python -B tools/qa.py fast --require-policy && python -B -m unittest discover -s tests -t .
   regression:
-    name: Bootstrap regression / shard ${{ matrix.shard }}/24
+    needs: preflight
+    name: Foundation regression / shard ${{ matrix.shard }}/24
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
@@ -40,10 +54,42 @@ jobs:
           path: out/shard-${{ matrix.shard }}/receipt.json
           if-no-files-found: error
           retention-days: 14
+  jvm:
+    name: Core JVM behavioral regression
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.ICX_EXPECTED_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Exact source and SDK preflight
+        run: test "$(git rev-parse HEAD)" = "$ICX_EXPECTED_SHA" && sdkmanager 'platforms;android-37' 'build-tools;37.0.0'
+      - name: Run actual foundation JVM suite
+        run: python -B tools/gradle_hosted.py :app:testDebugUnitTest
+      - name: Validate and bind test XML
+        run: python -B -m tools.jvm_evidence --xml app/build/test-results/testDebugUnitTest --out out/jvm
+      - uses: actions/upload-artifact@v7
+        with:
+          name: iceravenx-ci24-jvm
+          path: out/jvm/
+          if-no-files-found: error
+          retention-days: 14
   summarize:
     name: IceravenX CI24 required aggregate
     if: always()
-    needs: regression
+    needs: [preflight, regression, jvm]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -56,7 +102,7 @@ jobs:
           python-version: '3.13'
       - uses: actions/download-artifact@v8
         with:
-          pattern: iceravenx-ci24-shard-*
+          pattern: iceravenx-ci24-*
           path: out/artifacts
           merge-multiple: false
       - name: Validate all receipts and full test coverage
@@ -65,7 +111,9 @@ jobs:
         if: always()
         env:
           MATRIX_RESULT: ${{ needs.regression.result }}
-        run: test "$MATRIX_RESULT" = success
+          JVM_RESULT: ${{ needs.jvm.result }}
+          PREFLIGHT_RESULT: ${{ needs.preflight.result }}
+        run: test "$MATRIX_RESULT" = success && test "$JVM_RESULT" = success && test "$PREFLIGHT_RESULT" = success
       - uses: actions/upload-artifact@v7
         if: always()
         with:
