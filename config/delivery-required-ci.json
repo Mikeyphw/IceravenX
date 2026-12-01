@@ -1,0 +1,17 @@
+{
+  "base_branch": "main",
+  "event": "pull_request",
+  "release_qualification": "separate",
+  "repository": "Mikeyphw/IceravenX",
+  "required_workflows": [
+    {
+      "name": "IceravenX CI",
+      "workflow_id": 436535242
+    },
+    {
+      "name": "IceravenX CI24 (24 Shards)",
+      "workflow_id": 436535244
+    }
+  ],
+  "schema_version": 1
+}
