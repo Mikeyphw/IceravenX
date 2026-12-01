@@ -3,7 +3,7 @@ package io.github.mikeyphw.iceravenx.foundation
 /** The remote preference contains a single bounded, versioned atomic record. */
 enum class Feature(val label: String) {
     LIFECYCLE("Browser lifecycle probe"), RELOAD("Gecko reload probe"), APP_LINKS("Advanced App Links Manager"),
-    DOWNLOADS("Advanced downloads"), URL_ROUTING("General URL routing")
+    DOWNLOADS("Advanced downloads"), URL_ROUTING("General URL routing"), WORKSPACES("Advanced tabs and workspaces")
 }
 
 data class Config(val revision: Long = 0, val enabled: Boolean = false,
@@ -22,7 +22,8 @@ object ConfigCodec {
     const val KEY = "config"
     private fun encode2(c: Config) = listOf("2", c.revision.toString(), bit(c.enabled), bit(c.safeMode),
         c.recoveryEpoch.toString(), c.features.sortedBy { it.name }.joinToString(",") { it.name }, java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(LinkSettingsCodec.encode(c.links).toByteArray(Charsets.UTF_8))).joinToString("|")
-    fun encode(c: Config) = "3" + encode2(c).substring(1) + "|" + java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(B03Codec.encode(c.b03).toByteArray(Charsets.UTF_8))
+    private fun encode3(c: Config) = "3" + encode2(c).substring(1) + "|" + java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(B03Codec.encode(c.b03).toByteArray(Charsets.UTF_8))
+    fun encode(c: Config) = "4" + encode3(c).substring(1)
     private fun bit(b: Boolean) = if (b) "1" else "0"
     private fun bool(s: String) = when (s) { "0" -> false; "1" -> true; else -> error("invalid flag") }
     private fun number(s: String): Long { require(s.matches(Regex("0|[1-9][0-9]{0,18}"))); return s.toLong() }
@@ -37,10 +38,10 @@ object ConfigCodec {
         require(raw.length <= 176000)
         val p = raw.split('|')
         return when (p.firstOrNull()) {
-            "0" -> { require(p.size == 3); Config(enabled = bool(p[1]), safeMode = true, features = features(p[2]).also { require(it.none { f -> f in setOf(Feature.APP_LINKS,Feature.DOWNLOADS,Feature.URL_ROUTING) }) }) }
-            "1" -> { require(p.size == 6); Config(number(p[1]), bool(p[2]), bool(p[3]), number(p[4]), features(p[5]).also { require(it.none { f -> f in setOf(Feature.APP_LINKS,Feature.DOWNLOADS,Feature.URL_ROUTING) }) }) }
-            "2" -> { require(p.size == 7); val links = String(java.util.Base64.getUrlDecoder().decode(p[6]), Charsets.UTF_8); val c = Config(number(p[1]), bool(p[2]), bool(p[3]), number(p[4]), features(p[5]), LinkSettingsCodec.decode(links)); require(c.features.none { it in setOf(Feature.DOWNLOADS,Feature.URL_ROUTING) } && encode2(c) == raw); c }
-            "3" -> { require(p.size == 8); val links = String(java.util.Base64.getUrlDecoder().decode(p[6]), Charsets.UTF_8); val b03=String(java.util.Base64.getUrlDecoder().decode(p[7]),Charsets.UTF_8); val c=Config(number(p[1]),bool(p[2]),bool(p[3]),number(p[4]),features(p[5]),LinkSettingsCodec.decode(links),B03Codec.decode(b03)); require(encode(c)==raw); c }
+            "0" -> { require(p.size == 3); Config(enabled = bool(p[1]), safeMode = true, features = features(p[2]).also { require(it.none { f -> f in setOf(Feature.APP_LINKS,Feature.DOWNLOADS,Feature.URL_ROUTING,Feature.WORKSPACES) }) }) }
+            "1" -> { require(p.size == 6); Config(number(p[1]), bool(p[2]), bool(p[3]), number(p[4]), features(p[5]).also { require(it.none { f -> f in setOf(Feature.APP_LINKS,Feature.DOWNLOADS,Feature.URL_ROUTING,Feature.WORKSPACES) }) }) }
+            "2" -> { require(p.size == 7); val links = String(java.util.Base64.getUrlDecoder().decode(p[6]), Charsets.UTF_8); val c = Config(number(p[1]), bool(p[2]), bool(p[3]), number(p[4]), features(p[5]), LinkSettingsCodec.decode(links)); require(c.features.none { it in setOf(Feature.DOWNLOADS,Feature.URL_ROUTING,Feature.WORKSPACES) } && encode2(c) == raw); c }
+            "3", "4" -> { require(p.size == 8); val links = String(java.util.Base64.getUrlDecoder().decode(p[6]), Charsets.UTF_8); val b03=String(java.util.Base64.getUrlDecoder().decode(p[7]),Charsets.UTF_8); val c=Config(number(p[1]),bool(p[2]),bool(p[3]),number(p[4]),features(p[5]),LinkSettingsCodec.decode(links),B03Codec.decode(b03)); require(if(p[0]=="3") Feature.WORKSPACES !in c.features && encode3(c)==raw else encode(c)==raw); c }
             else -> error("unsupported config schema")
         }
     }

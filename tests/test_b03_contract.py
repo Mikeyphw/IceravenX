@@ -12,7 +12,7 @@ class B03ContractTests(unittest.TestCase):
         self.assertEqual(len(self.profile['b03_accessors']),7)
         self.assertEqual(len(self.profile['b03_fields']),12)
         self.assertTrue(any('processDownload$feature_downloads' in r['descriptor'] and r['descriptor'].endswith(')V') for r in self.profile['active_methods']))
-        self.assertEqual(len({r['descriptor'] for r in self.profile['active_methods']}),8)
+        self.assertEqual(len({r['descriptor'] for r in self.profile['active_methods']}),11)
     def test_single_shared_navigation_interceptor(self):
         s=self.read('runtime/ModuleEntry.kt')
         self.assertIn('navigationLeases++',s)

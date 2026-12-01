@@ -1,6 +1,6 @@
 # IceravenX roadmap v1.0
 
-Status: M00, M07A, M01 and M07B merged and hosted-qualified. B04 (W00/W01) source candidate adds standalone extension and owner-reviewed companion handoff; 6/15 source milestones including candidate, 4/15 hosted-qualified, 0/15 device-accepted. Automatic native bridge is unavailable pending verified embedder delegation. B04 hosted, signed XPI and device gates are pending. Remaining milestones PLANNED. M03 (privacy profiles) and M08 (Tasker) are retired; no indirect reintroduction. Preserve baseline browser security and private browsing boundaries. The following IDs are stable; batches do not increase the denominator.
+Status: M00, M07A, M01, M07B, W00 and W01 merged and hosted-qualified. B05 M02 source candidate; 7/15 source milestones including candidate, 6/15 hosted-qualified, 0/15 device-accepted. Automatic native WebExtension bridge remains unavailable pending verified embedder delegation. B05 hosted, signed XPI and device gates pending. Remaining milestones PLANNED. M03 (privacy profiles) and M08 (Tasker) are retired; no indirect reintroduction. Preserve baseline browser security and private browsing boundaries. IDs and denominator remain stable.
 
 | Batch | ID | Name | Prerequisites |
 |---|---|---|---|
@@ -31,22 +31,23 @@ Merged as PR #2 at `3333be486b6d7d96030b79b7de3b246db8819406`; CI 46668488205 an
 Verify app-link surfaces; discover eligible installed handlers; persistent per-app Default/Always/Ask/Never/Manual-only; domain, domain+app, URL pattern policies; preferred alternative handlers; native confirmation dialog with remember once/app/domain/both; redirect protection; private browsing policies; temporary overrides and expiry; manual context-menu chooser; allow/deny lists; app signature binding; uninstalled handler and launch-failure browser fallback; link/intent inspector; rule simulator/conflicts/priorities/explanations; batch configuration and profiles; import/export/restore; sanitized history; emergency override; native settings. Test exact policy precedence, user gesture versus redirect, identity changes, restart, private restrictions, fallback and disable behavior.
 
 ## M01 — Advanced download management
-B03 source candidate; [implementation, evidence and limitations](B03-DOWNLOADS-ROUTING.md). Hosted/device pending.
+B03 merged and hosted-qualified; [implementation, evidence and limitations](B03-DOWNLOADS-ROUTING.md). Device pending.
 Native interception/chooser; external compatible downloader and XDM-XGO integration; authorized Termux handoff; per-site/MIME/extension rules; directory and filename validation; duplicate detection; queue; batch requests; scheduling/Wi-Fi/size restrictions; supported resume/retry/cancel; progress/errors/history; authentication safety and external failure fallback; W01 contract; settings. Test dispatch, missing handlers, transfer lifecycle, process death, server resume limits, no silent cookie/header disclosure and normal downloader preservation.
 
 ## M07B — General URL routing
-B03 source candidate; [implementation, evidence and limitations](B03-DOWNLOADS-ROUTING.md). Hosted/device pending. Workspace dispatch M02 and authenticated W01 bridge are tracked dependencies.
+B03 merged and hosted-qualified; [implementation, evidence and limitations](B03-DOWNLOADS-ROUTING.md). Device pending. Workspace dispatch is implemented in B05; authenticated W01 bridge remains unavailable.
 Single native navigation interception; scheme/host/port/path/pattern matching; validated rewrites and tracking removal; external browsers/apps/downloads; private tabs; workspace contract; desktop mode; explicit blocking and confirmation; loop prevention; ordering/conflicts/profiles/backup/simulator; W01 integration. Preserve sensitive/signed URL bytes by default. Workspace dispatch is completed in M02; track dependency explicitly. Test competing rules, recursion, invalid URLs, unavailable destinations and exactly-once dispatch.
 
 ## W00 — Extension foundation and bridge feasibility
-B04 source candidate, see [scope and verification](B04-WEBEXTENSION.md). Exact GeckoView 159 static API matrix; automatic bridge unavailable; explicit user-reviewed transport.
+B04 merged and hosted-qualified, see [scope and verification](B04-WEBEXTENSION.md). Exact GeckoView 159 static API matrix; automatic bridge unavailable; explicit user-reviewed transport.
 TypeScript project, exact Android API matrix and manifest selection; background/content lifecycles; responsive popup/options; feature switches; settings/migration; optional host permissions; tab/frame identity; typed messages; bridge feasibility, negotiation and authorization; standalone operation; build/lint/test; XPI packaging/signing workflow. Safe bridge absence is an explicit capability, not a working integration. Test permission denial, unsupported APIs, native absence, malformed and unauthorized messages. Activate Web CI with real locked sources and tests.
 
 ## W01 — Link collector and batch operations
-B04 source candidate: standalone collection and batch download requests, M01 reviewed clipboard import and M07B simulator import; automatic native dispatch requires a verified bridge.
+B04 merged and hosted-qualified: standalone collection and batch download requests, M01 reviewed clipboard import and M07B simulator import; automatic native dispatch requires a verified bridge.
 Accessible link/DOM/image/media discovery, relative URL resolution, deduplication, type/domain/URL filtering, search/sort, multi-selection, copy/export, inspector, standalone supported download actions, M01 batch and M07B routing handoff, frame/origin permissions. Test dynamically generated links, duplicate and invalid links, frame access and native absence. No hidden credential extraction.
 
 ## M02 — Advanced tabs and workspaces
+B05 source candidate: [implementation, boundaries and device checklist](M02-WORKSPACES.md). Hosted and device acceptance pending.
 Native tab-store identity; named workspaces/colored groups; automatic grouping; pin/protect; duplicate detection; search/sort; eligible suspension; snapshots/restoration; expiry; recently closed; bulk actions; private workspace access protection; M07B routing; import/export; native interface; persistence/process-death recovery. Test tab lifecycle, protection, restore, private separation, process death and workspace navigation. Do not claim genuine cookie isolation without verified Gecko contexts.
 
 ## M05 — Native appearance and gestures

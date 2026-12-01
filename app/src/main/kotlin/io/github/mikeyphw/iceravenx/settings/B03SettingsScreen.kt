@@ -97,8 +97,8 @@ private fun readWebHandoff(context:Context,kind:WebHandoffKind):WebHandoff {
                 B03Field(mime,{mime=it},"MIME (e.g. video/*)",120);B03Field(extension,{extension=it},"Extension without dot",16)
                 B03Field(directory,{directory=it},"Managed directory",120);B03Field(max,{max=it},"Maximum bytes (0 = unlimited)",16);B03Field(delay,{delay=it},"Delay minutes",5);B03Flag("Wi-Fi only",wifi){wifi=it}
             }else{
-                B03Choices(NavigationAction.entries,navigation,{if(it==NavigationAction.WORKSPACE)"WORKSPACE (M02)" else it.name}){navigation=it;app=null;argument=""}
-                if(navigation in setOf(NavigationAction.REWRITE,NavigationAction.WORKSPACE))B03Field(argument,{argument=it},if(navigation==NavigationAction.REWRITE)"Exact HTTPS replacement" else "Workspace name (reserved until M02)",8192)
+                B03Choices(NavigationAction.entries,navigation,{if(it==NavigationAction.WORKSPACE)"WORKSPACE" else it.name}){navigation=it;app=null;argument=""}
+                if(navigation in setOf(NavigationAction.REWRITE,NavigationAction.WORKSPACE))B03Field(argument,{argument=it},if(navigation==NavigationAction.REWRITE)"Exact HTTPS replacement" else "Exact native workspace name",8192)
                 B03Flag("Require confirmation",confirm){confirm=it}
             }
             val needsApp=if(downloadMode)destination in setOf(DownloadDestination.EXTERNAL,DownloadDestination.XDM,DownloadDestination.TERMUX) else navigation==NavigationAction.EXTERNAL
@@ -126,9 +126,9 @@ private fun readWebHandoff(context:Context,kind:WebHandoffKind):WebHandoff {
             B03Field(sample,{sample=it},"Test URL",8192);B03Field(simBytes,{simBytes=it},"Known download bytes (optional)",16)
             B03Flag("Private tab",simPrivate){simPrivate=it};B03Flag("Redirect",simRedirect){simRedirect=it};B03Flag("User gesture",simGesture){simGesture=it}
             OutlinedButton(onClick={try{
-                val n=NavigationPolicy.decide(profile,NavigationRequest(sample,null,true,simPrivate,simGesture,false,simRedirect,false))
+                val n=NavigationPolicy.decide(profile,NavigationRequest(sample,null,true,simPrivate,simGesture,false,simRedirect,false),c.allows(Feature.WORKSPACES))
                 val d=DownloadPolicy.decide(profile,DownloadRequest(sample,mime.ifEmpty{null},PublicTransfer.inferredName(sample),simBytes.ifEmpty{null}?.toLong(),simPrivate,true,false))
-                simResult="Navigation: ${n.action} / ${n.reason} / ${n.rule?.id ?: "none"}\nDownload: ${d.destination} / ${d.reason} / ${d.rule?.id ?: "none"}"
+                simResult="Navigation: ${n.action} / ${n.reason} / ${n.rule?.id ?: "none"} ${if(n.action==NavigationAction.WORKSPACE)"(live workspace existence checked in Iceraven)" else ""}\nDownload: ${d.destination} / ${d.reason} / ${d.rule?.id ?: "none"}"
             }catch(_:Exception){simResult="Invalid input"}}){Text("Simulate")};if(simResult.isNotEmpty())Text(simResult)
             HorizontalDivider();Text("Profile backup",style=MaterialTheme.typography.titleMedium)
             OutlinedButton(onClick={backup=B03Codec.encode(c.b03);(ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("IceravenX B03 profiles",backup));notice="Profiles copied. No transfer history exported."}){Text("Export / copy profiles")}

@@ -114,7 +114,7 @@ def source_identity(root):
     require(run.isdecimal() and int(run)>0 and attempt.isdecimal() and int(attempt)>0,'missing run/attempt identity')
     require(not git('status','--porcelain','--untracked-files=all'),'dirty source checkout')
     state=component_state(read_json(root/'config/components.json'))
-    scope='core-m00-m07a-b03-python-and-jvm-regression' if state['core']=='active' else 'bootstrap-python-regression'
+    scope='core-m00-m07a-b03-m02-python-and-jvm-regression' if state['core']=='active' else 'bootstrap-python-regression'
     if state['web']=='active': scope+='-w00-w01-web-regression'
     return {'repository':REPOSITORY,'source_sha':sha,'source_tree':tree,'run_id':int(run),'run_attempt':int(attempt),'scope':scope}
 

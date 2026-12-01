@@ -83,7 +83,7 @@ internal class B03Surfaces(private val loader:ClassLoader) {
     fun privateTab(browserStore:Any,url:String):String = addPrivate.invoke(null,tabsConstructor.newInstance(browserStore),url,true,true,null,null,null,null,null,null,true,null,null,null,130046) as String
 }
 
-internal class B03Runtime(private val surfaces:B03Surfaces,private val config:(Feature)->Config?,private val otherPrompt:()->Boolean,private val event:(String)->Unit):Application.ActivityLifecycleCallbacks {
+internal class B03Runtime(private val surfaces:B03Surfaces,private val config:(Feature)->Config?,private val otherPrompt:()->Boolean,private val event:(String)->Unit,private val workspaces:()->WorkspaceRuntime?={null}):Application.ActivityLifecycleCallbacks {
     private val main=Handler(Looper.getMainLooper())
     @Volatile private var resumed=WeakReference<Activity>(null)
     private var application:Application?=null
@@ -203,9 +203,10 @@ internal class B03Runtime(private val surfaces:B03Surfaces,private val config:(F
         val store=receiver?.let(surfaces.links::store) ?: return LinkHookResult(false)
         val session=surfaces.links.forEngine(store,engine) ?: return LinkHookResult(false)
         val request=NavigationRequest(url,args.getOrNull(2) as? String,session.regular,session.private,args.getOrNull(3)==true,args.getOrNull(6)==true,args.getOrNull(5)==true,args.getOrNull(7)==true)
-        val d=NavigationPolicy.decide(c.b03.current,request);val rule=d.rule ?: return LinkHookResult(false)
+        val d=NavigationPolicy.decide(c.b03.current,request,workspaces()?.available(store)==true);val rule=d.rule ?: return LinkHookResult(false)
         val target=d.target ?: url
-        if(d.action==NavigationAction.NATIVE||d.action==NavigationAction.WORKSPACE)return LinkHookResult(false)
+        if(d.action==NavigationAction.NATIVE)return LinkHookResult(false)
+        if(d.action==NavigationAction.WORKSPACE&&workspaces()?.hasGroup(store,rule.argument)!=true)return LinkHookResult(true)
         if(d.action==NavigationAction.EXTERNAL&&c.allows(Feature.APP_LINKS)&&!NavigationPolicy.externalAllowed(c.links.current,rule.app!!,request))return LinkHookResult(true)
         if(d.action==NavigationAction.DOWNLOAD&&config(Feature.DOWNLOADS)!=c)return LinkHookResult(false)
         if(!rule.confirm){when(d.action){
@@ -236,6 +237,11 @@ internal class B03Runtime(private val surfaces:B03Surfaces,private val config:(F
                         NavigationAction.BROWSER,NavigationAction.REWRITE,NavigationAction.STRIP_TRACKING->loadOnce(engine,target)
                         NavigationAction.DESKTOP->{surfaces.desktop(engine);loadOnce(engine,target)}
                         NavigationAction.PRIVATE_TAB->surfaces.privateTab(store,target)
+                        NavigationAction.WORKSPACE->when(workspaces()?.route(store,rule.argument,target) ?: WorkspaceRuntime.OpenResult.REFUSED){
+                            WorkspaceRuntime.OpenResult.OPENED->toast("Opened in ${rule.argument} workspace.")
+                            WorkspaceRuntime.OpenResult.REFUSED->fallback()
+                            WorkspaceRuntime.OpenResult.UNCERTAIN->toast("Workspace dispatch uncertain. Inspect native tabs before retry.")
+                        }
                         NavigationAction.EXTERNAL->{if(!ExternalRoutes.launch(active,target,null,false,handlers[index]))fallback()}
                         NavigationAction.DOWNLOAD->{
                             val r=DownloadRequest(target,null,PublicTransfer.inferredName(target),null,false,true,false)
@@ -245,7 +251,7 @@ internal class B03Runtime(private val surfaces:B03Surfaces,private val config:(F
                         else->{}
                     }
                 }
-                if(!rule.confirm&&d.action==NavigationAction.DESKTOP){try{action(0)}finally{unmark(key)};return@post}
+                if(!rule.confirm&&d.action in setOf(NavigationAction.DESKTOP,NavigationAction.WORKSPACE)){try{action(0)}finally{unmark(key)};return@post}
                 val message="${d.action.name.replace('_',' ')}\n${target.take(1000)}\nNo browser credentials or headers are shared."
                 val builder=AlertDialog.Builder(active).setTitle("IceravenX URL routing")
                 if(handlers.isNotEmpty())builder.setTitle("Open ${target.take(160)} in…").setSingleChoiceItems(handlers.map{"${it.label} · ${it.app.pkg}"}.toTypedArray(),0,null) else builder.setMessage(message)
