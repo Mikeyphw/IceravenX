@@ -31,6 +31,14 @@ import java.util.UUID
 @Composable private fun B03Field(value:String,change:(String)->Unit,label:String,limit:Int=512){
     OutlinedTextField(value,{change(it.take(limit))},label={Text(label)},singleLine=true,modifier=Modifier.fillMaxWidth())
 }
+private fun readWebHandoff(context:Context,kind:WebHandoffKind):WebHandoff {
+    val clipboard=context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+    val clip=clipboard.primaryClip ?: error("Clipboard unavailable")
+    require(clip.itemCount==1 && clip.description.hasMimeType("text/plain"))
+    val text=clip.getItemAt(0).text ?: error("Plain text required")
+    require(text.length<=32000)
+    return WebHandoff.decode(text.toString(),kind)
+}
 @Composable internal fun B03SettingsScreen(controller:SettingsController,c:Config){
     val ctx=LocalContext.current;val profile=c.b03.current
     var notice by remember{mutableStateOf("")}
@@ -113,6 +121,8 @@ import java.util.UUID
             }
             HorizontalDivider()
             Text("Rule simulator",style=MaterialTheme.typography.titleMedium)
+            OutlinedButton(onClick={try{sample=readWebHandoff(ctx,WebHandoffKind.ROUTE).urls.single();simResult="";notice="Imported untrusted W01 URL for review. Simulate only; no navigation started."}catch(_:Exception){notice="W01 route refused. Copy one eligible URL from the extension."}}){Text("Import W01 route")}
+
             B03Field(sample,{sample=it},"Test URL",8192);B03Field(simBytes,{simBytes=it},"Known download bytes (optional)",16)
             B03Flag("Private tab",simPrivate){simPrivate=it};B03Flag("Redirect",simRedirect){simRedirect=it};B03Flag("User gesture",simGesture){simGesture=it}
             OutlinedButton(onClick={try{
@@ -176,6 +186,8 @@ import java.util.UUID
             }
             OutlinedButton(onClick={status=try{if(TransferQueue.kick(ctx))"Scheduler accepted." else "Scheduler refused; queue retained."}catch(_:Exception){"Queue recovery required."};generation++}){Text("Reconcile / schedule pending")}
             Text("Add a batch (up to 32 public HTTPS URLs, one per line)",style=MaterialTheme.typography.titleMedium)
+            OutlinedButton(onClick={try{val imported=readWebHandoff(ctx,WebHandoffKind.BATCH);lines=imported.urls.joinToString("\n");status="Imported ${imported.urls.size} untrusted W01 URLs. Review URLs, destination and limits before Queue batch."}catch(_:Exception){status="W01 batch refused. Existing form retained."}}){Text("Import W01 batch")}
+
             OutlinedTextField(lines,{lines=it.take(32000)},label={Text("URLs")},minLines=3,maxLines=6,modifier=Modifier.fillMaxWidth())
             B03Field(directory,{directory=it},"Destination directory",120);B03Field(max,{max=it},"Maximum bytes per file (0 = unlimited)",16);B03Field(delay,{delay=it},"Delay minutes",5);B03Flag("Wi-Fi only",wifi){wifi=it}
             Button(enabled=c.allows(Feature.DOWNLOADS)&&lines.isNotBlank(),onClick={try{

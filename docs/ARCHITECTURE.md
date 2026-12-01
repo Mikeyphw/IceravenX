@@ -14,3 +14,6 @@ The independent APP_LINKS feature atomically installs four exact hooks on the ad
 
 ## B03
 B03 adds one shared navigation lease, a separately admitted native download callback, signer-pinned external resolution, versioned configuration and an app-private JobScheduler queue. See [B03 architecture and limits](B03-DOWNLOADS-ROUTING.md).
+
+## B04
+The independently installable MV2 WebExtension has a nonpersistent background page, per-request isolated DOM scan, exact tab/frame checks, local settings and typed popup-only messaging. No webpage message or native IPC endpoint is exposed. The owner-mediated W01/1 clipboard format enters the visible B03 review form and reuses the bounded native queue and routing simulator. No automatic cross-process authorization is inferred from clipboard data. See [B04](B04-WEBEXTENSION.md).

@@ -1,0 +1,14 @@
+{
+  "name": "iceravenx-web",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22 <23"},
+  "devDependencies": {"typescript": "5.8.3"},
+  "scripts": {
+    "lint": "tsc --noEmit && node scripts/lint.mjs",
+    "compile": "tsc",
+    "test": "npm run compile && node tests/run.mjs",
+    "build": "npm run compile && python3 -B scripts/package.py"
+  }
+}

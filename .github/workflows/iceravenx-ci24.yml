@@ -16,6 +16,8 @@ jobs:
     name: Exact source and foundation contract
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    outputs:
+      web: ${{ steps.components.outputs.web }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -25,6 +27,9 @@ jobs:
         with:
           python-version: '3.13'
       - run: test "$(git rev-parse HEAD)" = "$ICX_EXPECTED_SHA" && python -B tools/qa.py fast --require-policy && python -B -m unittest discover -s tests -t .
+      - name: Read Web admission
+        id: components
+        run: python -B -c 'import json,os; d=json.load(open("config/components.json")); f=open(os.environ["GITHUB_OUTPUT"],"a"); f.write("web="+d["web"]+"\n"); f.close()'
   regression:
     needs: preflight
     name: Foundation regression / shard ${{ matrix.shard }}/24
@@ -95,10 +100,40 @@ jobs:
           path: out/jvm/
           if-no-files-found: error
           retention-days: 14
+  web:
+    name: Web behavioral regression and XPI evidence
+    needs: preflight
+    if: needs.preflight.outputs.web == 'active'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.ICX_EXPECTED_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+      - name: Run actual Web tests and package
+        working-directory: extension
+        run: npm ci && npm run lint && npm run build && node tests/run.mjs --result build/results.json
+      - name: Bind Web roster and exact XPI
+        run: python -B -m tools.web_evidence --results extension/build/results.json --xpi extension/dist/iceravenx-web-*.xpi --out out/web
+      - uses: actions/upload-artifact@v7
+        with:
+          name: iceravenx-ci24-web
+          path: out/web/
+          if-no-files-found: error
+          retention-days: 14
   summarize:
     name: IceravenX CI24 required aggregate
     if: always()
-    needs: [preflight, regression, jvm]
+    needs: [preflight, regression, jvm, web]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -121,8 +156,10 @@ jobs:
         env:
           MATRIX_RESULT: ${{ needs.regression.result }}
           JVM_RESULT: ${{ needs.jvm.result }}
+          WEB_RESULT: ${{ needs.web.result }}
+          WEB_STATE: ${{ needs.preflight.outputs.web }}
           PREFLIGHT_RESULT: ${{ needs.preflight.result }}
-        run: test "$MATRIX_RESULT" = success && test "$JVM_RESULT" = success && test "$PREFLIGHT_RESULT" = success
+        run: test "$MATRIX_RESULT" = success && test "$JVM_RESULT" = success && test "$PREFLIGHT_RESULT" = success && { { test "$WEB_STATE" = active && test "$WEB_RESULT" = success; } || { test "$WEB_STATE" = planned && test "$WEB_RESULT" = skipped; }; }
       - uses: actions/upload-artifact@v7
         if: always()
         with:

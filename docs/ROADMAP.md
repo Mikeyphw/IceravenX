@@ -1,6 +1,6 @@
 # IceravenX roadmap v1.0
 
-Status: M00 and M07A merged and hosted-qualified; B03 (M01/M07B) source candidate implemented. 4/15 source implementations (including unmerged candidate); 2/15 hosted-qualified; 0/15 independently device-accepted. B03 hosted and device gates remain pending. All other milestones are PLANNED. M03 (privacy profiles) and M08 (Tasker) are retired; no indirect reintroduction. Preserve baseline browser security and private browsing boundaries. The following IDs are stable; batches do not increase the denominator.
+Status: M00, M07A, M01 and M07B merged and hosted-qualified. B04 (W00/W01) source candidate adds standalone extension and owner-reviewed companion handoff; 6/15 source milestones including candidate, 4/15 hosted-qualified, 0/15 device-accepted. Automatic native bridge is unavailable pending verified embedder delegation. B04 hosted, signed XPI and device gates are pending. Remaining milestones PLANNED. M03 (privacy profiles) and M08 (Tasker) are retired; no indirect reintroduction. Preserve baseline browser security and private browsing boundaries. The following IDs are stable; batches do not increase the denominator.
 
 | Batch | ID | Name | Prerequisites |
 |---|---|---|---|
@@ -39,9 +39,11 @@ B03 source candidate; [implementation, evidence and limitations](B03-DOWNLOADS-R
 Single native navigation interception; scheme/host/port/path/pattern matching; validated rewrites and tracking removal; external browsers/apps/downloads; private tabs; workspace contract; desktop mode; explicit blocking and confirmation; loop prevention; ordering/conflicts/profiles/backup/simulator; W01 integration. Preserve sensitive/signed URL bytes by default. Workspace dispatch is completed in M02; track dependency explicitly. Test competing rules, recursion, invalid URLs, unavailable destinations and exactly-once dispatch.
 
 ## W00 — Extension foundation and bridge feasibility
+B04 source candidate, see [scope and verification](B04-WEBEXTENSION.md). Exact GeckoView 159 static API matrix; automatic bridge unavailable; explicit user-reviewed transport.
 TypeScript project, exact Android API matrix and manifest selection; background/content lifecycles; responsive popup/options; feature switches; settings/migration; optional host permissions; tab/frame identity; typed messages; bridge feasibility, negotiation and authorization; standalone operation; build/lint/test; XPI packaging/signing workflow. Safe bridge absence is an explicit capability, not a working integration. Test permission denial, unsupported APIs, native absence, malformed and unauthorized messages. Activate Web CI with real locked sources and tests.
 
 ## W01 — Link collector and batch operations
+B04 source candidate: standalone collection and batch download requests, M01 reviewed clipboard import and M07B simulator import; automatic native dispatch requires a verified bridge.
 Accessible link/DOM/image/media discovery, relative URL resolution, deduplication, type/domain/URL filtering, search/sort, multi-selection, copy/export, inspector, standalone supported download actions, M01 batch and M07B routing handoff, frame/origin permissions. Test dynamically generated links, duplicate and invalid links, frame access and native absence. No hidden credential extraction.
 
 ## M02 — Advanced tabs and workspaces

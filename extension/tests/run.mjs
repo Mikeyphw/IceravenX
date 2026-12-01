@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {defaults,settings,webUrl,mergeFrames,filterLinks,selection,publicHandoff,handoff,permissionOrigin} from '../build/model.js';
+import {CollectorService} from '../build/background.js';
+import {negotiateBridge} from '../build/bridge.js';
+const tests=new Map();const test=(name,fn)=>{assert(!tests.has(name));tests.set(name,fn);};
+const base='https://example.org/page',a='https://example.org/a.zip',b='https://cdn.example.org/b.mp4';
+const item=(url,kind='link',label='Test')=>({url,kind,label});
+const frame=(items,documentUrl=base,top=true,frameId=0)=>({frameId,result:{version:1,documentUrl,top,items,truncated:false}});
+const merge=(rows,s=defaults,allow=()=>false)=>mergeFrames(rows,base,s,allow);
+const links=()=>merge([frame([item(a),item(b,'video')])]).items;
+const fixture=()=>{
+  const cfg={...defaults,downloads:true};const tab={id:5,url:base,incognito:false};const grants=new Set(['downloads']);const calls=[];let now=1000;let frameData=[];
+  const browser={runtime:{id:'icx',getURL:p=>'moz-extension://fixed/'+p},storage:{local:{get:async()=>({settings:cfg})}},tabs:{query:async()=>[tab],executeScript:async(id,o)=>{calls.push(['inject',id,o.frameId]);return [(o.frameId===0?frame([item(a),item(b)]):frame([item(b,'video')],'https://frame.org/x',false,o.frameId)).result]}},permissions:{contains:async(p)=>[...(p.permissions??[]),...(p.origins??[])].every(x=>grants.has(x))},webNavigation:{getAllFrames:async()=>frameData},downloads:{download:async(o)=>{calls.push(['download',o]);return 42;}}};
+  const service=new CollectorService(browser,()=>now,()=> 'nonce');const sender={id:'icx',url:browser.runtime.getURL('ui/popup.html')};
+  return {browser,cfg,tab,grants,calls,service,sender,setTime:t=>{now=t;},setFrames:f=>{frameData=f;},collect:()=>service.handle({version:1,type:'collect'},sender),download:(urls=[a],token='nonce')=>service.handle({version:1,type:'download',token,urls},sender)};
+};
+test("relative_resolution",()=>assert.equal(webUrl('../asset',base).href,'https://example.org/asset'));
+test("forbidden_schemes_credentials",()=>{for(const s of ['javascript:alert(1)','data:text/html,abc','blob:https://example.org/1','file:///x','https://user@example.org/x','https://example.org/a\\b','https://example.org/a\n'])assert.equal(webUrl(s),null);});
+test("settings_default",()=>assert.deepEqual(settings(undefined),defaults));
+test("settings_migrate",()=>assert.deepEqual(settings({version:0,images:false}),{...defaults,images:false}));
+test("settings_corrupt_disabled",()=>{assert.equal(settings({version:9}).enabled,false);assert.equal(settings({version:1,enabled:'yes'}).enabled,false);});
+test("deduplicate_and_validate",()=>{const x=merge([frame([item('/a.zip'),item(a),item('javascript:bad'),item(b,'video'),{url:a,kind:'other',label:'bad'}])]);assert.deepEqual(x.items.map(x=>x.url),[a,b]);});
+test("disabled_types",()=>assert.deepEqual(merge([frame([item(a,'image'),item(b,'audio')])],{...defaults,images:false,media:false}).items,[]));
+test("frame_requires_grant",()=>{const rows=[frame([item(a)]),frame([item(b)],'https://frame.org/x',false,9)];assert.equal(merge(rows,{...defaults,frames:true}).items.length,1);const yes=merge(rows,{...defaults,frames:true},()=>true);assert.equal(yes.items[1].frame,9);assert.equal(yes.items[1].origin,'https://frame.org');});
+test("top_binding",()=>{assert.throws(()=>merge([frame([item(a)],'https://different.org')]));assert.throws(()=>merge([frame([item(a)],base,false,1)]));assert.throws(()=>merge([frame([item(a)]),frame([item(a)])]));});
+test("frame_roster_bound",()=>assert.throws(()=>merge(Array.from({length:129},()=>frame([])))));
+test("output_bound",()=>{const first=Array.from({length:1000},(_,i)=>item('https://example.org/'+i));const result=merge([frame(first),frame([item(b)],'https://frame.org',false,4)],{...defaults,frames:true},()=>true);assert.equal(result.items.length,1000);assert(result.truncated);});
+test("filter_search_sort",()=>{assert.equal(filterLinks(links(),{query:'MP4',domain:'example.org',kind:'video',sort:'url'})[0].url,b);assert.equal(filterLinks(links(),{query:'',domain:'ample.org',kind:'all',sort:'document'}).length,0);});
+test("selection_exact",()=>assert.deepEqual(selection(links(),new Set([b,'https://evil.org'])).map(x=>x.url),[b]));
+test("permission_origin",()=>{assert.equal(permissionOrigin('https://example.org:8080/a'),'https://example.org/*');assert.equal(permissionOrigin('file:///a'),null);});
+test("public_handoff_sensitive",()=>{for(const x of [a+'?token=x',a+'#frag',a.replace('https','http'),'https://example.org/a%2fb'])assert.equal(publicHandoff(x),false);assert(publicHandoff(a));});
+test("handoff_exact",()=>{assert.equal(handoff(links(),'batch'),`ICX-W01/1 batch\n${a}\n${b}`);assert.equal(handoff([links()[0]],'route'),`ICX-W01/1 route\n${a}`);});
+test("handoff_bounds",()=>{assert.throws(()=>handoff(links(),'route'));assert.throws(()=>handoff([links()[0],links()[0]],'batch'));assert.throws(()=>handoff([], 'batch'));});
+test("bridge_negotiation_unavailable",()=>{assert.deepEqual(negotiateBridge({version:1,type:'hello'}),{version:1,available:false,reason:'EMBEDDER_DELEGATE_UNVERIFIED'});assert.equal(negotiateBridge({version:2,type:'hello'}).reason,'PROTOCOL_REFUSED');assert.equal(negotiateBridge({version:1,type:'hello',token:'fake'}).reason,'PROTOCOL_REFUSED');});
+test("popup_sender_only",async()=>{const f=fixture();for(const sender of [{...f.sender,id:'other'},{...f.sender,url:'https://evil.org'},{...f.sender,tab:{id:5}},{...f.sender,url:f.browser.runtime.getURL('ui/options.html')}])assert.equal((await f.service.handle({version:1,type:'collect'},sender)).ok,false);assert.equal(f.calls.length,0);});
+test("malformed_message",async()=>{const f=fixture();for(const m of [null,{version:2,type:'collect'},{version:1,type:'collect',url:a},{version:1,type:'unknown'}])assert.equal((await f.service.handle(m,f.sender)).ok,false);assert.equal(f.calls.length,0);});
+test("collect_on_demand",async()=>{const f=fixture();assert.equal(f.calls.length,0);const r=await f.collect();assert(r.ok);assert.equal(r.items.length,2);assert.deepEqual(f.calls,[['inject',5,0]]);});
+test("private_and_unknown_refused",async()=>{const f=fixture();for(const state of [true,undefined]){f.tab.incognito=state;assert.equal((await f.collect()).ok,false);}assert.equal(f.calls.length,0);});
+test("disabled_refused",async()=>{const f=fixture();f.cfg.enabled=false;assert.equal((await f.collect()).ok,false);assert.equal(f.calls.length,0);});
+test("unsupported_api",async()=>{const f=fixture();delete f.browser.tabs.executeScript;assert.equal((await f.collect()).ok,false);});
+test("tab_changed_refused",async()=>{const f=fixture();const orig=f.browser.tabs.executeScript;f.browser.tabs.executeScript=async(...args)=>{const r=await orig(...args);f.tab.url='https://other.org';return r;};assert.equal((await f.collect()).ok,false);});
+test("frame_explicit_perms",async()=>{const f=fixture();f.cfg.frames=true;f.setFrames([{tabId:5,frameId:8,documentId:'doc1',url:'https://frame.org/x'}]);assert((await f.collect()).ok);assert.deepEqual(f.calls,[['inject',5,0]]);f.grants.add('webNavigation');f.grants.add('https://frame.org/*');const r=await f.collect();assert.equal(r.frames,2);assert(f.calls.some(x=>x[2]===8));});
+test("frame_document_change",async()=>{const f=fixture();f.cfg.frames=true;f.grants.add('webNavigation');f.grants.add('https://frame.org/*');let n=0;f.browser.webNavigation.getAllFrames=async()=>[{tabId:5,frameId:8,documentId:'doc'+n++,url:'https://frame.org/x'}];const r=await f.collect();assert.equal(r.frames,1);assert(r.truncated);});
+test("download_requires_permission",async()=>{const f=fixture();await f.collect();f.grants.clear();assert.equal((await f.download()).ok,false);assert.equal(f.calls.filter(x=>x[0]==='download').length,0);});
+test("download_requires_snapshot",async()=>{const f=fixture();assert.equal((await f.download()).ok,false);await f.collect();assert.equal((await f.download([a],'forged')).ok,false);f.setTime(121000);assert.equal((await f.download()).ok,false);});
+test("download_refuses_arbitrary_and_duplicate",async()=>{const f=fixture();await f.collect();for(const urls of [[a+'?sig=x'],['https://evil.org'],[a,a],[]])assert.equal((await f.download(urls)).ok,false);assert.equal(f.calls.filter(x=>x[0]==='download').length,0);});
+test("download_request_not_completion",async()=>{const f=fixture();await f.collect();const r=await f.download();assert.deepEqual(r.results,[{url:a,state:'REQUESTED',id:42}]);assert.deepEqual(f.calls.at(-1),['download',{url:a,saveAs:true,incognito:false}]);assert.equal((await f.download()).results[0].state,'ALREADY_ATTEMPTED');});
+test("download_uncertain_no_replay",async()=>{const f=fixture();await f.collect();let n=0;f.browser.downloads.download=async()=>{n++;throw Error('lost');};assert.equal((await f.download()).results[0].state,'UNKNOWN');assert.equal((await f.download()).results[0].state,'ALREADY_ATTEMPTED');assert.equal(n,1);});
+test("download_navigation_race",async()=>{const f=fixture();await f.collect();f.tab.url='https://other.org';assert.equal((await f.download()).ok,false);});
+test("download_disable_mid_batch",async()=>{const f=fixture();await f.collect();f.browser.downloads.download=async()=>{f.cfg.downloads=false;return 1;};const r=await f.download([a,b]);assert.equal(r.results[0].state,'REQUESTED');assert.equal(r.results[1].state,'NOT_DISPATCHED');});
+test("download_concurrent_refusal",async()=>{const f=fixture();await f.collect();let resolve;f.browser.downloads.download=()=>new Promise(r=>{resolve=r;});const first=f.download();const second=await f.download();assert.equal(second.ok,false);while(!resolve)await new Promise(r=>setImmediate(r));resolve(3);assert((await first).ok);});
+// Execute the *actual packaged content script* in a controlled DOM fixture, including a later DOM change.
+test("content_dynamic_dom",()=>{class Element{constructor(tag,attrs,text=''){this.tag=tag;this.attrs=attrs;this.textContent=text;this.title='';this.shadowRoot=null;}matches(){return ['a','area'].includes(this.tag)&&!!this.attrs.href;}getAttribute(k){return this.attrs[k]??null;}}class Image extends Element{constructor(){super('img',{src:'picture.png'});this.currentSrc='';this.alt='Image';}}class Media extends Element{}class Video extends Media{}class Source extends Element{}const nodes=[new Element('a',{href:'relative.zip'},'A'),new Image(),new Element('a',{href:'javascript:bad'},'Bad')];const window={};window.top=window;const document={baseURI:'https://example.org/path/',createTreeWalker:()=>{let i=0;return{nextNode:()=>nodes[i++]??null};}};const context={document,window,location:{href:base},NodeFilter:{SHOW_ELEMENT:1},HTMLImageElement:Image,HTMLMediaElement:Media,HTMLVideoElement:Video,HTMLSourceElement:Source,URL};const script=readFileSync(new URL('../build/collect.js',import.meta.url),'utf8');const one=vm.runInNewContext(script,context);assert.deepEqual(Array.from(one.items,x=>x.url),['https://example.org/path/relative.zip','https://example.org/path/picture.png']);nodes.push(new Element('a',{href:'/new'},'New'));const two=vm.runInNewContext(script,context);assert.equal(two.items.length,3);});
+const names=[...tests.keys()].sort();if(process.argv.includes('--roster')){console.log(JSON.stringify(names));process.exit(0);}
+let failures=0;const results=[];for(const [name,fn] of tests){try{await fn();console.log('PASS '+name);results.push({name,status:'PASS'});}catch(e){failures++;console.error('FAIL '+name,e);results.push({name,status:'FAIL'});}}
+console.log(`${tests.size-failures}/${tests.size} actual Web cases passed`);
+const out=process.argv.indexOf('--result');if(out>=0){if(!process.argv[out+1])throw Error('Missing result path');writeFileSync(process.argv[out+1],JSON.stringify({schema_version:1,cases:results.sort((a,b)=>a.name.localeCompare(b.name))},null,2)+'\n',{flag:'wx'});}
+if(failures)process.exitCode=1;

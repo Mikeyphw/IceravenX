@@ -225,6 +225,7 @@ class SDKWorkflowTests(unittest.TestCase):
 
     def test_required_ci24_aggregate_unchanged(self):
         text = (qa.ROOT / '.github/workflows/iceravenx-ci24.yml').read_text()
-        self.assertIn('needs: [preflight, regression, jvm]', text)
+        self.assertIn('needs: [preflight, regression, jvm, web]', text)
+        self.assertIn('test "$WEB_STATE" = active && test "$WEB_RESULT" = success', text)
         self.assertIn('python -B tools/qa.py summarize --artifacts out/artifacts --out out/summary', text)
         self.assertIn('test "$MATRIX_RESULT" = success && test "$JVM_RESULT" = success && test "$PREFLIGHT_RESULT" = success', text)

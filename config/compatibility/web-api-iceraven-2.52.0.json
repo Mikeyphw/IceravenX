@@ -1,0 +1,45 @@
+{
+  "api_status": {
+    "downloads.download": "EMBEDDER_DELEGATE_REQUIRED",
+    "downloads.pause_resume_cancel_search": "UNIMPLEMENTED_IN_ANDROID_ADAPTER",
+    "nativeMessaging": "EMBEDDER_DELEGATE_REQUIRED",
+    "permissions": "SCHEMA_OPTIONAL",
+    "runtime.messaging": "SCHEMA",
+    "storage.local": "SCHEMA",
+    "tabs.executeScript": "MV2_SCHEMA",
+    "tabs.query": "SCHEMA",
+    "webNavigation.getAllFrames": "SCHEMA_OPTIONAL"
+  },
+  "apk_sha256": "b04d16444a53435652ed34f60c6824fe6a68f77ee532e7817fd416b5460c7d17",
+  "bridge": "EMBEDDER_DELEGATE_UNVERIFIED",
+  "built_in_ids": [
+    "ads@mozac.org",
+    "cookies@mozac.org",
+    "fxa@mozac.org",
+    "icons@mozac.org",
+    "readerview@mozac.org",
+    "webcompat-reporter@mozilla.org"
+  ],
+  "gecko_version": "159.0",
+  "manifest_version": 2,
+  "members": {
+    "chrome/geckoview/content/ext-android.json": "ca61a6ac6bcf6d79beba42748a126966ee38fca431983b96876d688fa7f6480d",
+    "chrome/geckoview/content/ext-downloads.js": "b56e27cdaaae9e79f7e39685e6be68db485fbdbac187024db11495e428654c29",
+    "chrome/geckoview/content/ext-tabs.js": "9ee6d270a05d0c10276986c6c8bf894970036b25835874a57157a44cfe2722a5",
+    "chrome/geckoview/content/schemas/tabs.json": "fd13c6ac98fc7f3619efd65cfc1d0a1dd5679310cab20f4b04474c747349d049",
+    "chrome/toolkit/content/extensions/ext-toolkit.json": "d3c2c152d5c80b8403c1d20d2bbae97e02dadc7930148206bb394d500a6382ed",
+    "chrome/toolkit/content/extensions/schemas/browser_action.json": "5f463dbea3859d49113dc55a9870281539f5ab301b31bb8dfa27ccb9f9648587",
+    "chrome/toolkit/content/extensions/schemas/downloads.json": "e13db5aa6a5055d613c00965509f245798f4eef81d24e8b1e047326d130a805b",
+    "chrome/toolkit/content/extensions/schemas/extension_types.json": "f97ddc61f4f8490e0860336ca059c1948b68e781b0647e54954b77254c1bcbb6",
+    "chrome/toolkit/content/extensions/schemas/manifest.json": "446d1da0922e5b3bca1201e1f0f54176c99f65f9eaec010320efc2587ed02e67",
+    "chrome/toolkit/content/extensions/schemas/permissions.json": "01076d616d84f7e685ff0fc80d4780c867ebf35e0dcb41e700e73c369535b506",
+    "chrome/toolkit/content/extensions/schemas/runtime.json": "23cf0d05381a4c80aa28bfd9b5c49caab8616b54cf24965151bb358039591a59",
+    "chrome/toolkit/content/extensions/schemas/storage.json": "ff27a50c99cd90c8ed9395fc18e17fb07cbac8bfa5f3e209147892a858aa67bb",
+    "chrome/toolkit/content/extensions/schemas/web_navigation.json": "9cd48efdb0fe656de80ac22d48db8e8bde6b96047a1f19175506d2f1bb9383c0",
+    "modules/AppConstants.sys.mjs": "8d13b77836a38f4d01624be6fb78b83c0ac30cae9833dc30599f61834d15ad23",
+    "modules/GeckoViewWebExtension.sys.mjs": "1380237a5997b6dc88345d80ed86de60a502aae2ade893a5bda153a107559037"
+  },
+  "omni_sha256": "7bea6bc64e3d8c33abd45e048895cdb6accd41a42f92b1419f6f9494454b6640",
+  "schema_version": 1,
+  "scope": "static-only"
+}
