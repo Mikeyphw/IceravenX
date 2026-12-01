@@ -13,7 +13,7 @@ class AppLinksContractTests(unittest.TestCase):
             self.assertEqual(len({r['descriptor'] for r in self.profile[key]}),len(self.profile[key]))
             self.assertTrue(all(r['dex'] in self.profile['dex'] for r in self.profile[key]))
     def test_exact_active_methods(self):
-        self.assertEqual(len(self.profile['active_methods']),7)
+        self.assertEqual(len(self.profile['active_methods']),8)
         self.assertTrue(any('ExternalSyntheticLambda44;->invoke' in r['descriptor'] for r in self.profile['active_methods']))
     def test_jvm_new_and_previous_roster(self):
         names=jvm_evidence.roster(self.root)

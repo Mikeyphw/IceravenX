@@ -29,6 +29,9 @@ class ModuleEntry : XposedModule() {
     @Volatile private var context = WeakReference<Context>(null)
     private val diagnosticsExecutor = ThreadPoolExecutor(0, 1, 10L, TimeUnit.SECONDS,
         ArrayBlockingQueue(1), { task -> Thread(task, "iceravenx-diagnostics").apply { isDaemon = true } }, ThreadPoolExecutor.DiscardOldestPolicy())
+    @Volatile private var b03Runtime:B03Runtime?=null
+    private var navigationHandle:io.github.libxposed.api.XposedInterface.HookHandle?=null
+    private var navigationLeases=0
     @Volatile private var linksRuntime: AppLinksRuntime? = null
     private val reported = mutableMapOf<Feature, HookStatus>()
     private var reportRevision = -1L
@@ -52,7 +55,28 @@ class ModuleEntry : XposedModule() {
     @Synchronized private fun ensureLinks(loader: ClassLoader): AppLinksRuntime = linksRuntime ?: AppLinksRuntime(LinkSurfaces(loader),{
         val accepted=registry?.activeConfig(Feature.APP_LINKS)
         accepted?.takeIf { it==readConfig() }
-    },::event).also { linksRuntime=it; (context.get() as? Application)?.let(it::attach) }
+    },::event,{b03Runtime?.hasPrompt()==true}).also { linksRuntime=it; (context.get() as? Application)?.let(it::attach) }
+    @Synchronized private fun ensureB03(loader:ClassLoader):B03Runtime = b03Runtime ?: B03Runtime(B03Surfaces(loader),{feature ->
+        registry?.activeConfig(feature)?.takeIf{it==readConfig()}
+    },{linksRuntime?.hasPrompt()==true},::event).also{b03Runtime=it;(context.get() as? Application)?.let(it::attach)}
+    @Synchronized private fun acquireNavigation(method:Method,loader:ClassLoader):HookHandle {
+        if(navigationHandle==null){
+            navigationHandle=hook(method).intercept{chain->
+                var result=LinkHookResult(false)
+                if(registry?.active(Feature.URL_ROUTING)==true){
+                    result=try{b03Runtime?.navigate(chain.thisObject,chain.args) ?: LinkHookResult(false)}catch(_:Exception){registry?.callbackFailure(Feature.URL_ROUTING);LinkHookResult(true)}catch(_:LinkageError){registry?.callbackFailure(Feature.URL_ROUTING);LinkHookResult(true)}
+                    if(result.handled){registry?.callbackSuccess(Feature.URL_ROUTING);publishSnapshot(readConfig())}
+                }
+                if(!result.handled&&registry?.active(Feature.APP_LINKS)==true){
+                    result=try{ensureLinks(loader).navigate(chain.thisObject,chain.args)}catch(_:Exception){registry?.callbackFailure(Feature.APP_LINKS);LinkHookResult(true)}catch(_:LinkageError){registry?.callbackFailure(Feature.APP_LINKS);LinkHookResult(true)}
+                    if(result.handled){registry?.callbackSuccess(Feature.APP_LINKS);publishSnapshot(readConfig())}
+                }
+                if(result.handled)result.result else chain.proceed()
+            }
+        }
+        navigationLeases++
+        return HookHandle{synchronized(this){check(navigationLeases>0);if(navigationLeases==1){navigationHandle?.unhook();navigationHandle=null};navigationLeases--}}
+    }
     override fun onPackageReady(param: PackageReadyParam) {
         if (!TargetProfile.allowsProcess(param.packageName, process, param.isFirstPackage, system)) return
         if (initialized) return
@@ -63,19 +87,34 @@ class ModuleEntry : XposedModule() {
             if (!TargetProfile.allowsArtifact(sha256(apk), !app.splitSourceDirs.isNullOrEmpty())) { event("UNSUPPORTED_APK"); return }
             preferences = getRemotePreferences(ConfigCodec.GROUP)
             val r = HookRegistry(HookInstaller { feature ->
+                if(feature==Feature.DOWNLOADS){
+                    val method=resolve(HookSpecs.download,param.classLoader,apk.path) ?: return@HookInstaller null
+                    val runtime=ensureB03(param.classLoader);runtime.admit(feature)
+                    val handle=hook(method).intercept{chain->
+                        val result=try{runtime.download(chain.thisObject,chain.args)}catch(_:Exception){registry?.callbackFailure(Feature.DOWNLOADS);LinkHookResult(false)}catch(_:LinkageError){registry?.callbackFailure(Feature.DOWNLOADS);LinkHookResult(false)}
+                        if(result.handled){registry?.callbackSuccess(Feature.DOWNLOADS);publishSnapshot(readConfig());null}else chain.proceed()
+                    }
+                    return@HookInstaller HookHandle{runtime.disable(feature);handle.unhook()}
+                }
+                if(feature==Feature.URL_ROUTING){
+                    val method=resolve(HookSpecs.appLinks,param.classLoader,apk.path) ?: return@HookInstaller null
+                    val runtime=ensureB03(param.classLoader);runtime.admit(feature);val lease=acquireNavigation(method,param.classLoader)
+                    return@HookInstaller HookHandle{runtime.disable(feature);lease.close()}
+                }
                 if (feature == Feature.APP_LINKS) {
                     val methods = listOf(HookSpecs.appLinks,HookSpecs.manualLinks,HookSpecs.contextMenu,HookSpecs.pageMenu).map { resolve(it,param.classLoader,apk.path) ?: return@HookInstaller null }
                     val runtime = ensureLinks(param.classLoader)
                     val handles=mutableListOf<io.github.libxposed.api.XposedInterface.HookHandle>()
+                    val lease=acquireNavigation(methods.first(),param.classLoader)
                     try {
-                        for ((index,method) in methods.withIndex()) {
+                        for ((index,method) in methods.withIndex().drop(1)) {
                             handles += hook(method).intercept { chain ->
                                 if (index==2) {
                                     try { runtime.captureMenu(chain.thisObject) } catch (_: Exception) { event("LINK_CONTEXT_UNAVAILABLE") }
                                     chain.proceed()
                                 } else {
                                     val result = try {
-                                        when(index) { 0 -> runtime.navigate(chain.thisObject,chain.args); 1 -> runtime.manual(chain.args); else -> runtime.page(chain.thisObject,chain.args) }
+                                        when(index) { 1 -> runtime.manual(chain.args); else -> runtime.page(chain.thisObject,chain.args) }
                                     } catch (_: Exception) {
                                         // No stock launch fallback after an uncertain managed action.
                                         registry?.callbackFailure(Feature.APP_LINKS); LinkHookResult(true,if(index==1) runtime.unit() else null)
@@ -90,11 +129,12 @@ class ModuleEntry : XposedModule() {
                                 }
                             }
                         }
-                    } catch (e: Throwable) { handles.asReversed().forEach { try { it.unhook() } catch (_: Exception) {} catch (_: LinkageError) {} }; runtime.disable(); throw e }
+                    } catch (e: Throwable) { handles.asReversed().forEach { try { it.unhook() } catch (_: Exception) {} catch (_: LinkageError) {} }; runtime.disable(); lease.close(); throw e }
                     return@HookInstaller HookHandle {
                         runtime.disable()
                         var failure: Throwable?=null
                         handles.asReversed().forEach { try { it.unhook() } catch (e: Exception) { failure=e } catch (e: LinkageError) { failure=e } }
+                        try{lease.close()}catch(e:Exception){failure=e}catch(e:LinkageError){failure=e}
                         failure?.let { throw it }
                     }
                 }
@@ -141,7 +181,7 @@ class ModuleEntry : XposedModule() {
                         if (instance != null) {
                             context = WeakReference(instance)
                             // Track foreground lifecycle even before the independent feature is enabled.
-                            try { ensureLinks(param.classLoader).attach(instance) } catch (_: Exception) { event("LINK_SURFACES_UNAVAILABLE") } catch (_: LinkageError) { event("LINK_SURFACES_UNAVAILABLE") }
+                            try { ensureLinks(param.classLoader).attach(instance); b03Runtime?.attach(instance) } catch (_: Exception) { event("LINK_SURFACES_UNAVAILABLE") } catch (_: LinkageError) { event("LINK_SURFACES_UNAVAILABLE") }
                         }
                         publishSnapshot(readConfig())
                     } catch (_: Exception) { event("DIAGNOSTICS_CONTEXT_UNAVAILABLE") }
@@ -179,6 +219,7 @@ class ModuleEntry : XposedModule() {
         try { listener?.let { preferences?.unregisterOnSharedPreferenceChangeListener(it) } } catch (_: Exception) { }
         try { registry?.close() } catch (_: Exception) { }
         try { linksRuntime?.close() } catch (_: Exception) {}
-        linksRuntime=null; listener = null; preferences = null; registry = null; context.clear(); diagnosticsExecutor.shutdownNow()
+        try{b03Runtime?.close()}catch(_:Exception){}
+        b03Runtime=null; linksRuntime=null; listener = null; preferences = null; registry = null; context.clear(); diagnosticsExecutor.shutdownNow()
     }
 }
