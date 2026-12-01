@@ -22,6 +22,7 @@ class SettingsController(private val ctx: Context) : XposedServiceHelper.OnServi
     private val services = linkedSetOf<XposedService>()
     private var remote: SharedPreferences? = null
     private var listener: SharedPreferences.OnSharedPreferenceChangeListener? = null
+    private val linkBackup = ctx.getSharedPreferences("previous-links-v1", Context.MODE_PRIVATE)
     private val backup = ctx.getSharedPreferences("last-valid-v1", Context.MODE_PRIVATE)
     var config by mutableStateOf<Config?>(null); private set
     var connected by mutableStateOf(false); private set
@@ -29,7 +30,7 @@ class SettingsController(private val ctx: Context) : XposedServiceHelper.OnServi
     fun start() { XposedServiceHelper.registerListener(this) }
     override fun onServiceBind(service: XposedService) { main.post { services.add(service); reconnect() } }
     override fun onServiceDied(service: XposedService) { main.post { services.remove(service); reconnect() } }
-    private fun reconnect() {
+    @Synchronized private fun reconnect() {
         try { listener?.let { remote?.unregisterOnSharedPreferenceChangeListener(it) } } catch (_: Exception) { }
         remote = null; config = null; connected = false
         if (services.size != 1) { message = if (services.isEmpty()) "LSPosed service disconnected." else "Multiple frameworks; refusing ambiguous settings."; return }
@@ -40,7 +41,7 @@ class SettingsController(private val ctx: Context) : XposedServiceHelper.OnServi
             connected = true; refresh()
         } catch (_: Exception) { remote = null; message = "Remote configuration unavailable." }
     }
-    fun refresh() {
+    @Synchronized fun refresh() {
         try {
             val p = remote ?: return
             config = ConfigCodec.safeDecode(p.getString(ConfigCodec.KEY, null))
@@ -49,19 +50,35 @@ class SettingsController(private val ctx: Context) : XposedServiceHelper.OnServi
             message = "Settings stored by LSPosed. Restart Iceraven if no runtime report appears."
         } catch (_: Exception) { config = null; message = "Settings unavailable; no changes applied." }
     }
-    fun update(change: (Config) -> Config) {
-        val p = remote ?: return
-        try {
+    @Synchronized fun update(change: (Config) -> Config): Boolean {
+        val p = remote ?: return false
+        return try {
             val old = ConfigCodec.decode(p.getString(ConfigCodec.KEY, null))
             write(change(old))
-        } catch (_: Exception) { message = "Configuration update refused."; refresh() }
+        } catch (_: Exception) { refresh(); message = "Configuration update refused."; false }
     }
-    private fun write(next: Config) {
-        val p = remote ?: return
-        if (!p.edit().putString(ConfigCodec.KEY, ConfigCodec.encode(next)).commit()) { message = "Configuration write failed."; return }
-        refresh()
+    @Synchronized fun rememberLink(revision: Long, scope: RememberScope, domain: String, app: LinkApp): Boolean {
+        val p=remote ?: return false
+        val old=ConfigCodec.safeDecode(p.getString(ConfigCodec.KEY,null)) ?: return false
+        if (old.revision!=revision || !old.allows(Feature.APP_LINKS) || old.links.current.emergency || !old.links.current.admits(app)) return false
+        val target=WebTarget.parse("https://$domain/")?.takeIf { it.host==domain } ?: return false
+        if (AndroidLinkHandlers.identity(ctx.packageManager,app.pkg)!=app) return false
+        val next=old.edit(links=old.links.remember(scope,target,app))
+        if (!p.edit().putString(ConfigCodec.KEY,ConfigCodec.encode(next)).commit()) return false
+        linkBackup.edit().putString("profiles",LinkSettingsCodec.encode(old.links)).apply()
+        main.post { refresh() };return true
     }
-    fun reset() {
+    private fun write(next: Config): Boolean {
+        val p = remote ?: return false
+        val old=ConfigCodec.safeDecode(p.getString(ConfigCodec.KEY,null))
+        if (!p.edit().putString(ConfigCodec.KEY, ConfigCodec.encode(next)).commit()) { message = "Configuration write failed."; return false }
+        if (old!=null && old.links!=next.links) linkBackup.edit().putString("profiles",LinkSettingsCodec.encode(old.links)).apply()
+        refresh();return config==next
+    }
+    @Synchronized fun restorePreviousLinks() {
+        try { val raw=linkBackup.getString("profiles",null) ?: error("no backup"); val previous=LinkSettingsCodec.decode(raw); update { it.edit(safeMode=true,links=previous) } } catch (_:Exception) { message="No valid previous link configuration." }
+    }
+    @Synchronized fun reset() {
         val p = remote ?: return
         try {
             val current = ConfigCodec.safeDecode(p.getString(ConfigCodec.KEY, null))
@@ -71,13 +88,13 @@ class SettingsController(private val ctx: Context) : XposedServiceHelper.OnServi
             write(Config(revision, false, true, epoch).edit(resetRecovery = true))
         } catch (_: Exception) { message = "Reset refused; reconnect the framework." }
     }
-    fun restore() {
+    @Synchronized fun restore() {
         val p = remote ?: return
         try {
             val saved = ConfigCodec.decode(backup.getString(ConfigCodec.KEY, null))
             val current = ConfigCodec.safeDecode(p.getString(ConfigCodec.KEY, null))
             write(Config(maxOf(saved.revision, current?.revision ?: 0), false, true,
-                maxOf(saved.recoveryEpoch, current?.recoveryEpoch ?: 0), saved.features).edit(resetRecovery = true))
+                maxOf(saved.recoveryEpoch, current?.recoveryEpoch ?: 0), saved.features, saved.links).edit(resetRecovery = true))
         } catch (_: Exception) { message = "Restore refused." }
     }
 }

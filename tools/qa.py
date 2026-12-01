@@ -113,7 +113,7 @@ def source_identity(root):
     run=os.environ.get('GITHUB_RUN_ID',''); attempt=os.environ.get('GITHUB_RUN_ATTEMPT','')
     require(run.isdecimal() and int(run)>0 and attempt.isdecimal() and int(attempt)>0,'missing run/attempt identity')
     require(not git('status','--porcelain','--untracked-files=all'),'dirty source checkout')
-    return {'repository':REPOSITORY,'source_sha':sha,'source_tree':tree,'run_id':int(run),'run_attempt':int(attempt),'scope':'core-m00-python-and-jvm-regression' if component_state(read_json(root/'config/components.json'))['core']=='active' else 'bootstrap-python-regression'}
+    return {'repository':REPOSITORY,'source_sha':sha,'source_tree':tree,'run_id':int(run),'run_attempt':int(attempt),'scope':'core-m00-m07a-python-and-jvm-regression' if component_state(read_json(root/'config/components.json'))['core']=='active' else 'bootstrap-python-regression'}
 
 def verify_receipts(ids, identity, receipts):
     require(set(receipts)==set(range(1,SHARDS+1)),'missing or unexpected shard receipts')

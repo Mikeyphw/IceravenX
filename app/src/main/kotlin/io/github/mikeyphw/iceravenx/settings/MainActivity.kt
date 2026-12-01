@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
         Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text("IceravenX", style = MaterialTheme.typography.displaySmall)
-                Text("Foundation · 0.1.0", style = MaterialTheme.typography.titleMedium)
+                Text("App Links Manager · 0.2.0", style = MaterialTheme.typography.titleMedium)
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(if (settings.connected) "Framework connected" else "Framework unavailable", style = MaterialTheme.typography.titleLarge)
@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
                 Text("Activation", style = MaterialTheme.typography.titleLarge)
                 ToggleRow("Enable enhancements", "Off preserves ordinary browser behavior.", config?.enabled == true, config != null) { v -> settings.update { it.edit(enabled = v) } }
                 ToggleRow("Safe mode", "Stops every enhancement without removing configuration.", config?.safeMode != false, config != null) { v -> settings.update { it.edit(safeMode = v) } }
-                Text("Foundation probes", style = MaterialTheme.typography.titleLarge)
+                Text("Features", style = MaterialTheme.typography.titleLarge)
                 Feature.entries.forEach { f ->
                     val current = report["revision"] == config?.revision && report["received"] != null
                     val last = report[f.name] as? String
@@ -69,6 +69,7 @@ class MainActivity : ComponentActivity() {
                         settings.update { it.edit(features = if (v) it.features + f else it.features - f) }
                     }
                 }
+                if (config != null) AppLinksSettings(settings, config)
                 Text("Recovery", style = MaterialTheme.typography.titleLarge)
                 Text("Repeated incomplete hook activation is quarantined. A browser crash is not automatically attributed to this module.")
                 OutlinedButton(onClick = { confirm = "Clear feature quarantine" }, enabled = config != null, modifier = Modifier.fillMaxWidth()) { Text("Clear feature quarantine") }
@@ -76,7 +77,7 @@ class MainActivity : ComponentActivity() {
                 OutlinedButton(onClick = { confirm = "Reset configuration" }, enabled = settings.connected, modifier = Modifier.fillMaxWidth()) { Text("Reset configuration") }
                 HorizontalDivider()
                 Text("Planned enhancements", style = MaterialTheme.typography.titleLarge)
-                Text("App Links Manager, downloads, routing, tabs, appearance, extensions, media, Gecko settings and performance are not implemented in M00.")
+                Text("Downloads, general routing, tabs, appearance, extensions, media, Gecko settings and performance are future milestones.")
             }
         }
         confirm?.let { action ->

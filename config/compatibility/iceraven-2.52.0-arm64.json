@@ -18,17 +18,35 @@
       "descriptor": "Lorg/mozilla/geckoview/GeckoSession;->reload()V",
       "dex": "classes3.dex",
       "flags": 1
-    }
-  ],
-  "android_components_revision": "5d1ba5a731796253beb47ec7c6e0060420974c6d",
-  "apk_sha256": "b04d16444a53435652ed34f60c6824fe6a68f77ee532e7817fd416b5460c7d17",
-  "app_links_candidates": [
+    },
     {
       "code_offset": 7373080,
       "descriptor": "Lmozilla/components/feature/app/links/AppLinksInterceptor;->onLoadRequest(Lmozilla/components/concept/engine/EngineSession;Ljava/lang/String;Ljava/lang/String;ZZZZZ)Lmozilla/components/concept/engine/request/RequestInterceptor$InterceptionResponse;",
       "dex": "classes2.dex",
       "flags": 17
     },
+    {
+      "code_offset": 7429604,
+      "descriptor": "Lmozilla/components/feature/contextmenu/ContextMenuCandidate$Companion$$ExternalSyntheticLambda44;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 7434608,
+      "descriptor": "Lmozilla/components/feature/contextmenu/ContextMenuFeature;->start()V",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 6702504,
+      "descriptor": "Lorg/mozilla/fenix/browser/applinks/OpenInAppMenuItemProvider;->onEvent(Lmozilla/components/compose/menu/store/MenuEvent;Lorg/mozilla/fenix/components/menu/DefaultMenuHost;)V",
+      "dex": "classes3.dex",
+      "flags": 17
+    }
+  ],
+  "android_components_revision": "5d1ba5a731796253beb47ec7c6e0060420974c6d",
+  "apk_sha256": "b04d16444a53435652ed34f60c6824fe6a68f77ee532e7817fd416b5460c7d17",
+  "app_links_candidates": [
     {
       "code_offset": 7376336,
       "descriptor": "Lmozilla/components/feature/app/links/AppLinksUseCases;->getAppLinkRedirect()Lmozilla/components/feature/app/links/AppLinksUseCases$GetAppLinkRedirect;",
@@ -75,12 +93,130 @@
   "signer_sha256": "79137cd3f502fd9df9b0bb6a97d518fa28345f03fff0cefa409f689abb39e214",
   "source_matches": {
     "android-components/components/feature/app-links/src/main/java/mozilla/components/feature/app/links/AppLinksInterceptor.kt": "5888ec365007dc6d4af039328ed702d7da52bca0",
+    "android-components/components/feature/app-links/src/main/java/mozilla/components/feature/app/links/AppLinksUseCases.kt": "092d9209fa9ab17b2e720b5a71a1c821072f9b2b",
+    "android-components/components/feature/contextmenu/src/main/java/mozilla/components/feature/contextmenu/ContextMenuCandidate.kt": "3065149d7d17144e28ae1f161a19aef6466de5e0",
     "app/src/main/java/org/mozilla/fenix/FenixApplication.kt": "8b6d67e235f7afaff3e94db5e3420cebdb0b24cf",
-    "app/src/main/java/org/mozilla/fenix/HomeActivity.kt": "8efca0f6f88e9e7af3c1e28523d32503827e52df"
+    "app/src/main/java/org/mozilla/fenix/HomeActivity.kt": "8efca0f6f88e9e7af3c1e28523d32503827e52df",
+    "app/src/main/java/org/mozilla/fenix/browser/applinks/OpenInAppMenuItemProvider.kt": "4c7c19ad59ba8a9d03b2b28d8c147f292f8b9227"
   },
   "source_revision": "bf611e46c81a823e04671ab8237a4939023d0fb9",
   "source_tree": "047878cc6d7fde0787ff069648446eb800ff2334",
   "upstream_release_apk_sha256": "25e169540225059591b01db9b2a507c7e91cf0aa8452315c082014d01cec9157",
   "version_code": 2016193010,
-  "version_name": "iceraven-2.52.0"
+  "version_name": "iceraven-2.52.0",
+  "app_links_accessors": [
+    {
+      "descriptor": "Lorg/mozilla/fenix/FenixApplication;->getComponents()Lorg/mozilla/fenix/components/Components;",
+      "dex": "classes2.dex",
+      "flags": 17,
+      "code_offset": 8839332
+    },
+    {
+      "descriptor": "Lmozilla/components/lib/state/Store;->getState()Lmozilla/components/lib/state/State;",
+      "dex": "classes2.dex",
+      "flags": 17,
+      "code_offset": 8043972
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/selector/SelectorsKt;->findTabOrCustomTab(Lmozilla/components/browser/state/state/BrowserState;Ljava/lang/String;)Lmozilla/components/browser/state/state/SessionState;",
+      "dex": "classes2.dex",
+      "flags": 25,
+      "code_offset": 6893744
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/selector/SelectorsKt;->findTabOrCustomTab(Lmozilla/components/browser/state/state/BrowserState;Lmozilla/components/concept/engine/EngineSession;)Lmozilla/components/browser/state/state/SessionState;",
+      "dex": "classes2.dex",
+      "flags": 25,
+      "code_offset": 6893796
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/SessionState;->getContent()Lmozilla/components/browser/state/state/ContentState;",
+      "dex": "classes2.dex",
+      "flags": 1025,
+      "code_offset": 0
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/SessionState;->getId()Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 1025,
+      "code_offset": 0
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/SessionState;->getSource()Lmozilla/components/browser/state/state/SessionState$Source;",
+      "dex": "classes2.dex",
+      "flags": 1025,
+      "code_offset": 0
+    },
+    {
+      "descriptor": "Lmozilla/components/feature/contextmenu/ContextMenuCandidateKt;->getLink(Lmozilla/components/concept/engine/HitResult;)Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 25,
+      "code_offset": 7432348
+    },
+    {
+      "descriptor": "Lorg/mozilla/fenix/components/Components;->getCore()Lorg/mozilla/fenix/components/Core;",
+      "dex": "classes3.dex",
+      "flags": 17,
+      "code_offset": 6765852
+    },
+    {
+      "descriptor": "Lorg/mozilla/fenix/components/Core;->getStore()Lmozilla/components/browser/state/store/BrowserStore;",
+      "dex": "classes3.dex",
+      "flags": 17,
+      "code_offset": 6775392
+    },
+    {
+      "descriptor": "Lorg/mozilla/fenix/components/menu/DefaultMenuHost;->dismiss()V",
+      "dex": "classes3.dex",
+      "flags": 17,
+      "code_offset": 6917856
+    }
+  ],
+  "app_links_fields": [
+    {
+      "descriptor": "Lmozilla/components/feature/contextmenu/ContextMenuFeature;->store:Lmozilla/components/browser/state/store/BrowserStore;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/feature/app/links/AppLinksInterceptor;->store:Lmozilla/components/browser/state/store/BrowserStore;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/BrowserState;->selectedTabId:Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->private:Z",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->url:Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/concept/engine/request/RequestInterceptor$InterceptionResponse$Deny;->INSTANCE:Lmozilla/components/concept/engine/request/RequestInterceptor$InterceptionResponse$Deny;",
+      "dex": "classes2.dex",
+      "flags": 25
+    },
+    {
+      "descriptor": "Lkotlin/Unit;->INSTANCE:Lkotlin/Unit;",
+      "dex": "classes2.dex",
+      "flags": 25
+    },
+    {
+      "descriptor": "Lorg/mozilla/fenix/browser/applinks/OpenInAppMenuItemProvider;->browserStore:Lmozilla/components/browser/state/store/BrowserStore;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/fenix/browser/applinks/OpenInAppMenuItemProvider;->target:Lorg/mozilla/fenix/components/menu/MenuTarget;",
+      "dex": "classes3.dex",
+      "flags": 17
+    }
+  ]
 }
