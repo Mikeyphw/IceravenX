@@ -27,3 +27,7 @@ Enable gestures to use the isolated, opt-in page handle: choose back, forward, t
 
 ## Acceptance
 Source tests exercise policy, configuration migration and compiled webpage code in controlled fixtures. APK verification proves static identity and signatures, not ART callback coverage. On the exact admitted APK and supported LSPosed framework, verify all settings with restart, portrait/landscape, keyboard, screen reader, private and external tabs, native fullscreen transitions, touch/selection and stock restoration; check native toolbar dimensions and menu navigation without obstruction. Verify the extension on actual GeckoView, including host grants/revocation, site navigation, forms, text selection, scroll, accessibility, cancellation, SPA changes, import/export and resetting. Android Gradle compilation is hosted-only; unsigned XPI packaging is not signing, installation, or browser-device acceptance. Preserve B01–B05 regressions and use CI/CI24 for hosted qualification.
+
+### B06-HF01 — Android API admission
+
+Immersive mode is available only on Android API 30 and later. The module does not instantiate the immersive controller or resolve its optional lifecycle hooks below API 30. Deferred focus/post acquisition and independent release callbacks each enforce the API boundary before touching platform inset APIs. Other appearance controls remain available subject to their own admission. Android minSdk 26 and fatal lint are unchanged. Failed hosted Android builds now retain full lint reports when generated.

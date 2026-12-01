@@ -43,6 +43,8 @@ internal class ImmersiveAppearance(loader:ClassLoader, private val admitted:()->
         v.post{try{acquire(f,a,v)}catch(_:Exception){release()}catch(_:LinkageError){release()}}
     }
     private fun acquire(f:Any,a:Activity,v:View) {
+        // Posted and focus callbacks are separate lint/runtime entry points.
+        if(Build.VERSION.SDK_INT<30)return
         if(!enabled||!admitted()||owner.get()!==f||controller!=null||!v.isAttachedToWindow||!a.hasWindowFocus())return
         val access=surfaces.access(a) ?: return
         if(access.privateMode||access.locked||access.tray)return
@@ -62,6 +64,8 @@ internal class ImmersiveAppearance(loader:ClassLoader, private val admitted:()->
         } catch(e:Exception){releaseBars();throw e}
     }
     private fun releaseBars() {
+        // This can also be called from disable, dispatch, and loss of focus.
+        if(Build.VERSION.SDK_INT<30)return
         val c=controller ?: return
         controller=null
         // Do not override a controller whose behavior was taken over by the native browser.

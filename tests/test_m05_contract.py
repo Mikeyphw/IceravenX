@@ -33,6 +33,26 @@ class AppearanceContractTests(unittest.TestCase):
             self.assertIn(marker,runtime)
         self.assertIn('immersive?.disable()',module)
         self.assertIn('immersive?.leave(chain.thisObject)',module)
+    def test_immersive_api_boundary(self):
+        runtime=(self.src/'runtime/ImmersiveAppearance.kt').read_text()
+        module=(self.src/'runtime/ModuleEntry.kt').read_text()
+        for method in ['acquire','releaseBars']:
+            body=runtime.split('private fun '+method+'(',1)[1].split('\n    }',1)[0]
+            self.assertRegex(body, r'(?s)\{\s*//[^\n]*\n\s*if\(Build.VERSION.SDK_INT<30\)return')
+            self.assertLess(body.index('if(Build.VERSION.SDK_INT<30)return'),body.index('WindowInsets.Type.'))
+        self.assertIn('val immersiveSupported=settings.immersive&&Build.VERSION.SDK_INT>=30',module)
+        self.assertIn('val immersive=if(immersiveSupported)ImmersiveAppearance(',module)
+        self.assertIn('val immersiveMethods=if(immersiveSupported)',module)
+
+    def test_failed_lint_retains_reports_without_weakening_gate(self):
+        workflow=(self.root/'.github/workflows/iceravenx-ci.yml').read_text()
+        self.assertIn(':app:testDebugUnitTest :app:lintDebug :app:assembleDebug',workflow)
+        self.assertIn("if: failure() && needs.preflight.outputs.core == 'active'",workflow)
+        self.assertIn('name: iceravenx-android-lint-diagnostics',workflow)
+        self.assertIn('**/lint-results-debug.txt',workflow)
+        self.assertIn('app/build/reports/lint-results-debug.sarif',workflow)
+        self.assertIn('abortOnError = true', (self.root/'app/build.gradle.kts').read_text())
+
     def test_menu_preserves_stock_sections(self):
         native=(self.src/'runtime/AppearanceSurfaces.kt').read_text()
         self.assertIn('browser_navigation',native)

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Bundle
+import android.os.Build
 import android.util.Log
 import io.github.libxposed.api.XposedModule
 import io.github.libxposed.api.XposedModuleInterface.ModuleLoadedParam
@@ -100,8 +101,9 @@ class ModuleEntry : XposedModule() {
                     val settings=bootAppearance ?: return@HookInstaller null
                     val methods=HookSpecs.appearance.map{resolve(it,param.classLoader,apk.path) ?: return@HookInstaller null}
                     val surfaces=AppearanceSurfaces(param.classLoader)
-                    val immersiveMethods=if(settings.immersive)HookSpecs.immersive.map{resolve(it,param.classLoader,apk.path) ?: return@HookInstaller null}else emptyList()
-                    val immersive=if(settings.immersive)ImmersiveAppearance(param.classLoader){registry?.active(feature)==true}else null
+                    val immersiveSupported=settings.immersive&&Build.VERSION.SDK_INT>=30
+                    val immersiveMethods=if(immersiveSupported)HookSpecs.immersive.map{resolve(it,param.classLoader,apk.path) ?: return@HookInstaller null}else emptyList()
+                    val immersive=if(immersiveSupported)ImmersiveAppearance(param.classLoader){registry?.active(feature)==true}else null
                     val immersiveDispatch=if(immersive!=null)resolve(HookSpecs.workspaceDispatch,param.classLoader,apk.path) ?: return@HookInstaller null else null
                     val handles=mutableListOf<io.github.libxposed.api.XposedInterface.HookHandle>()
                     try {

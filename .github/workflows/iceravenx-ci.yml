@@ -78,6 +78,16 @@ jobs:
       - name: Build, JVM tests and lint
         if: needs.preflight.outputs.core == 'active'
         run: python -B tools/gradle_hosted.py :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+      - name: Preserve Android lint diagnostics on failure
+        if: failure() && needs.preflight.outputs.core == 'active'
+        uses: actions/upload-artifact@v7
+        with:
+          name: iceravenx-android-lint-diagnostics
+          path: |
+            app/build/intermediates/**/lint-results-debug.txt
+            app/build/reports/lint-results-debug.sarif
+            app/build/reports/lint-results-debug.html
+          if-no-files-found: warn
       - name: Preserve actual JVM result evidence
         if: needs.preflight.outputs.core == 'active'
         env:
