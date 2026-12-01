@@ -62,5 +62,8 @@ object HookSpecs {
     val pageMenu = MethodSpec("org.mozilla.fenix.browser.applinks.OpenInAppMenuItemProvider", "onEvent",
         listOf("mozilla.components.compose.menu.store.MenuEvent","org.mozilla.fenix.components.menu.DefaultMenuHost"),"void",
         "Lorg/mozilla/fenix/browser/applinks/OpenInAppMenuItemProvider;->onEvent(Lmozilla/components/compose/menu/store/MenuEvent;Lorg/mozilla/fenix/components/menu/DefaultMenuHost;)V",17)
-    fun forFeature(feature: Feature) = when(feature) { Feature.LIFECYCLE -> lifecycle; Feature.RELOAD -> reload; Feature.APP_LINKS -> appLinks }
+    val download = MethodSpec("mozilla.components.feature.downloads.DownloadsFeature", "processDownload\$feature_downloads",
+        listOf("mozilla.components.browser.state.state.SessionState", "mozilla.components.browser.state.state.content.DownloadState"), "void",
+        "Lmozilla/components/feature/downloads/DownloadsFeature;->processDownload\$feature_downloads(Lmozilla/components/browser/state/state/SessionState;Lmozilla/components/browser/state/state/content/DownloadState;)V",17)
+    fun forFeature(feature: Feature) = when(feature) { Feature.LIFECYCLE -> lifecycle; Feature.RELOAD -> reload; Feature.APP_LINKS, Feature.URL_ROUTING -> appLinks; Feature.DOWNLOADS -> download }
 }

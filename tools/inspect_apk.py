@@ -84,12 +84,12 @@ def verify(apk, profile):
         for name,expected in profile['dex'].items():
             b=z.read(name);d=Dex(b)
             if hashlib.sha256(b).hexdigest()!=expected['sha256'] or len(d.classes)!=expected['classes']: raise ValueError('DEX digest/class roster mismatch')
-            for row in profile['active_methods']+profile['app_links_candidates']+profile.get('app_links_accessors',[]):
+            for row in profile['active_methods']+profile['app_links_candidates']+profile.get('app_links_accessors',[])+profile.get('b03_accessors',[]):
                 if row['dex']!=name: continue
                 owner,method=row['descriptor'].split('->',1)
                 matches=[m for m in d.classes.get(owner,{}).get('methods',[]) if m['name']+m['descriptor']==method and m['flags']==row['flags'] and m['code_offset']==row['code_offset']]
                 if len(matches)!=1 or (row in profile['active_methods'] and row['code_offset']==0): raise ValueError('exact method missing: '+row['descriptor'])
-            for row in profile.get('app_links_fields',[]):
+            for row in profile.get('app_links_fields',[])+profile.get('b03_fields',[]):
                 if row['dex']!=name: continue
                 owner,field=row['descriptor'].split('->',1)
                 matches=[f for f in d.classes.get(owner,{}).get('fields',[]) if f['name']+':'+f['type']==field and f['flags']==row['flags']]

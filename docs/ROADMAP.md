@@ -1,6 +1,6 @@
 # IceravenX roadmap v1.0
 
-Status: M00 merged and hosted-qualified; M07A source implemented. 2/15 source milestones; 0/15 independently device-accepted. M07A hosted and device gates remain pending. All other milestones are PLANNED. M03 (privacy profiles) and M08 (Tasker) are retired; no indirect reintroduction. Preserve baseline browser security and private browsing boundaries. The following IDs are stable; batches do not increase the denominator.
+Status: M00 and M07A merged and hosted-qualified; B03 (M01/M07B) source candidate implemented. 4/15 source implementations (including unmerged candidate); 2/15 hosted-qualified; 0/15 independently device-accepted. B03 hosted and device gates remain pending. All other milestones are PLANNED. M03 (privacy profiles) and M08 (Tasker) are retired; no indirect reintroduction. Preserve baseline browser security and private browsing boundaries. The following IDs are stable; batches do not increase the denominator.
 
 | Batch | ID | Name | Prerequisites |
 |---|---|---|---|
@@ -27,13 +27,15 @@ Repository Gradle architecture; libxposed; exact APK/source correspondence; hook
 **M00-HF01 — Hosted Android SDK preparation:** repair explicit SDK provisioning in both workflows; keep required JVM, lint, APK and CI24 gates. Observed M00 PR #1 CI failed before Gradle (SDK CLI missing); hosted acceptance remains pending on repaired head.
 
 ## M07A — Advanced App Links Manager
-Source implementation present; see [per-promise audit and operational boundaries](M07A-APP-LINKS.md). Hosted CI/CI24 and device acceptance pending.
+Merged as PR #2 at `3333be486b6d7d96030b79b7de3b246db8819406`; CI 46668488205 and CI24 46668488182 successful. Device acceptance pending; see [per-promise audit and operational boundaries](M07A-APP-LINKS.md).
 Verify app-link surfaces; discover eligible installed handlers; persistent per-app Default/Always/Ask/Never/Manual-only; domain, domain+app, URL pattern policies; preferred alternative handlers; native confirmation dialog with remember once/app/domain/both; redirect protection; private browsing policies; temporary overrides and expiry; manual context-menu chooser; allow/deny lists; app signature binding; uninstalled handler and launch-failure browser fallback; link/intent inspector; rule simulator/conflicts/priorities/explanations; batch configuration and profiles; import/export/restore; sanitized history; emergency override; native settings. Test exact policy precedence, user gesture versus redirect, identity changes, restart, private restrictions, fallback and disable behavior.
 
 ## M01 — Advanced download management
+B03 source candidate; [implementation, evidence and limitations](B03-DOWNLOADS-ROUTING.md). Hosted/device pending.
 Native interception/chooser; external compatible downloader and XDM-XGO integration; authorized Termux handoff; per-site/MIME/extension rules; directory and filename validation; duplicate detection; queue; batch requests; scheduling/Wi-Fi/size restrictions; supported resume/retry/cancel; progress/errors/history; authentication safety and external failure fallback; W01 contract; settings. Test dispatch, missing handlers, transfer lifecycle, process death, server resume limits, no silent cookie/header disclosure and normal downloader preservation.
 
 ## M07B — General URL routing
+B03 source candidate; [implementation, evidence and limitations](B03-DOWNLOADS-ROUTING.md). Hosted/device pending. Workspace dispatch M02 and authenticated W01 bridge are tracked dependencies.
 Single native navigation interception; scheme/host/port/path/pattern matching; validated rewrites and tracking removal; external browsers/apps/downloads; private tabs; workspace contract; desktop mode; explicit blocking and confirmation; loop prevention; ordering/conflicts/profiles/backup/simulator; W01 integration. Preserve sensitive/signed URL bytes by default. Workspace dispatch is completed in M02; track dependency explicitly. Test competing rules, recursion, invalid URLs, unavailable destinations and exactly-once dispatch.
 
 ## W00 — Extension foundation and bridge feasibility

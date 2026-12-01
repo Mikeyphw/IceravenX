@@ -31,6 +31,24 @@ object FoundationCases {
     private val linkReq=LinkRequest(linksUrl,listOf(appA),appA,true,false,true,false,false,now=1000)
     private val always=LinkProfile(global=LinkMode.ALWAYS)
     private fun links(p: LinkProfile, request: LinkRequest=linkReq)=AppLinksPolicy.decide(p,request)
+    private val publicUrl="https://example.org/files/movie.mp4"
+    private val selector=UrlSelector("https","example.org",true,path="/files")
+    private val request=NavigationRequest(publicUrl,null,true,false,true,false,false,false)
+    private val downloadRequest=DownloadRequest(publicUrl,"video/mp4","movie.mp4",4,false,true,false)
+    private val downloadRule=DownloadRule("managed",selector,DownloadDestination.MANAGED)
+    private fun route(action:NavigationAction,argument:String="",confirm:Boolean=true,app:LinkApp?=null)=NavigationRule("route",selector,action,argument=argument,confirm=confirm,app=app)
+    private fun nav(rule:NavigationRule,r:NavigationRequest=request)=NavigationPolicy.decide(B03Profile(routes=listOf(rule)),r)
+    private fun dl(rule:DownloadRule=downloadRule,r:DownloadRequest=downloadRequest)=DownloadPolicy.decide(B03Profile(downloads=listOf(rule)),r)
+    private class Response(url:String,private val status:Int,private val body:ByteArray,private val headers:Map<String,String>):java.net.HttpURLConnection(java.net.URI(url).toURL()){
+        val sent=mutableMapOf<String,String>()
+        override fun connect(){};override fun disconnect(){};override fun usingProxy()=false
+        override fun getResponseCode()=status
+        override fun getHeaderField(name:String?)=headers[name]
+        override fun getInputStream():java.io.InputStream=java.io.ByteArrayInputStream(body)
+        override fun setRequestProperty(key:String,value:String){sent[key]=value}
+    }
+    private fun transfer(max:Long=0,block:(TransferSpec,File)->Unit){val dir=Files.createTempDirectory("icx-b03").toFile();try{block(TransferSpec("a".repeat(64),publicUrl,"movie.mp4","Downloads",maxBytes=max),File(dir,"part"))}finally{dir.deleteRecursively()}}
+    private fun reason(expected:String,block:()->Unit){try{block();error("expected refusal") }catch(e:TransferRefused){checkEq(expected,e.reasonCode)}}
     val cases: Map<String, () -> Unit> = linkedMapOf(
         "default_disabled" to { check(!Config().allows(Feature.LIFECYCLE)); check(Config().safeMode) },
         "config_roundtrip" to { checkEq(enabled, ConfigCodec.decode(ConfigCodec.encode(enabled))) },
@@ -162,7 +180,50 @@ object FoundationCases {
         "links_prior_schema_cannot_activate" to { checkEq(null,ConfigCodec.safeDecode("1|1|1|0|0|APP_LINKS")) },
         "links_atomic_config_roundtrip" to { val c=enabled.edit(features=enabled.features+Feature.APP_LINKS,links=LinkSettings().edit(always));checkEq(c,ConfigCodec.decode(ConfigCodec.encode(c)));check(c.allows(Feature.APP_LINKS)) },
         "links_registry_isolation" to { val f=Fixture(fail=setOf(Feature.APP_LINKS));val c=enabled.edit(features=enabled.features+Feature.APP_LINKS);f.registry.reconcile(c);check(!f.registry.active(Feature.APP_LINKS));check(f.registry.active(Feature.LIFECYCLE));check(f.registry.active(Feature.RELOAD)) },
-        "links_registry_active_config" to { val f=Fixture();val c=enabled.edit(features=enabled.features+Feature.APP_LINKS,links=LinkSettings().edit(always));f.registry.reconcile(c);checkEq(c,f.registry.activeConfig(Feature.APP_LINKS));f.registry.reconcile(c.edit(safeMode=true));checkEq(null,f.registry.activeConfig(Feature.APP_LINKS)) }
+        "links_registry_active_config" to { val f=Fixture();val c=enabled.edit(features=enabled.features+Feature.APP_LINKS,links=LinkSettings().edit(always));f.registry.reconcile(c);checkEq(c,f.registry.activeConfig(Feature.APP_LINKS));f.registry.reconcile(c.edit(safeMode=true));checkEq(null,f.registry.activeConfig(Feature.APP_LINKS)) },
+        "b03_public_https" to {check(PublicTransfer.target(publicUrl)!=null);checkEq(null,PublicTransfer.target(publicUrl.replace("https","http")))},
+        "b03_query_and_fragment" to {for(suffix in listOf("?sig=x","#token","?","#"))checkEq(null,PublicTransfer.target(publicUrl+suffix))},
+        "b03_filename_directory" to {for(n in listOf("../x",".hidden","a/b","a\\b","a:b",".."))checkEq(null,PublicTransfer.filename(n));for(n in listOf("../x","a/../b","/x","a//b"))checkEq(null,PublicTransfer.directory(n));checkEq("A/B",PublicTransfer.directory("A/B"))},
+        "b03_selector_boundaries" to {check(selector.matches(publicUrl));check(selector.matches("https://a.example.org/files/x"));check(!selector.matches("https://evil-example.org/files/x"));check(!selector.matches("https://example.org/files2/x"));check(!selector.matches("https://example.org/files/%2e%2e/x"))},
+        "b03_selector_port" to {val s=selector.copy(port=8443);check(!s.matches(publicUrl));check(s.matches("https://example.org:8443/files/x"))},
+        "b03_custom_scheme" to {val s=UrlSelector("myapp","example.org",path="/open");check(s.matches("myapp://example.org/open/x"));check(!s.matches("myapp://evil.org/open/x"));refusal{NavigationRule("x",UrlSelector("intent"),NavigationAction.EXTERNAL,app=appA)}},
+        "b03_route_block" to {checkEq(NavigationAction.BLOCK,nav(route(NavigationAction.BLOCK),request.copy(gesture=false,redirect=true)).action);check(!nav(route(NavigationAction.BLOCK),request.copy(gesture=false,redirect=true)).rule!!.confirm)},
+        "b03_route_browser" to {checkEq(NavigationAction.BROWSER,nav(route(NavigationAction.BROWSER,confirm=false),request.copy(gesture=false,redirect=true)).action)},
+        "b03_route_private_preservation" to {checkEq("SESSION_RESTRICTED",nav(route(NavigationAction.BLOCK),request.copy(privateTab=true)).reason)},
+        "b03_route_external_session" to {checkEq("SESSION_RESTRICTED",nav(route(NavigationAction.BLOCK),request.copy(regular=false)).reason)},
+        "b03_route_subframe" to {checkEq("SESSION_RESTRICTED",nav(route(NavigationAction.BLOCK),request.copy(subframe=true)).reason)},
+        "b03_route_gesture" to {checkEq("GESTURE_REQUIRED",nav(route(NavigationAction.DOWNLOAD),request.copy(gesture=false)).reason)},
+        "b03_route_redirect" to {checkEq("GESTURE_REQUIRED",nav(route(NavigationAction.EXTERNAL,app=appA),request.copy(redirect=true)).reason)},
+        "b03_route_rewrite" to {checkEq("https://other.org/a",nav(route(NavigationAction.REWRITE,"https://other.org/a",false)).target)},
+        "b03_route_rewrite_sensitive" to {checkEq("SENSITIVE_URL",nav(route(NavigationAction.REWRITE,"https://other.org/a"),request.copy(url=publicUrl+"?signature=1")).reason)},
+        "b03_route_rewrite_loop" to {checkEq("NO_CHANGE_OR_LOOP",nav(route(NavigationAction.REWRITE,publicUrl)).reason);checkEq("NO_CHANGE_OR_LOOP",nav(route(NavigationAction.REWRITE,"https://other.org/a"),request.copy(lastUrl="https://other.org/a")).reason)},
+        "b03_route_tracking" to {checkEq(publicUrl,NavigationPolicy.strip(publicUrl+"?utm_source=x&fbclid=y"));checkEq(publicUrl+"?utm_source=x&sig=abc",NavigationPolicy.strip(publicUrl+"?utm_source=x&sig=abc"))},
+        "b03_route_confirmation" to {for(a in listOf(NavigationAction.DOWNLOAD,NavigationAction.PRIVATE_TAB))refusal{route(a,confirm=false)};refusal{route(NavigationAction.EXTERNAL,confirm=false,app=appA)}},
+        "b03_route_workspace" to {checkEq("M02_REQUIRED",nav(route(NavigationAction.WORKSPACE,"Work")).reason)},
+        "b03_route_m07a_emergency" to {check(!NavigationPolicy.externalAllowed(LinkProfile(emergency=true),appA,request));check(!NavigationPolicy.externalAllowed(LinkProfile(deny=setOf(appA)),appA,request));check(!NavigationPolicy.externalAllowed(LinkProfile(global=LinkMode.NEVER),appA,request));check(NavigationPolicy.externalAllowed(LinkProfile(),appA,request))},
+        "b03_route_priority_conflict" to {val a=route(NavigationAction.BLOCK);val b=route(NavigationAction.BROWSER).copy(id="b");checkEq("CONFLICT",NavigationPolicy.decide(B03Profile(routes=listOf(a,b)),request).reason);checkEq(NavigationAction.BROWSER,NavigationPolicy.decide(B03Profile(routes=listOf(a,b.copy(priority=1))),request).action)},
+        "b03_download_policy" to {checkEq(DownloadDestination.MANAGED,dl().destination);checkEq(DownloadDestination.NATIVE,dl(downloadRule.copy(extension="zip")).destination);checkEq(DownloadDestination.MANAGED,dl(downloadRule.copy(mimePrefix="video/*",extension="mp4")).destination)},
+        "b03_download_private" to {checkEq("NATIVE_OWNERSHIP",dl(r=downloadRequest.copy(privateTab=true)).reason);checkEq("NATIVE_OWNERSHIP",dl(r=downloadRequest.copy(hasResponse=true)).reason);checkEq("NATIVE_OWNERSHIP",dl(r=downloadRequest.copy(url=publicUrl+"?auth=x")).reason)},
+        "b03_download_size" to {checkEq("SIZE_NOT_ADMITTED",dl(downloadRule.copy(maxBytes=3)).reason);checkEq("SIZE_NOT_ADMITTED",dl(downloadRule.copy(maxBytes=3),downloadRequest.copy(bytes=null)).reason);checkEq(DownloadDestination.MANAGED,dl(downloadRule.copy(maxBytes=4)).destination)},
+        "b03_download_constraints" to {refusal{downloadRule.copy(destination=DownloadDestination.EXTERNAL,app=appA,wifiOnly=true)};refusal{downloadRule.copy(destination=DownloadDestination.TERMUX,app=appA)}},
+        "b03_download_duplicate" to {val s=TransferSpec("a".repeat(64),publicUrl,"movie.mp4","Files");checkEq(s.duplicateKey,s.copy(id="b".repeat(64)).duplicateKey);check(s.duplicateKey!=s.copy(filename="other.mp4").duplicateKey)},
+        "b03_profile_roundtrip" to {val c=Config(8,true,false,0,setOf(Feature.DOWNLOADS,Feature.URL_ROUTING),b03=B03Settings().edit(B03Profile(listOf(route(NavigationAction.EXTERNAL,app=appA)),listOf(downloadRule.copy(maxBytes=20,wifiOnly=true,delayMinutes=15)))));checkEq(c,ConfigCodec.decode(ConfigCodec.encode(c)));refusal{B03Codec.decode(B03Codec.encode(c.b03)+"x")}},
+        "b03_migration_disabled" to {val c=ConfigCodec.decode("1|4|1|0|0|APP_LINKS".replace("APP_LINKS","RELOAD"));check(!c.allows(Feature.DOWNLOADS));check(!c.allows(Feature.URL_ROUTING));checkEq(B03Settings(),c.b03);checkEq(null,ConfigCodec.safeDecode("1|1|1|0|0|DOWNLOADS"))},
+        "b03_registry_isolation" to {val f=Fixture(fail=setOf(Feature.DOWNLOADS));f.registry.reconcile(enabled.edit(features=enabled.features+Feature.DOWNLOADS+Feature.URL_ROUTING+Feature.APP_LINKS));check(!f.registry.active(Feature.DOWNLOADS));check(f.registry.active(Feature.URL_ROUTING));check(f.registry.active(Feature.APP_LINKS))},
+        "b03_transfer_state" to {transfer{spec,_->val r=TransferRecord(spec).transition(TransferPhase.RUNNING);checkEq(1,r.attempts);checkEq(TransferPhase.QUEUED,r.transition(TransferPhase.PAUSED).transition(TransferPhase.QUEUED).phase);refusal{r.transition(TransferPhase.COMPLETE).transition(TransferPhase.QUEUED)}}},
+        "b03_transfer_full" to {transfer{spec,file->val c=Response(spec.url,200,"abcd".toByteArray(),mapOf("Content-Length" to "4","ETag" to "\"v1\""));val p=TransferEngine.execute(spec,file,TransferRecord(spec),{true},{},{c});checkEq(4L,p.received);checkEq("abcd",file.readText());checkEq("identity",c.sent["Accept-Encoding"]);checkEq(null,c.sent["Cookie"]);checkEq(null,c.sent["Authorization"])}},
+        "b03_transfer_resume" to {transfer{spec,file->file.writeText("abOLD");val r=TransferRecord(spec,received=2,total=4,etag="\"v1\"");val c=Response(spec.url,206,"cd".toByteArray(),mapOf("Content-Length" to "2","Content-Range" to "bytes 2-3/4","ETag" to "\"v1\""));TransferEngine.execute(spec,file,r,{true},{},{c});checkEq("abcd",file.readText());checkEq("bytes=2-",c.sent["Range"]);checkEq(r.etag,c.sent["If-Range"])}},
+        "b03_transfer_server_ignores_range" to {transfer{spec,file->file.writeText("ab");val r=TransferRecord(spec,received=2,total=4,etag="\"v1\"");TransferEngine.execute(spec,file,r,{true},{},{Response(spec.url,200,"wxyz".toByteArray(),mapOf("Content-Length" to "4"))});checkEq("wxyz",file.readText())}},
+        "b03_transfer_bad_range" to {transfer{spec,file->file.writeText("ab");val r=TransferRecord(spec,received=2,total=4,etag="\"v1\"");reason("RANGE_VALIDATOR"){TransferEngine.execute(spec,file,r,{true},{},{Response(spec.url,206,"cd".toByteArray(),mapOf("ETag" to "\"v2\""))})};checkEq("ab",file.readText())}},
+        "b03_transfer_limit" to {transfer(3){spec,file->reason("SIZE_LIMIT"){TransferEngine.execute(spec,file,TransferRecord(spec),{true},{},{Response(spec.url,200,"abcd".toByteArray(),emptyMap())})};check(file.length()<=3)}},
+        "b03_transfer_truncation" to {transfer{spec,file->reason("INCOMPLETE_BODY"){TransferEngine.execute(spec,file,TransferRecord(spec),{true},{},{Response(spec.url,200,"ab".toByteArray(),mapOf("Content-Length" to "4"))})}}},
+        "b03_transfer_redirect_sensitive" to {transfer{spec,file->var count=0;reason("UNSAFE_REDIRECT"){TransferEngine.execute(spec,file,TransferRecord(spec),{true},{},{count++;Response(spec.url,302,byteArrayOf(),mapOf("Location" to "https://other.org/x?token=y"))})};checkEq(1,count);check(!file.exists())}},
+        "b03_transfer_cancel" to {transfer{spec,file->var connected=false;try{TransferEngine.execute(spec,file,TransferRecord(spec),{false},{},{connected=true;error("unexpected")});error("not interrupted")}catch(_:TransferInterrupted){};check(!connected)}},
+        "b03_batch_contract" to {val r=BatchTransferRequest.create(listOf(publicUrl,"https://other.org/next"),"Files",10,true,5);val a=r.specs(1000);checkEq(2,a.size);checkEq(a,r.specs(1000));check(a.all{it.wifiOnly&&it.maxBytes==10L&&it.earliest==301000L});refusal{r.copy(version=2)};refusal{r.copy(urls=listOf(publicUrl,publicUrl))};refusal{r.copy(urls=listOf(publicUrl+"?sig=x"))}},
+        "b03_download_conflict" to {val a=downloadRule.copy(mimePrefix="video/*");val b=a.copy(id="b",maxBytes=8);checkEq("CONFLICT",DownloadPolicy.decide(B03Profile(downloads=listOf(a,b)),downloadRequest).reason)},
+        "b03_http_rewrite" to {val rule=route(NavigationAction.REWRITE,publicUrl).copy(selector=selector.copy(scheme="http"));checkEq(publicUrl,nav(rule,request.copy(url=publicUrl.replace("https","http"))).target)},
+        "b03_download_xdm_variants" to {for(pkg in listOf("com.mikeyphw.xdm.android","com.mikeyphw.xdm.android.debug","com.mikeyphw.xdm.android.devunsigned"))checkEq(DownloadDestination.XDM,dl(downloadRule.copy(destination=DownloadDestination.XDM,app=LinkApp(pkg,"c".repeat(64)))).destination)},
+        "b03_transfer_416_restart" to {transfer{spec,file->file.writeText("ab");val r=TransferRecord(spec,received=2,total=4,etag="\"v1\"");val first=Response(spec.url,416,byteArrayOf(),emptyMap());val second=Response(spec.url,200,"abcd".toByteArray(),mapOf("Content-Length" to "4"));var n=0;TransferEngine.execute(spec,file,r,{true},{},{if(n++==0)first else second});checkEq(2,n);checkEq("bytes=2-",first.sent["Range"]);checkEq(null,second.sent["Range"]);checkEq("abcd",file.readText())}}
 
     )
     @JvmStatic fun main(args: Array<String>) {

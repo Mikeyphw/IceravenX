@@ -11,3 +11,6 @@ Core starts only in the exact main browser process and only for the admitted who
 
 ## M07A implementation
 The independent APP_LINKS feature atomically installs four exact hooks on the admitted main Iceraven process. Policy evaluation is pure Kotlin, with revision-bound configuration schema 2, signer-bound handler discovery, safe explicit BROWSABLE ACTION_VIEW intents and one-shot foreground confirmations. Native stock navigation is preserved when disabled; managed web launches are never delegated to a stock external launch after an uncertain dispatch. Authentication/custom-scheme routes outside the managed HTTP(S) surface remain native. The provider additionally accepts bounded remembered-rule CAS requests and URL-free decision history from the exact admitted caller. No browser credentials or raw URLs are accepted by that provider. See M07A-APP-LINKS.md.
+
+## B03
+B03 adds one shared navigation lease, a separately admitted native download callback, signer-pinned external resolution, versioned configuration and an app-private JobScheduler queue. See [B03 architecture and limits](B03-DOWNLOADS-ROUTING.md).

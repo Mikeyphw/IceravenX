@@ -1,5 +1,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="com.termux.permission.RUN_COMMAND" tools:ignore="UnknownPermission" />
     <queries><package android:name="io.github.forkmaintainers.iceraven" />
+        <package android:name="com.termux" />
+        <package android:name="com.mikeyphw.xdm.android" />
+        <package android:name="com.mikeyphw.xdm.android.debug" />
+        <package android:name="com.mikeyphw.xdm.android.devunsigned" />
+        <intent><action android:name="android.intent.action.VIEW"/><data android:mimeType="*/*"/></intent>
         <intent><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="https"/></intent>
         <intent><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="http"/></intent>
     </queries>
@@ -7,6 +16,8 @@
         <activity android:name=".settings.MainActivity" android:exported="true">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
+        <service android:name=".settings.TransferJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true" />
+        <activity android:name=".settings.TermuxReviewActivity" android:exported="true" android:excludeFromRecents="true" />
         <!-- Only bounded status and explicit remember-rule requests from the verified browser UID/signer. -->
         <provider android:name=".settings.DiagnosticsProvider" android:authorities="io.github.mikeyphw.iceravenx.diagnostics" android:exported="true" tools:ignore="ExportedContentProvider" />
     </application>

@@ -57,7 +57,7 @@ internal class LinkSurfaces(private val loader: ClassLoader) {
     fun pageStore(receiver: Any): Any? = pageStore.get(receiver)
     fun isPageOpen(receiver: Any, event: Any?) = openEvent.isInstance(event) && browserTabTarget.isInstance(menuTarget.get(receiver))
     fun dismiss(menu: Any?) { if (menu != null) dismissMenu.invoke(menu) }
-    private fun snapshot(value: Any?): Session? {
+    fun snapshot(value: Any?): Session? {
         if (value == null || !session.isInstance(value)) return null
         val c = getContent.invoke(value) ?: return null
         val source = getSource.invoke(value) ?: return null
@@ -78,7 +78,7 @@ internal class LinkSurfaces(private val loader: ClassLoader) {
 
 /** A handled null means stay in the browser; unhandled means invoke the original hook chain once. */
 internal data class LinkHookResult(val handled: Boolean, val result: Any? = null)
-internal class AppLinksRuntime(private val surfaces: LinkSurfaces, private val config: () -> Config?, private val event: (String)->Unit) : Application.ActivityLifecycleCallbacks {
+internal class AppLinksRuntime(private val surfaces: LinkSurfaces, private val config: () -> Config?, private val event: (String)->Unit, private val otherPrompt: ()->Boolean = {false}) : Application.ActivityLifecycleCallbacks {
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var resumed = WeakReference<Activity>(null)
     @Volatile private var browserStore = WeakReference<Any>(null)
@@ -89,6 +89,7 @@ internal class AppLinksRuntime(private val surfaces: LinkSurfaces, private val c
     private val executor = ThreadPoolExecutor(0,1,10L,TimeUnit.SECONDS,ArrayBlockingQueue(16),{ task -> Thread(task,"iceravenx-links").apply { isDaemon=true } },ThreadPoolExecutor.AbortPolicy())
     @Synchronized fun attach(app: Application) { if (application == null) { application=app; app.registerActivityLifecycleCallbacks(this) } }
     fun unit(): Any = surfaces.unit
+    fun hasPrompt()=dialog?.isShowing==true
     fun disable() { main.post { prompts.invalidate(); dialog?.dismiss(); dialog=null } }
     fun close() { disable(); application?.unregisterActivityLifecycleCallbacks(this); application=null; resumed.clear(); browserStore.clear(); executor.shutdownNow() }
     override fun onActivityResumed(activity: Activity) { if (activity.javaClass.name == "org.mozilla.fenix.HomeActivity") resumed=WeakReference(activity) }
@@ -147,7 +148,7 @@ internal class AppLinksRuntime(private val surfaces: LinkSurfaces, private val c
     private fun ask(c: Config,s: LinkSurfaces.Session,url: String,d: LinkDecision,handlers: List<AndroidLinkHandler>,manual: Boolean) {
         main.post {
             try {
-                if (!valid(c,s,url,manual) || dialog?.isShowing==true) return@post
+                if (!valid(c,s,url,manual) || dialog?.isShowing==true || otherPrompt()) return@post
                 val a=activity() ?: return@post
                 val target=WebTarget.parse(url) ?: return@post
                 val choices=handlers.filter { it.identity in d.apps }.distinctBy { it.component }
@@ -201,7 +202,7 @@ internal class AppLinksRuntime(private val surfaces: LinkSurfaces, private val c
         when(d.action) {
             LinkAction.LAUNCH -> {
                 val handler=handlers.filter { it.identity in d.apps }.singleOrNull()
-                if (Looper.myLooper()==Looper.getMainLooper() && handler!=null && activity()?.hasWindowFocus()==true && dialog?.isShowing!=true) {
+                if (Looper.myLooper()==Looper.getMainLooper() && handler!=null && activity()?.hasWindowFocus()==true && dialog?.isShowing!=true && !otherPrompt()) {
                     if (launch(c,s,url,handler,false)) { report(s,d,LinkReason.OPENED);return LinkHookResult(true,surfaces.deny) }
                     report(s,d,LinkReason.LAUNCH_FAILED)
                 } else {

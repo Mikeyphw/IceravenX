@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
         Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text("IceravenX", style = MaterialTheme.typography.displaySmall)
-                Text("App Links Manager · 0.2.0", style = MaterialTheme.typography.titleMedium)
+                Text("Downloads and URL routing · 0.3.0", style = MaterialTheme.typography.titleMedium)
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(if (settings.connected) "Framework connected" else "Framework unavailable", style = MaterialTheme.typography.titleLarge)
@@ -69,7 +69,7 @@ class MainActivity : ComponentActivity() {
                         settings.update { it.edit(features = if (v) it.features + f else it.features - f) }
                     }
                 }
-                if (config != null) AppLinksSettings(settings, config)
+                if (config != null) { AppLinksSettings(settings, config); B03SettingsScreen(settings, config) }
                 Text("Recovery", style = MaterialTheme.typography.titleLarge)
                 Text("Repeated incomplete hook activation is quarantined. A browser crash is not automatically attributed to this module.")
                 OutlinedButton(onClick = { confirm = "Clear feature quarantine" }, enabled = config != null, modifier = Modifier.fillMaxWidth()) { Text("Clear feature quarantine") }
@@ -77,7 +77,7 @@ class MainActivity : ComponentActivity() {
                 OutlinedButton(onClick = { confirm = "Reset configuration" }, enabled = settings.connected, modifier = Modifier.fillMaxWidth()) { Text("Reset configuration") }
                 HorizontalDivider()
                 Text("Planned enhancements", style = MaterialTheme.typography.titleLarge)
-                Text("Downloads, general routing, tabs, appearance, extensions, media, Gecko settings and performance are future milestones.")
+                Text("Tabs, workspaces, appearance, extensions, media, Gecko settings and performance are future milestones.")
             }
         }
         confirm?.let { action ->

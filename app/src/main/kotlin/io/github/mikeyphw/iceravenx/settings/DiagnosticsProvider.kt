@@ -44,6 +44,36 @@ class DiagnosticsProvider : ContentProvider() {
         val ctx = context ?: throw SecurityException("provider unavailable")
         if (!trustedCaller(ctx)) throw SecurityException("caller not admitted")
         require(arg == null && extras != null)
+        if (method == "download-admit-v1" || method == "termux-review-v1") {
+            require(extras.keySet()==setOf("revision","source","id","url","name","mime","bytes","rule"))
+            val revision=extras.getLong("revision",-1);val source=extras.getString("source") ?: error("source")
+            require(source in setOf("download","navigation"))
+            val id=extras.getString("id") ?: error("id");val url=extras.getString("url") ?: error("url")
+            val name=extras.getString("name") ?: error("name");val mime=extras.getString("mime")?.ifEmpty {null}
+            val bytes=extras.getLong("bytes",-1).takeIf{it>=0};val ruleId=extras.getString("rule") ?: error("rule")
+            require(id.matches(Regex("[a-f0-9]{64}"))&&PublicTransfer.target(url)!=null&&PublicTransfer.filename(name)!=null&&(mime==null||PublicTransfer.mime(mime)==mime))
+            val token=Binder.clearCallingIdentity()
+            try {
+                val controller=(ctx.applicationContext as CoreApplication).controller
+                val c=controller.authorizedConfig(revision,Feature.DOWNLOADS) ?: return Bundle().apply{putString("status","REFUSED")}
+                val d=DownloadPolicy.decide(c.b03.current,DownloadRequest(url,mime,name,bytes,false,true,false))
+                val rule=d.rule
+                if(source=="navigation") {
+                    val nav=NavigationPolicy.decide(c.b03.current,NavigationRequest(url,null,true,false,true,true,false,false))
+                    if(!c.allows(Feature.URL_ROUTING)||nav.action!=NavigationAction.DOWNLOAD||nav.rule?.id!=ruleId)return Bundle().apply{putString("status","REFUSED")}
+                }else if(rule?.id!=ruleId)return Bundle().apply{putString("status","REFUSED")}
+                if(method=="termux-review-v1"){
+                    if(source!="download"||d.destination!=DownloadDestination.TERMUX||rule?.app==null)return Bundle().apply{putString("status","REFUSED")}
+                    val ticket=TermuxTickets.create(ctx,TermuxTickets.Ticket(url,name,rule.app,revision,System.currentTimeMillis()+120000,ruleId))
+                    return Bundle().apply{putString("status",if(ticket==null)"REFUSED" else "ACCEPTED");putString("ticket",ticket)}
+                }
+                if(source=="download"&&d.destination !in setOf(DownloadDestination.ASK,DownloadDestination.MANAGED))return Bundle().apply{putString("status","REFUSED")}
+                // Navigation routes use a matching managed rule when present; never ignore an incompatible download policy.
+                if(source=="navigation"&&d.reason!="NO_RULE"&&d.destination !in setOf(DownloadDestination.ASK,DownloadDestination.MANAGED))return Bundle().apply{putString("status","REFUSED")}
+                val spec=TransferSpec(id,url,name,rule?.directory ?: "IceravenX",mime,rule?.maxBytes ?: 0,rule?.wifiOnly ?: false,System.currentTimeMillis()+(rule?.delayMinutes ?: 0)*60000L)
+                return Bundle().apply{putString("status",TransferQueue.enqueue(ctx,listOf(spec)).name)}
+            } finally {Binder.restoreCallingIdentity(token)}
+        }
         if (method == "remember-link-v1") {
             require(extras.keySet()==setOf("revision","scope","domain","package","signer"))
             val controller=(ctx.applicationContext as CoreApplication).controller
