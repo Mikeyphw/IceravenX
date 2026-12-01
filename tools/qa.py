@@ -113,7 +113,10 @@ def source_identity(root):
     run=os.environ.get('GITHUB_RUN_ID',''); attempt=os.environ.get('GITHUB_RUN_ATTEMPT','')
     require(run.isdecimal() and int(run)>0 and attempt.isdecimal() and int(attempt)>0,'missing run/attempt identity')
     require(not git('status','--porcelain','--untracked-files=all'),'dirty source checkout')
-    return {'repository':REPOSITORY,'source_sha':sha,'source_tree':tree,'run_id':int(run),'run_attempt':int(attempt),'scope':'core-m00-m07a-b03-python-and-jvm-regression' if component_state(read_json(root/'config/components.json'))['core']=='active' else 'bootstrap-python-regression'}
+    state=component_state(read_json(root/'config/components.json'))
+    scope='core-m00-m07a-b03-python-and-jvm-regression' if state['core']=='active' else 'bootstrap-python-regression'
+    if state['web']=='active': scope+='-w00-w01-web-regression'
+    return {'repository':REPOSITORY,'source_sha':sha,'source_tree':tree,'run_id':int(run),'run_attempt':int(attempt),'scope':scope}
 
 def verify_receipts(ids, identity, receipts):
     require(set(receipts)==set(range(1,SHARDS+1)),'missing or unexpected shard receipts')
@@ -135,7 +138,10 @@ def write_json(path,doc):
 
 def check_ci24_scope(root):
     state=check_repo(root,require_policy=True)
-    require(state['web']=='planned', 'CI24 Web coverage must be admitted before W00')
+    if state['web']=='active':
+        from tools import web_evidence
+        web_evidence.roster(root)
+        require('iceravenx-ci24-web' in (root/'.github/workflows/iceravenx-ci24.yml').read_text(),'CI24 Web evidence job missing')
     if state['core']=='active':
         from tools import jvm_evidence
         jvm_evidence.roster(root)
@@ -159,6 +165,8 @@ def main():
     folders={p.name for p in args.artifacts.iterdir()}; expected={f'iceravenx-ci24-shard-{i}' for i in range(1,SHARDS+1)}
     active=component_state(read_json(ROOT/'config/components.json'))['core']=='active'
     if active: expected.add('iceravenx-ci24-jvm')
+    web_active=component_state(read_json(ROOT/'config/components.json'))['web']=='active'
+    if web_active: expected.add('iceravenx-ci24-web')
     require(folders==expected,'CI24 artifact roster mismatch')
     receipts={}; digests={}
     for i in range(1,SHARDS+1):
@@ -171,8 +179,12 @@ def main():
         from tools import jvm_evidence
         jvm_dir=args.artifacts/'iceravenx-ci24-jvm'; summary['jvm']=jvm_evidence.verify(ROOT,jvm_dir,identity)
         summary['jvm_receipt_sha256']=hashlib.sha256((jvm_dir/'receipt.json').read_bytes()).hexdigest()
+    if web_active:
+        from tools import web_evidence
+        web_dir=args.artifacts/'iceravenx-ci24-web';summary['web']=web_evidence.verify(ROOT,web_dir,identity)
+        summary['web_receipt_sha256']=hashlib.sha256((web_dir/'receipt.json').read_bytes()).hexdigest()
     write_json(args.out/'summary.json',summary)
-    print(f'Verified {SHARDS} shards, {count} Python tests and {summary.get("jvm",{}).get("test_count",0)} JVM tests; not device/release qualification.')
+    print(f'Verified {SHARDS} shards, {count} Python tests and {summary.get("jvm",{}).get("test_count",0)} JVM tests, {summary.get("web",{}).get("test_count",0)} Web tests; not device/release qualification.')
     return 0
 
 if __name__=='__main__':

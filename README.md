@@ -2,7 +2,7 @@
 
 Planned LSPosed enhancements for Iceraven 2.52.0 (`io.github.forkmaintainers.iceraven`) and an optional independent WebExtension. Native package: `io.github.mikeyphw.iceravenx`.
 
-**0.3.0 — B03 Advanced downloads + URL routing.** Core includes M00, M07A, M01 and M07B source. M00 and M07A are merged with hosted CI and CI24 green. See [B03 usage, promise evidence and limits](docs/B03-DOWNLOADS-ROUTING.md) and [M07A](docs/M07A-APP-LINKS.md). B03 hosted build and actual LSPosed device acceptance remain independent pending gates; WebExtension is planned. See [roadmap](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md) and [CI policy](docs/CI.md).
+**0.4.0 — B04 WebExtension foundation and Link Collector.** Core M00, M07A and B03 (M01/M07B) are merged and hosted-qualified. The B04 candidate adds an independent GeckoView 159 MV2 extension and explicit user-reviewed companion imports. See [B04 usage and limitations](docs/B04-WEBEXTENSION.md), [B03](docs/B03-DOWNLOADS-ROUTING.md), [roadmap](docs/ROADMAP.md) and [CI](docs/CI.md). The automatic native bridge is unavailable; signed installation, hosted B04 build and device acceptance are separate.
 
 Local lightweight validation: `python3 -B tools/qa.py fast`. Android Gradle builds and comprehensive suites run in hosted CI for active components. Devtool configuration is `.devtool.toml`; upstream provenance is in `docs/DEVTOOL.md`.
 

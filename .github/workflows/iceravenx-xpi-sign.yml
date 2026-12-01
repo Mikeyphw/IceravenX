@@ -1,0 +1,73 @@
+name: IceravenX explicit AMO signing
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact main commit to sign
+        required: true
+        type: string
+      approve_unlisted_submission:
+        description: Authorize submission to Mozilla for unlisted signing (no public release)
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: iceravenx-amo-sign
+  cancel-in-progress: false
+jobs:
+  sign:
+    if: github.ref == 'refs/heads/main' && inputs.approve_unlisted_submission == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: amo-signing
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check exact approved source
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: test "$SOURCE_SHA" = "$GITHUB_SHA" && test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+      - name: Build and test exact extension
+        working-directory: extension
+        run: npm ci && npm run lint && npm test && npm run build
+      - name: Stage exact submission and human-readable source
+        run: |
+          python -B -c 'import pathlib,zipfile,os; p=list(pathlib.Path("extension/dist").glob("*.xpi")); assert len(p)==1; d=pathlib.Path(os.environ["RUNNER_TEMP"])/"icx-sign-source"; d.mkdir(); zipfile.ZipFile(p[0]).extractall(d)'
+          git archive --format=zip --output="$RUNNER_TEMP/iceravenx-extension-source.zip" HEAD extension
+      - uses: actions/checkout@v6
+        with:
+          repository: mozilla/web-ext
+          ref: 262dce7ee0c0936dbab36a8924dc6cb9bbaab0db # official 10.8.0 release
+          path: out/amo-tool
+          persist-credentials: false
+      - name: Build independently pinned Mozilla signing CLI with its committed lock
+        working-directory: out/amo-tool
+        run: test "$(git rev-parse HEAD)" = 262dce7ee0c0936dbab36a8924dc6cb9bbaab0db && npm ci && npm run build && node bin/web-ext.js --version
+      - name: Submit for unlisted signing only
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          test -n "$WEB_EXT_API_KEY" && test -n "$WEB_EXT_API_SECRET" &&
+          node out/amo-tool/bin/web-ext.js sign --channel=unlisted --source-dir="$RUNNER_TEMP/icx-sign-source" --artifacts-dir="$RUNNER_TEMP/icx-signed" --upload-source-code="$RUNNER_TEMP/iceravenx-extension-source.zip"
+      - name: Compare AMO returned payload with exact unsigned archive
+        run: |
+          mkdir -p out/signed
+          python -B -c 'import pathlib,os,shutil,json; from tools.verify_signed_xpi import verify; a=list(pathlib.Path("extension/dist").glob("*.xpi")); b=list((pathlib.Path(os.environ["RUNNER_TEMP"])/"icx-signed").glob("*.xpi")); assert len(a)==len(b)==1; receipt=verify(a[0],b[0]); receipt["source_sha"]=os.environ["GITHUB_SHA"]; shutil.copyfile(b[0],"out/signed/iceravenx-web-signed.xpi"); pathlib.Path("out/signed/receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: iceravenx-web-signed-candidate
+          path: out/signed/
+          if-no-files-found: error

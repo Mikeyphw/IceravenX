@@ -1,0 +1,14 @@
+{
+  "manifest_version": 2,
+  "name": "IceravenX Link Collector",
+  "version": "0.4.0",
+  "description": "Collect and review links in your current tab; no automatic collection or credential export.",
+  "browser_specific_settings": {"gecko":{"id":"iceravenx-web@mikeyphw.github.io","strict_min_version":"159.0","data_collection_permissions":{"required":["none"]}}},
+  "incognito": "not_allowed",
+  "permissions": ["activeTab", "storage"],
+  "optional_permissions": ["http://*/*", "https://*/*", "downloads", "webNavigation"],
+  "background": {"page":"ui/background.html","persistent":false},
+  "browser_action": {"default_title":"IceravenX links","default_popup":"ui/popup.html"},
+  "options_ui": {"page":"ui/options.html","open_in_tab":true},
+  "content_security_policy":"script-src 'self'; object-src 'none'"
+}
