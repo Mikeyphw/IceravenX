@@ -13,9 +13,9 @@ import io.github.mikeyphw.iceravenx.foundation.*
 import java.security.MessageDigest
 import java.io.File
 
-/** Narrow inbound status-only channel; no configuration or browser content crosses it. */
+/** Exact-caller status channel and bounded, revision-bound remembered rule requests. No raw browser URL or credentials. */
 class DiagnosticsProvider : ContentProvider() {
-    companion object { const val STORE = "diagnostics-v1" }
+    companion object { const val STORE = "diagnostics-v1"; const val HISTORY = "link-history-v1" }
     override fun onCreate() = true
     private var verifiedKey: String? = null
     @Suppress("DEPRECATION")
@@ -43,7 +43,26 @@ class DiagnosticsProvider : ContentProvider() {
     @Synchronized override fun call(method: String, arg: String?, extras: Bundle?): Bundle {
         val ctx = context ?: throw SecurityException("provider unavailable")
         if (!trustedCaller(ctx)) throw SecurityException("caller not admitted")
-        require(method == "report-v1" && arg == null && extras != null)
+        require(arg == null && extras != null)
+        if (method == "remember-link-v1") {
+            require(extras.keySet()==setOf("revision","scope","domain","package","signer"))
+            val controller=(ctx.applicationContext as CoreApplication).controller
+            val identity=LinkApp(extras.getString("package") ?: error("missing package"),extras.getString("signer") ?: error("missing signer"))
+            val accepted=controller.rememberLink(extras.getLong("revision",-1),RememberScope.valueOf(extras.getString("scope") ?: error("missing scope")),extras.getString("domain") ?: error("missing domain"),identity)
+            return Bundle().apply { putBoolean("accepted",accepted) }
+        }
+        if (method == "link-history-v1") {
+            require(extras.keySet()==setOf("revision","action","reason"))
+            val action=LinkAction.valueOf(extras.getString("action") ?: error("missing action"))
+            val reason=LinkReason.valueOf(extras.getString("reason") ?: error("missing reason"))
+            require(reason !in setOf(LinkReason.PRIVATE_BLOCK,LinkReason.PRIVATE_CONFIRM,LinkReason.UNKNOWN_SESSION))
+            val revision=extras.getLong("revision",-1); require(revision>=0)
+            val prefs=ctx.getSharedPreferences(HISTORY,Context.MODE_PRIVATE)
+            val row="${System.currentTimeMillis()} | ${action.name} | ${reason.name}"
+            val entries=(listOf(row)+(prefs.getString("entries",null)?.lines() ?: emptyList())).take(40)
+            return Bundle().apply { putBoolean("accepted",prefs.edit().putString("entries",entries.joinToString("\n")).commit()) }
+        }
+        require(method == "report-v1")
         val expected = Feature.entries.map { it.name }.toSet() + setOf("revision", "apk")
         require(extras.keySet() == expected)
         require(extras.getString("apk") == TargetProfile.SHA256)

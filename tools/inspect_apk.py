@@ -44,24 +44,31 @@ class Dex:
   self.types=[self.strings[u32(b,to+4*i)] for i in range(nt)];self.protos=[]
   for i in range(np):
    _,r,p=struct.unpack_from('<III',b,po+12*i);self.protos.append((''.join(self.types[u16(b,p+4+2*j)] for j in range(u32(b,p))) if p else '',self.types[r]))
+  self.fields=[]
+  for i in range(nf):
+   c,t,n=struct.unpack_from('<HHI',b,fo+8*i);self.fields.append((self.types[c],self.strings[n],self.types[t]))
   self.methods=[]
   for i in range(nm):
    c,p,n=struct.unpack_from('<HHI',b,mo+8*i);args,ret=self.protos[p];self.methods.append((self.types[c],self.strings[n],args,ret))
   self.classes={}
   for i in range(nc):
-   c,flags,sup,inter,src,ann,data,val=struct.unpack_from('<8I',b,co+i*32);name=self.types[c];methods=[]
+   c,flags,sup,inter,src,ann,data,val=struct.unpack_from('<8I',b,co+i*32);name=self.types[c];methods=[];fields=[]
    if data:
     p=data;counts=[]
     for j in range(4):n,p=leb(b,p);counts.append(n)
     for n in counts[:2]:
-     for j in range(n):_,p=leb(b,p);_,p=leb(b,p)
+     idx=0
+     for j in range(n):
+      delta,p=leb(b,p);idx+=delta;access,p=leb(b,p);f=self.fields[idx]
+      if f[0]!=name: raise ValueError('DEX field owner mismatch')
+      fields.append({'name':f[1],'type':f[2],'flags':access})
     for n in counts[2:]:
      idx=0
      for j in range(n):
       delta,p=leb(b,p);idx+=delta;access,p=leb(b,p);code,p=leb(b,p);m=self.methods[idx];
       if m[0]!=name: raise ValueError("DEX owner mismatch")
       methods.append({'name':m[1],'descriptor':'('+m[2]+')'+m[3],'flags':access,'code_offset':code})
-   self.classes[name]={'super':self.types[sup] if sup!=0xffffffff else None,'source':self.strings[src] if src!=0xffffffff else None,'methods':methods}
+   self.classes[name]={'super':self.types[sup] if sup!=0xffffffff else None,'source':self.strings[src] if src!=0xffffffff else None,'methods':methods,'fields':fields}
 
 def verify(apk, profile):
     with apk.open('rb') as f:
@@ -77,11 +84,16 @@ def verify(apk, profile):
         for name,expected in profile['dex'].items():
             b=z.read(name);d=Dex(b)
             if hashlib.sha256(b).hexdigest()!=expected['sha256'] or len(d.classes)!=expected['classes']: raise ValueError('DEX digest/class roster mismatch')
-            for row in profile['active_methods']+profile['app_links_candidates']:
+            for row in profile['active_methods']+profile['app_links_candidates']+profile.get('app_links_accessors',[]):
                 if row['dex']!=name: continue
                 owner,method=row['descriptor'].split('->',1)
                 matches=[m for m in d.classes.get(owner,{}).get('methods',[]) if m['name']+m['descriptor']==method and m['flags']==row['flags'] and m['code_offset']==row['code_offset']]
-                if len(matches)!=1 or row['code_offset']==0: raise ValueError('exact method missing: '+row['descriptor'])
+                if len(matches)!=1 or (row in profile['active_methods'] and row['code_offset']==0): raise ValueError('exact method missing: '+row['descriptor'])
+            for row in profile.get('app_links_fields',[]):
+                if row['dex']!=name: continue
+                owner,field=row['descriptor'].split('->',1)
+                matches=[f for f in d.classes.get(owner,{}).get('fields',[]) if f['name']+':'+f['type']==field and f['flags']==row['flags']]
+                if len(matches)!=1: raise ValueError('exact field missing: '+row['descriptor'])
     return {'apk_sha256':digest,'package':m['package'],'classes':sum(x['classes'] for x in profile['dex'].values()),'active_methods':len(profile['active_methods']),'candidate_methods':len(profile['app_links_candidates']),'scope':'static-only'}
 
 if __name__=='__main__':

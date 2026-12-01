@@ -1,6 +1,6 @@
 # IceravenX roadmap v1.0
 
-Status: M00 source present; hosted and device qualification pending. 0/15 independently accepted. All remaining milestones are PLANNED. M03 (privacy profiles) and M08 (Tasker) are retired; no indirect reintroduction. Preserve baseline browser security and private browsing boundaries. The following IDs are stable; batches do not increase the denominator.
+Status: M00 merged and hosted-qualified; M07A source implemented. 2/15 source milestones; 0/15 independently device-accepted. M07A hosted and device gates remain pending. All other milestones are PLANNED. M03 (privacy profiles) and M08 (Tasker) are retired; no indirect reintroduction. Preserve baseline browser security and private browsing boundaries. The following IDs are stable; batches do not increase the denominator.
 
 | Batch | ID | Name | Prerequisites |
 |---|---|---|---|
@@ -21,12 +21,13 @@ Status: M00 source present; hosted and device qualification pending. 0/15 indepe
 | B10 | M11 | Consolidated security and release | All active predecessors |
 
 ## M00 — Foundation and compatibility
-Source implementation is present; see [M00 evidence boundaries](M00-FOUNDATION.md). Hosted build and device qualification are not inferred.
+Source merged at 94e08928e623be996e9538282a47d808f01f17f8; PR 1 head ff2bc12e0ee6d8b24c221a191549b49483cd11a7 had required CI 46656094063 attempt 2 and CI24 46656094220 attempt 1 successful. Exact merged tree unchanged. Device acceptance pending; see [M00 evidence boundaries](M00-FOUNDATION.md).
 Repository Gradle architecture; libxposed; exact APK/source correspondence; hook registry/lifecycle; named and DexKit resolution; per-feature capability registry; persistence/migrations; secure cross-process communication; Material 3 Expressive companion; independent activation; safe mode/crash recovery; structured diagnostics; shared routing primitives; Devtool and hosted CI; actual foundation qualification. Test authorized-process restriction, disable/restore, unknown versions, failure isolation, corrupt configuration and restart. Activate Core CI only with real build inputs and tests.
 
 **M00-HF01 — Hosted Android SDK preparation:** repair explicit SDK provisioning in both workflows; keep required JVM, lint, APK and CI24 gates. Observed M00 PR #1 CI failed before Gradle (SDK CLI missing); hosted acceptance remains pending on repaired head.
 
 ## M07A — Advanced App Links Manager
+Source implementation present; see [per-promise audit and operational boundaries](M07A-APP-LINKS.md). Hosted CI/CI24 and device acceptance pending.
 Verify app-link surfaces; discover eligible installed handlers; persistent per-app Default/Always/Ask/Never/Manual-only; domain, domain+app, URL pattern policies; preferred alternative handlers; native confirmation dialog with remember once/app/domain/both; redirect protection; private browsing policies; temporary overrides and expiry; manual context-menu chooser; allow/deny lists; app signature binding; uninstalled handler and launch-failure browser fallback; link/intent inspector; rule simulator/conflicts/priorities/explanations; batch configuration and profiles; import/export/restore; sanitized history; emergency override; native settings. Test exact policy precedence, user gesture versus redirect, identity changes, restart, private restrictions, fallback and disable behavior.
 
 ## M01 — Advanced download management

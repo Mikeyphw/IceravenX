@@ -19,6 +19,7 @@ class HookRegistry(private val installer: HookInstaller, private val recovery: R
     }
     @Synchronized fun snapshot(): Map<Feature, HookStatus> = Feature.entries.associateWith { statuses[it] ?: HookStatus.DISABLED }
     @Synchronized fun active(feature: Feature) = config.allows(feature) && statuses[feature] == HookStatus.ACTIVE && handles.containsKey(feature)
+    @Synchronized fun activeConfig(feature: Feature): Config? = config.takeIf { active(feature) }
     private fun remove(feature: Feature): Boolean {
         val h = handles[feature] ?: return true
         return try { h.close(); handles.remove(feature); true } catch (_: Exception) { false } catch (_: LinkageError) { false }

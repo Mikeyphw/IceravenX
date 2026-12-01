@@ -50,5 +50,17 @@ object HookSpecs {
         "Lorg/mozilla/fenix/HomeActivity;->onResume()V", 1)
     val reload = MethodSpec("org.mozilla.geckoview.GeckoSession", "reload", emptyList(), "void",
         "Lorg/mozilla/geckoview/GeckoSession;->reload()V", 1)
-    fun forFeature(feature: Feature) = when(feature) { Feature.LIFECYCLE -> lifecycle; Feature.RELOAD -> reload }
+    val appLinks = MethodSpec("mozilla.components.feature.app.links.AppLinksInterceptor", "onLoadRequest",
+        listOf("mozilla.components.concept.engine.EngineSession", "java.lang.String", "java.lang.String", "boolean", "boolean", "boolean", "boolean", "boolean"),
+        "mozilla.components.concept.engine.request.RequestInterceptor\$InterceptionResponse",
+        "Lmozilla/components/feature/app/links/AppLinksInterceptor;->onLoadRequest(Lmozilla/components/concept/engine/EngineSession;Ljava/lang/String;Ljava/lang/String;ZZZZZ)Lmozilla/components/concept/engine/request/RequestInterceptor\$InterceptionResponse;", 17)
+    val manualLinks = MethodSpec("mozilla.components.feature.contextmenu.ContextMenuCandidate\$Companion\$\$ExternalSyntheticLambda44", "invoke",
+        listOf("java.lang.Object", "java.lang.Object"), "java.lang.Object",
+        "Lmozilla/components/feature/contextmenu/ContextMenuCandidate\$Companion\$\$ExternalSyntheticLambda44;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;", 17)
+    val contextMenu = MethodSpec("mozilla.components.feature.contextmenu.ContextMenuFeature", "start", emptyList(), "void",
+        "Lmozilla/components/feature/contextmenu/ContextMenuFeature;->start()V",17)
+    val pageMenu = MethodSpec("org.mozilla.fenix.browser.applinks.OpenInAppMenuItemProvider", "onEvent",
+        listOf("mozilla.components.compose.menu.store.MenuEvent","org.mozilla.fenix.components.menu.DefaultMenuHost"),"void",
+        "Lorg/mozilla/fenix/browser/applinks/OpenInAppMenuItemProvider;->onEvent(Lmozilla/components/compose/menu/store/MenuEvent;Lorg/mozilla/fenix/components/menu/DefaultMenuHost;)V",17)
+    fun forFeature(feature: Feature) = when(feature) { Feature.LIFECYCLE -> lifecycle; Feature.RELOAD -> reload; Feature.APP_LINKS -> appLinks }
 }

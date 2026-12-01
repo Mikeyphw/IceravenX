@@ -14,7 +14,7 @@ class FoundationProfileTests(unittest.TestCase):
     def test_exact_active_hook_roster(self):
         kotlin=(qa.ROOT/'app/src/main/kotlin/io/github/mikeyphw/iceravenx/foundation/Compatibility.kt').read_text()
         for row in self.profile['active_methods']:
-            self.assertIn('"'+row['descriptor']+'"',kotlin);self.assertGreater(row['code_offset'],0)
+            self.assertIn('"'+row['descriptor'].replace('$','\\$')+'"',kotlin);self.assertGreater(row['code_offset'],0)
         for value in ('apk_sha256','signer_sha256','source_revision','package','version_name'): self.assertIn(self.profile[value],kotlin)
     def test_scope_only_target(self):
         p=qa.ROOT/'app/src/main/resources/META-INF/xposed/scope.list'; self.assertEqual(p.read_text().splitlines(),[self.profile['package']])
