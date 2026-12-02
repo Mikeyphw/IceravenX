@@ -31,7 +31,7 @@ fun Method.dexSignature() = declaringClass.dexType() + "->" + name + "(" + param
 
 data class MethodSpec(val owner: String, val name: String, val parameters: List<String>, val result: String, val descriptor: String, val flags: Int) {
     private fun type(n: String, loader: ClassLoader): Class<*> = when(n) {
-        "void" -> Void.TYPE; "int" -> Integer.TYPE; "boolean" -> java.lang.Boolean.TYPE
+        "void" -> Void.TYPE; "int" -> Integer.TYPE; "boolean" -> java.lang.Boolean.TYPE; "float" -> java.lang.Float.TYPE
         else -> Class.forName(n, false, loader)
     }
     fun accepts(method: Method): Boolean = method.dexSignature() == descriptor &&
@@ -71,5 +71,41 @@ object HookSpecs {
         "Lorg/mozilla/fenix/tabstray/ui/TabManagementFragment;->onResume()V",17)
     val workspaceTrayDestroy = MethodSpec("org.mozilla.fenix.tabstray.ui.TabManagementFragment", "onDestroyView", emptyList(), "void",
         "Lorg/mozilla/fenix/tabstray/ui/TabManagementFragment;->onDestroyView()V",17)
-    fun forFeature(feature: Feature) = when(feature) { Feature.LIFECYCLE -> lifecycle; Feature.RELOAD -> reload; Feature.APP_LINKS, Feature.URL_ROUTING -> appLinks; Feature.DOWNLOADS -> download; Feature.WORKSPACES -> workspaceDispatch }
+    val appearance = listOf(
+        MethodSpec("org.mozilla.fenix.utils.Settings", "getShouldUseBottomToolbar", emptyList(), "boolean", "Lorg/mozilla/fenix/utils/Settings;->getShouldUseBottomToolbar()Z", 17),
+        MethodSpec("org.mozilla.fenix.utils.Settings", "getShouldUseExpandedToolbar", emptyList(), "boolean", "Lorg/mozilla/fenix/utils/Settings;->getShouldUseExpandedToolbar()Z", 17),
+        MethodSpec("org.mozilla.fenix.utils.Settings", "getGridTabView", emptyList(), "boolean", "Lorg/mozilla/fenix/utils/Settings;->getGridTabView()Z", 17),
+        MethodSpec("org.mozilla.fenix.utils.Settings", "getShouldFollowDeviceTheme", emptyList(), "boolean", "Lorg/mozilla/fenix/utils/Settings;->getShouldFollowDeviceTheme()Z", 17),
+        MethodSpec("org.mozilla.fenix.utils.Settings", "getShouldUseLightTheme", emptyList(), "boolean", "Lorg/mozilla/fenix/utils/Settings;->getShouldUseLightTheme()Z", 17),
+        MethodSpec("org.mozilla.fenix.utils.Settings", "getShouldUseDarkTheme", emptyList(), "boolean", "Lorg/mozilla/fenix/utils/Settings;->getShouldUseDarkTheme()Z", 17),
+        MethodSpec("org.mozilla.fenix.utils.Settings", "getShouldUseOledTheme", emptyList(), "boolean", "Lorg/mozilla/fenix/utils/Settings;->getShouldUseOledTheme()Z", 17),
+        MethodSpec("org.mozilla.fenix.utils.Settings", "getShowTopSitesFeature", emptyList(), "boolean", "Lorg/mozilla/fenix/utils/Settings;->getShowTopSitesFeature()Z", 17),
+        MethodSpec("org.mozilla.fenix.utils.Settings", "getShowRecentTabsFeature", emptyList(), "boolean", "Lorg/mozilla/fenix/utils/Settings;->getShowRecentTabsFeature()Z", 17),
+        MethodSpec("org.mozilla.fenix.utils.Settings", "getShowBookmarksHomeFeature", emptyList(), "boolean", "Lorg/mozilla/fenix/utils/Settings;->getShowBookmarksHomeFeature()Z", 17),
+        MethodSpec("org.mozilla.fenix.utils.Settings", "isDynamicToolbarEnabled", emptyList(), "boolean", "Lorg/mozilla/fenix/utils/Settings;->isDynamicToolbarEnabled()Z", 17),
+        MethodSpec("org.mozilla.fenix.utils.Settings", "isSwipeToolbarToSwitchTabsEnabled", emptyList(), "boolean", "Lorg/mozilla/fenix/utils/Settings;->isSwipeToolbarToSwitchTabsEnabled()Z", 17),
+        MethodSpec("org.mozilla.fenix.utils.Settings", "isPullToRefreshEnabledInBrowser", emptyList(), "boolean", "Lorg/mozilla/fenix/utils/Settings;->isPullToRefreshEnabledInBrowser()Z", 17),
+        MethodSpec("org.mozilla.fenix.utils.Settings", "getToolbarSimpleShortcutKey", emptyList(), "java.lang.String", "Lorg/mozilla/fenix/utils/Settings;->getToolbarSimpleShortcutKey()Ljava/lang/String;", 17),
+        MethodSpec("org.mozilla.fenix.utils.Settings", "getToolbarExpandedShortcutKey", emptyList(), "java.lang.String", "Lorg/mozilla/fenix/utils/Settings;->getToolbarExpandedShortcutKey()Ljava/lang/String;", 17),
+        MethodSpec("org.mozilla.fenix.utils.Settings", "getToolbarTabStripShortcutKey", emptyList(), "java.lang.String", "Lorg/mozilla/fenix/utils/Settings;->getToolbarTabStripShortcutKey()Ljava/lang/String;", 17),
+        MethodSpec("org.mozilla.fenix.components.toolbar.gestures.ToolbarVerticalGesturesHandler", "onSwipeStarted", listOf("android.graphics.PointF", "android.graphics.PointF"), "boolean", "Lorg/mozilla/fenix/components/toolbar/gestures/ToolbarVerticalGesturesHandler;->onSwipeStarted(Landroid/graphics/PointF;Landroid/graphics/PointF;)Z", 17),
+        MethodSpec("org.mozilla.fenix.components.toolbar.BrowserToolbarMiddleware", "buildAction\$app", listOf("org.mozilla.fenix.components.toolbar.BrowserToolbarMiddleware\$ToolbarAction", "mozilla.components.compose.browser.toolbar.store.BrowserToolbarInteraction\$BrowserToolbarEvent\$Source", "boolean"), "mozilla.components.compose.browser.toolbar.concept.Action", "Lorg/mozilla/fenix/components/toolbar/BrowserToolbarMiddleware;->buildAction\$app(Lorg/mozilla/fenix/components/toolbar/BrowserToolbarMiddleware\$ToolbarAction;Lmozilla/components/compose/browser/toolbar/store/BrowserToolbarInteraction\$BrowserToolbarEvent\$Source;Z)Lmozilla/components/compose/browser/toolbar/concept/Action;", 17),
+        MethodSpec("org.mozilla.fenix.components.toolbar.BrowserToolbarMiddleware", "buildEndBrowserActions", listOf("kotlin.coroutines.jvm.internal.ContinuationImpl"), "java.io.Serializable", "Lorg/mozilla/fenix/components/toolbar/BrowserToolbarMiddleware;->buildEndBrowserActions(Lkotlin/coroutines/jvm/internal/ContinuationImpl;)Ljava/io/Serializable;", 17),
+        MethodSpec("org.mozilla.fenix.components.toolbar.BrowserToolbarMiddleware", "buildNavigationActions", listOf("kotlin.coroutines.jvm.internal.ContinuationImpl"), "java.io.Serializable", "Lorg/mozilla/fenix/components/toolbar/BrowserToolbarMiddleware;->buildNavigationActions(Lkotlin/coroutines/jvm/internal/ContinuationImpl;)Ljava/io/Serializable;", 17),
+        MethodSpec("mozilla.components.support.ktx.android.content.FloatPreference", "getValue", listOf("java.lang.Object", "kotlin.reflect.KProperty"), "java.lang.Object", "Lmozilla/components/support/ktx/android/content/FloatPreference;->getValue(Ljava/lang/Object;Lkotlin/reflect/KProperty;)Ljava/lang/Object;", 17),
+        MethodSpec("mozilla.components.compose.base.theme.AcornColorsKt", "acornLightColorScheme", emptyList(), "androidx.compose.material3.ColorScheme", "Lmozilla/components/compose/base/theme/AcornColorsKt;->acornLightColorScheme()Landroidx/compose/material3/ColorScheme;", 25),
+        MethodSpec("mozilla.components.compose.base.theme.AcornColorsKt", "acornDarkColorScheme", emptyList(), "androidx.compose.material3.ColorScheme", "Lmozilla/components/compose/base/theme/AcornColorsKt;->acornDarkColorScheme()Landroidx/compose/material3/ColorScheme;", 25),
+        MethodSpec("org.mozilla.fenix.utils.Settings", "getActiveSimpleToolbarShortcutKey", emptyList(), "java.lang.String", "Lorg/mozilla/fenix/utils/Settings;->getActiveSimpleToolbarShortcutKey()Ljava/lang/String;", 17),
+        MethodSpec("androidx.compose.foundation.layout.SizeKt", "height-3ABfNKs", listOf("androidx.compose.ui.Modifier", "float"), "androidx.compose.ui.Modifier", "Landroidx/compose/foundation/layout/SizeKt;->height-3ABfNKs(Landroidx/compose/ui/Modifier;F)Landroidx/compose/ui/Modifier;", 25),
+        MethodSpec("org.mozilla.fenix.utils.Settings", "getBrowserToolbarHeight", listOf("android.content.Context"), "int", "Lorg/mozilla/fenix/utils/Settings;->getBrowserToolbarHeight(Landroid/content/Context;)I", 17),
+        MethodSpec("mozilla.components.support.ktx.android.content.BooleanPreference", "getValue", listOf("java.lang.Object", "kotlin.reflect.KProperty"), "java.lang.Object", "Lmozilla/components/support/ktx/android/content/BooleanPreference;->getValue(Ljava/lang/Object;Lkotlin/reflect/KProperty;)Ljava/lang/Object;", 17),
+        MethodSpec("org.mozilla.fenix.tabstray.ui.tabitems.SharedTabItemUiKt", "getGridItemAspectRatio", listOf("androidx.compose.runtime.Composer"), "float", "Lorg/mozilla/fenix/tabstray/ui/tabitems/SharedTabItemUiKt;->getGridItemAspectRatio(Landroidx/compose/runtime/Composer;)F", 25)
+    )
+    val immersive = listOf(
+        MethodSpec("org.mozilla.fenix.browser.BrowserFragment", "onResume", emptyList(), "void", "Lorg/mozilla/fenix/browser/BrowserFragment;->onResume()V", 17),
+        MethodSpec("org.mozilla.fenix.browser.BaseBrowserFragment", "onPause", emptyList(), "void", "Lorg/mozilla/fenix/browser/BaseBrowserFragment;->onPause()V", 17),
+        MethodSpec("org.mozilla.fenix.browser.BaseBrowserFragment", "onDestroyView", emptyList(), "void", "Lorg/mozilla/fenix/browser/BaseBrowserFragment;->onDestroyView()V", 17),
+        MethodSpec("org.mozilla.fenix.browser.BaseBrowserFragment", "fullScreenChanged\$app", listOf("boolean"), "void", "Lorg/mozilla/fenix/browser/BaseBrowserFragment;->fullScreenChanged\$app(Z)V", 17)
+    )
+    fun forFeature(feature: Feature) = when(feature) { Feature.LIFECYCLE -> lifecycle; Feature.RELOAD -> reload; Feature.APP_LINKS, Feature.URL_ROUTING -> appLinks; Feature.DOWNLOADS -> download; Feature.WORKSPACES -> workspaceDispatch; Feature.APPEARANCE -> appearance.first() }
 }

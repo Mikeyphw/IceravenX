@@ -4,9 +4,13 @@
     "downloads.pause_resume_cancel_search": "UNIMPLEMENTED_IN_ANDROID_ADAPTER",
     "nativeMessaging": "EMBEDDER_DELEGATE_REQUIRED",
     "permissions": "SCHEMA_OPTIONAL",
+    "permissions.onRemoved": "SCHEMA_OPTIONAL",
     "runtime.messaging": "SCHEMA",
     "storage.local": "SCHEMA",
+    "storage.onChanged": "SCHEMA",
     "tabs.executeScript": "MV2_SCHEMA",
+    "tabs.get": "SCHEMA",
+    "tabs.onUpdated": "SCHEMA",
     "tabs.query": "SCHEMA",
     "webNavigation.getAllFrames": "SCHEMA_OPTIONAL"
   },

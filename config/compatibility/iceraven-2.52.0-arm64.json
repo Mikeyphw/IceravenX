@@ -211,6 +211,585 @@
       "flags": 17
     }
   ],
+  "appearance_active_methods": [
+    "Landroidx/compose/foundation/layout/SizeKt;->height-3ABfNKs(Landroidx/compose/ui/Modifier;F)Landroidx/compose/ui/Modifier;",
+    "Lmozilla/components/compose/base/theme/AcornColorsKt;->acornDarkColorScheme()Landroidx/compose/material3/ColorScheme;",
+    "Lmozilla/components/compose/base/theme/AcornColorsKt;->acornLightColorScheme()Landroidx/compose/material3/ColorScheme;",
+    "Lmozilla/components/support/ktx/android/content/BooleanPreference;->getValue(Ljava/lang/Object;Lkotlin/reflect/KProperty;)Ljava/lang/Object;",
+    "Lmozilla/components/support/ktx/android/content/FloatPreference;->getValue(Ljava/lang/Object;Lkotlin/reflect/KProperty;)Ljava/lang/Object;",
+    "Lorg/mozilla/fenix/browser/BaseBrowserFragment;->fullScreenChanged$app(Z)V",
+    "Lorg/mozilla/fenix/browser/BaseBrowserFragment;->onDestroyView()V",
+    "Lorg/mozilla/fenix/browser/BaseBrowserFragment;->onPause()V",
+    "Lorg/mozilla/fenix/browser/BrowserFragment;->onResume()V",
+    "Lorg/mozilla/fenix/components/menu/MenuItemsRegistry;-><init>(Ljava/util/List;Lorg/mozilla/fenix/components/menu/MenuFragment$buildMenuItemsRegistry$1;)V",
+    "Lorg/mozilla/fenix/components/toolbar/BrowserToolbarMiddleware;->buildAction$app(Lorg/mozilla/fenix/components/toolbar/BrowserToolbarMiddleware$ToolbarAction;Lmozilla/components/compose/browser/toolbar/store/BrowserToolbarInteraction$BrowserToolbarEvent$Source;Z)Lmozilla/components/compose/browser/toolbar/concept/Action;",
+    "Lorg/mozilla/fenix/components/toolbar/BrowserToolbarMiddleware;->buildEndBrowserActions(Lkotlin/coroutines/jvm/internal/ContinuationImpl;)Ljava/io/Serializable;",
+    "Lorg/mozilla/fenix/components/toolbar/BrowserToolbarMiddleware;->buildNavigationActions(Lkotlin/coroutines/jvm/internal/ContinuationImpl;)Ljava/io/Serializable;",
+    "Lorg/mozilla/fenix/components/toolbar/gestures/ToolbarVerticalGesturesHandler;->onSwipeStarted(Landroid/graphics/PointF;Landroid/graphics/PointF;)Z",
+    "Lorg/mozilla/fenix/tabstray/ui/tabitems/SharedTabItemUiKt;->getGridItemAspectRatio(Landroidx/compose/runtime/Composer;)F",
+    "Lorg/mozilla/fenix/utils/Settings;->getActiveSimpleToolbarShortcutKey()Ljava/lang/String;",
+    "Lorg/mozilla/fenix/utils/Settings;->getBrowserToolbarHeight(Landroid/content/Context;)I",
+    "Lorg/mozilla/fenix/utils/Settings;->getGridTabView()Z",
+    "Lorg/mozilla/fenix/utils/Settings;->getShouldFollowDeviceTheme()Z",
+    "Lorg/mozilla/fenix/utils/Settings;->getShouldUseBottomToolbar()Z",
+    "Lorg/mozilla/fenix/utils/Settings;->getShouldUseDarkTheme()Z",
+    "Lorg/mozilla/fenix/utils/Settings;->getShouldUseExpandedToolbar()Z",
+    "Lorg/mozilla/fenix/utils/Settings;->getShouldUseLightTheme()Z",
+    "Lorg/mozilla/fenix/utils/Settings;->getShouldUseOledTheme()Z",
+    "Lorg/mozilla/fenix/utils/Settings;->getShowBookmarksHomeFeature()Z",
+    "Lorg/mozilla/fenix/utils/Settings;->getShowRecentTabsFeature()Z",
+    "Lorg/mozilla/fenix/utils/Settings;->getShowTopSitesFeature()Z",
+    "Lorg/mozilla/fenix/utils/Settings;->getToolbarExpandedShortcutKey()Ljava/lang/String;",
+    "Lorg/mozilla/fenix/utils/Settings;->getToolbarSimpleShortcutKey()Ljava/lang/String;",
+    "Lorg/mozilla/fenix/utils/Settings;->getToolbarTabStripShortcutKey()Ljava/lang/String;",
+    "Lorg/mozilla/fenix/utils/Settings;->isDynamicToolbarEnabled()Z",
+    "Lorg/mozilla/fenix/utils/Settings;->isPullToRefreshEnabledInBrowser()Z",
+    "Lorg/mozilla/fenix/utils/Settings;->isSwipeToolbarToSwitchTabsEnabled()Z"
+  ],
+  "appearance_fields": [
+    {
+      "descriptor": "Lorg/mozilla/fenix/components/menu/MenuSectionConfiguration;->id:Ljava/lang/String;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/fenix/components/menu/MenuSectionConfiguration;->isSticky:Z",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/fenix/components/menu/MenuSectionConfiguration;->items:Ljava/util/List;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/fenix/components/menu/MenuSectionConfiguration;->presentationMode:Lorg/mozilla/fenix/components/menu/MenuPresentationMode;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/fenix/utils/Settings;->fontSizeFactor$delegate:Lmozilla/components/support/ktx/android/content/FloatPreference;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->background:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->error:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->errorContainer:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->inverseOnSurface:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->inversePrimary:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->inverseSurface:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->onBackground:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->onError:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->onErrorContainer:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->onPrimary:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->onPrimaryContainer:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->onPrimaryFixed:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->onPrimaryFixedVariant:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->onSecondary:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->onSecondaryContainer:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->onSecondaryFixed:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->onSecondaryFixedVariant:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->onSurface:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->onSurfaceVariant:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->onTertiary:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->onTertiaryContainer:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->onTertiaryFixed:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->onTertiaryFixedVariant:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->outline:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->outlineVariant:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->primary:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->primaryContainer:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->primaryFixed:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->primaryFixedDim:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->scrim:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->secondary:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->secondaryContainer:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->secondaryFixed:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->secondaryFixedDim:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->surface:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->surfaceBright:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->surfaceContainer:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->surfaceContainerHigh:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->surfaceContainerHighest:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->surfaceContainerLow:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->surfaceContainerLowest:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->surfaceDim:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->surfaceTint:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->surfaceVariant:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->tertiary:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->tertiaryContainer:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->tertiaryFixed:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/compose/material3/ColorScheme;->tertiaryFixedDim:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/fenix/utils/Settings;->shouldUseAutoBatteryTheme$delegate:Lmozilla/components/support/ktx/android/content/BooleanPreference;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/compose/browser/toolbar/concept/Action$TabCounterAction;->contentDescription:Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/compose/browser/toolbar/concept/Action$TabCounterAction;->count:I",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/compose/browser/toolbar/concept/Action$TabCounterAction;->onClick:Lmozilla/components/compose/browser/toolbar/store/BrowserToolbarInteraction$BrowserToolbarEvent;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/compose/browser/toolbar/concept/Action$TabCounterAction;->onLongClick:Lmozilla/components/compose/browser/toolbar/store/BrowserToolbarInteraction;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/compose/browser/toolbar/concept/Action$TabCounterAction;->showPrivacyMask:Z",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Landroidx/fragment/app/Fragment;->mView:Landroid/view/View;",
+      "dex": "classes.dex",
+      "flags": 1
+    }
+  ],
+  "appearance_methods": [
+    {
+      "code_offset": 9157292,
+      "descriptor": "Lorg/mozilla/fenix/utils/Settings;->getShouldUseBottomToolbar()Z",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 9157460,
+      "descriptor": "Lorg/mozilla/fenix/utils/Settings;->getShouldUseExpandedToolbar()Z",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 9153592,
+      "descriptor": "Lorg/mozilla/fenix/utils/Settings;->getGridTabView()Z",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 9155892,
+      "descriptor": "Lorg/mozilla/fenix/utils/Settings;->getShouldFollowDeviceTheme()Z",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 9157624,
+      "descriptor": "Lorg/mozilla/fenix/utils/Settings;->getShouldUseLightTheme()Z",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 9157348,
+      "descriptor": "Lorg/mozilla/fenix/utils/Settings;->getShouldUseDarkTheme()Z",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 9157736,
+      "descriptor": "Lorg/mozilla/fenix/utils/Settings;->getShouldUseOledTheme()Z",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 9158524,
+      "descriptor": "Lorg/mozilla/fenix/utils/Settings;->getShowTopSitesFeature()Z",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 9158340,
+      "descriptor": "Lorg/mozilla/fenix/utils/Settings;->getShowRecentTabsFeature()Z",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 9157904,
+      "descriptor": "Lorg/mozilla/fenix/utils/Settings;->getShowBookmarksHomeFeature()Z",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 9160660,
+      "descriptor": "Lorg/mozilla/fenix/utils/Settings;->isDynamicToolbarEnabled()Z",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 9161164,
+      "descriptor": "Lorg/mozilla/fenix/utils/Settings;->isSwipeToolbarToSwitchTabsEnabled()Z",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 9161052,
+      "descriptor": "Lorg/mozilla/fenix/utils/Settings;->isPullToRefreshEnabledInBrowser()Z",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 9159604,
+      "descriptor": "Lorg/mozilla/fenix/utils/Settings;->getToolbarSimpleShortcutKey()Ljava/lang/String;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 9159520,
+      "descriptor": "Lorg/mozilla/fenix/utils/Settings;->getToolbarExpandedShortcutKey()Ljava/lang/String;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 9159648,
+      "descriptor": "Lorg/mozilla/fenix/utils/Settings;->getToolbarTabStripShortcutKey()Ljava/lang/String;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 7153388,
+      "descriptor": "Lorg/mozilla/fenix/components/toolbar/gestures/ToolbarVerticalGesturesHandler;->onSwipeStarted(Landroid/graphics/PointF;Landroid/graphics/PointF;)Z",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 6969216,
+      "descriptor": "Lorg/mozilla/fenix/components/menu/MenuItemsRegistry;-><init>(Ljava/util/List;Lorg/mozilla/fenix/components/menu/MenuFragment$buildMenuItemsRegistry$1;)V",
+      "dex": "classes3.dex",
+      "flags": 65537
+    },
+    {
+      "code_offset": 6969760,
+      "descriptor": "Lorg/mozilla/fenix/components/menu/MenuSectionConfiguration;-><init>(Ljava/lang/String;Lorg/mozilla/fenix/components/menu/MenuPresentationMode;Ljava/util/List;Z)V",
+      "dex": "classes3.dex",
+      "flags": 65537
+    },
+    {
+      "code_offset": 7122376,
+      "descriptor": "Lorg/mozilla/fenix/components/toolbar/BrowserToolbarMiddleware;->buildAction$app(Lorg/mozilla/fenix/components/toolbar/BrowserToolbarMiddleware$ToolbarAction;Lmozilla/components/compose/browser/toolbar/store/BrowserToolbarInteraction$BrowserToolbarEvent$Source;Z)Lmozilla/components/compose/browser/toolbar/concept/Action;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 7124608,
+      "descriptor": "Lorg/mozilla/fenix/components/toolbar/BrowserToolbarMiddleware;->buildEndBrowserActions(Lkotlin/coroutines/jvm/internal/ContinuationImpl;)Ljava/io/Serializable;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 7125084,
+      "descriptor": "Lorg/mozilla/fenix/components/toolbar/BrowserToolbarMiddleware;->buildNavigationActions(Lkotlin/coroutines/jvm/internal/ContinuationImpl;)Ljava/io/Serializable;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 6316492,
+      "descriptor": "Lmozilla/components/support/ktx/android/content/FloatPreference;->getValue(Ljava/lang/Object;Lkotlin/reflect/KProperty;)Ljava/lang/Object;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 7050152,
+      "descriptor": "Lmozilla/components/compose/base/theme/AcornColorsKt;->acornLightColorScheme()Landroidx/compose/material3/ColorScheme;",
+      "dex": "classes2.dex",
+      "flags": 25
+    },
+    {
+      "code_offset": 7049972,
+      "descriptor": "Lmozilla/components/compose/base/theme/AcornColorsKt;->acornDarkColorScheme()Landroidx/compose/material3/ColorScheme;",
+      "dex": "classes2.dex",
+      "flags": 25
+    },
+    {
+      "code_offset": 9966820,
+      "descriptor": "Landroidx/compose/material3/ColorScheme;-><init>(JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ)V",
+      "dex": "classes.dex",
+      "flags": 65537
+    },
+    {
+      "code_offset": 9151396,
+      "descriptor": "Lorg/mozilla/fenix/utils/Settings;->getActiveSimpleToolbarShortcutKey()Ljava/lang/String;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 9527088,
+      "descriptor": "Landroidx/compose/foundation/layout/SizeKt;->height-3ABfNKs(Landroidx/compose/ui/Modifier;F)Landroidx/compose/ui/Modifier;",
+      "dex": "classes.dex",
+      "flags": 25
+    },
+    {
+      "code_offset": 9151836,
+      "descriptor": "Lorg/mozilla/fenix/utils/Settings;->getBrowserToolbarHeight(Landroid/content/Context;)I",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 9161220,
+      "descriptor": "Lorg/mozilla/fenix/utils/Settings;->isTabStripEnabled()Z",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 6316208,
+      "descriptor": "Lmozilla/components/support/ktx/android/content/BooleanPreference;->getValue(Ljava/lang/Object;Lkotlin/reflect/KProperty;)Ljava/lang/Object;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 8893996,
+      "descriptor": "Lorg/mozilla/fenix/tabstray/ui/tabitems/SharedTabItemUiKt;->getGridItemAspectRatio(Landroidx/compose/runtime/Composer;)F",
+      "dex": "classes3.dex",
+      "flags": 25
+    },
+    {
+      "code_offset": 7113684,
+      "descriptor": "Lmozilla/components/compose/browser/toolbar/concept/Action$TabCounterAction;-><init>(ILjava/lang/String;ZLmozilla/components/compose/browser/toolbar/store/BrowserToolbarInteraction$BrowserToolbarEvent;Lmozilla/components/compose/browser/toolbar/store/BrowserToolbarInteraction$CombinedEventAndMenu;)V",
+      "dex": "classes2.dex",
+      "flags": 65537
+    },
+    {
+      "code_offset": 7104708,
+      "descriptor": "Lmozilla/components/compose/browser/toolbar/BrowserEditToolbarKt$$ExternalSyntheticLambda0;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 7133064,
+      "descriptor": "Lmozilla/components/compose/browser/toolbar/ui/FullDisplayToolbarKt$$ExternalSyntheticLambda1;->invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 6659396,
+      "descriptor": "Lorg/mozilla/fenix/browser/BrowserFragment;->onResume()V",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 6648372,
+      "descriptor": "Lorg/mozilla/fenix/browser/BaseBrowserFragment;->onPause()V",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 6647780,
+      "descriptor": "Lorg/mozilla/fenix/browser/BaseBrowserFragment;->onDestroyView()V",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 6638920,
+      "descriptor": "Lorg/mozilla/fenix/browser/BaseBrowserFragment;->fullScreenChanged$app(Z)V",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 11500200,
+      "descriptor": "Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/FragmentActivity;",
+      "dex": "classes.dex",
+      "flags": 17
+    }
+  ],
   "b03_accessors": [
     {
       "code_offset": 7467708,
