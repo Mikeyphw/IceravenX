@@ -71,6 +71,11 @@ object HookSpecs {
         "Lorg/mozilla/fenix/tabstray/ui/TabManagementFragment;->onResume()V",17)
     val workspaceTrayDestroy = MethodSpec("org.mozilla.fenix.tabstray.ui.TabManagementFragment", "onDestroyView", emptyList(), "void",
         "Lorg/mozilla/fenix/tabstray/ui/TabManagementFragment;->onDestroyView()V",17)
+    val media = listOf(
+        MethodSpec("org.mozilla.fenix.browser.BrowserFragment","onResume",emptyList(),"void","Lorg/mozilla/fenix/browser/BrowserFragment;->onResume()V",17),
+        MethodSpec("org.mozilla.fenix.browser.BaseBrowserFragment","onPause",emptyList(),"void","Lorg/mozilla/fenix/browser/BaseBrowserFragment;->onPause()V",17),
+        MethodSpec("org.mozilla.fenix.browser.BaseBrowserFragment","onDestroyView",emptyList(),"void","Lorg/mozilla/fenix/browser/BaseBrowserFragment;->onDestroyView()V",17)
+    )
     val extensions = listOf(
         MethodSpec("org.mozilla.fenix.addons.AddonsManagementFragment","onResume",emptyList(),"void","Lorg/mozilla/fenix/addons/AddonsManagementFragment;->onResume()V",17),
         MethodSpec("androidx.fragment.app.Fragment","onPause",emptyList(),"void","Landroidx/fragment/app/Fragment;->onPause()V",1),
@@ -112,5 +117,5 @@ object HookSpecs {
         MethodSpec("org.mozilla.fenix.browser.BaseBrowserFragment", "onDestroyView", emptyList(), "void", "Lorg/mozilla/fenix/browser/BaseBrowserFragment;->onDestroyView()V", 17),
         MethodSpec("org.mozilla.fenix.browser.BaseBrowserFragment", "fullScreenChanged\$app", listOf("boolean"), "void", "Lorg/mozilla/fenix/browser/BaseBrowserFragment;->fullScreenChanged\$app(Z)V", 17)
     )
-    fun forFeature(feature: Feature) = when(feature) { Feature.LIFECYCLE -> lifecycle; Feature.RELOAD -> reload; Feature.APP_LINKS, Feature.URL_ROUTING -> appLinks; Feature.DOWNLOADS -> download; Feature.WORKSPACES -> workspaceDispatch; Feature.APPEARANCE -> appearance.first(); Feature.EXTENSIONS -> extensions.first() }
+    fun forFeature(feature: Feature) = when(feature) { Feature.LIFECYCLE -> lifecycle; Feature.RELOAD -> reload; Feature.APP_LINKS, Feature.URL_ROUTING -> appLinks; Feature.DOWNLOADS -> download; Feature.WORKSPACES -> workspaceDispatch; Feature.APPEARANCE -> appearance.first(); Feature.EXTENSIONS -> extensions.first(); Feature.MEDIA -> media.first() }
 }

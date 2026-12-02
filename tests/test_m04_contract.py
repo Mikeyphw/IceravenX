@@ -76,4 +76,7 @@ class ExtensionManagementContract(unittest.TestCase):
     def test_behavior_roster_and_docs(self):
         self.assertEqual(21,len([x for x in jvm_evidence.roster(self.root) if x.startswith('m04_')]))
         self.assertIn('B07-EXTENSIONS.md',(self.root/'docs/ROADMAP.md').read_text())
-        self.assertIn('9/15 hosted-qualified',(self.root/'docs/ROADMAP.md').read_text())
+        roadmap=(self.root/'docs/ROADMAP.md').read_text()
+        self.assertIn('B07 merged and hosted-qualified',roadmap)
+        self.assertIn('78bd02f1f16bf02f9e9f87e60392d0b0c8738494',roadmap)
+        self.assertIn('46877168456 and CI24 46877168512',roadmap)
