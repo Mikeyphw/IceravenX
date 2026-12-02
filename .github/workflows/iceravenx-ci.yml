@@ -99,6 +99,19 @@ jobs:
           name: iceravenx-core-jvm
           path: out/core-jvm/
           if-no-files-found: error
+      - name: Verify exact Core debug candidate (not release signing)
+        if: needs.preflight.outputs.core == 'active'
+        env:
+          ICX_EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          mkdir -p out/core-candidate
+          python -B -m tools.release_candidate --apk app/build/outputs/apk/debug/app-debug.apk --apksigner "$ANDROID_HOME/build-tools/36.0.0/apksigner" --out out/core-candidate/receipt.json
+      - uses: actions/upload-artifact@v7
+        if: needs.preflight.outputs.core == 'active'
+        with:
+          name: iceravenx-core-candidate-receipt
+          path: out/core-candidate/receipt.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         if: needs.preflight.outputs.core == 'active'
         with:
@@ -128,7 +141,22 @@ jobs:
       - name: Install locked dependencies, lint, test, package
         if: needs.preflight.outputs.web == 'active'
         working-directory: extension
-        run: npm ci && npm run lint && npm test && npm run build
+        run: npm ci && npm run lint && npm test && npm run build && node tests/run.mjs --result build/results.json
+      - uses: actions/setup-python@v6
+        if: needs.preflight.outputs.web == 'active'
+        with:
+          python-version: '3.13'
+      - name: Verify exact Web candidate evidence (unsigned)
+        if: needs.preflight.outputs.web == 'active'
+        env:
+          ICX_EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python -B -m tools.web_evidence --results extension/build/results.json --xpi extension/dist/iceravenx-web-*.xpi --out out/web-candidate
+      - uses: actions/upload-artifact@v7
+        if: needs.preflight.outputs.web == 'active'
+        with:
+          name: iceravenx-web-candidate-receipt
+          path: out/web-candidate/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         if: needs.preflight.outputs.web == 'active'
         with:

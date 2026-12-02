@@ -46,7 +46,7 @@ class WebContractTests(unittest.TestCase):
         _,x=self.fixture();s=self.d/'signed.xpi'
         with zipfile.ZipFile(x) as a,zipfile.ZipFile(s,'w') as b:
             for n in a.namelist():b.writestr(n,a.read(n))
-            b.writestr('META-INF/mozilla.rsa','fixture-signature-not-trusted')
+            for name in ('manifest.mf','mozilla.sf','mozilla.rsa'): b.writestr('META-INF/'+name,'fixture-signature-not-trusted')
         self.assertEqual(verify_signed(x,s)['signature_trust'],'PENDING_BROWSER_VERIFICATION')
         with zipfile.ZipFile(s,'a') as z:z.writestr('added.js','unexpected')
         with self.assertRaises(ValueError):verify_signed(x,s)

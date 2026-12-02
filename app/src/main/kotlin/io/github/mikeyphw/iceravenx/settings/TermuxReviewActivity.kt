@@ -49,8 +49,10 @@ class TermuxReviewActivity:Activity(){
         status=TextView(this);body.addView(status)
         body.addView(Button(this).apply{text="Authorize and send to Termux";setOnClickListener{submit(token,t)}})
         body.addView(Button(this).apply{text="Open original in Iceraven";setOnClickListener{
-            TermuxTickets.consume(this@TermuxReviewActivity,token)
-            try{startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(t.url)).addCategory(Intent.CATEGORY_BROWSABLE).setPackage(TargetProfile.PACKAGE));finish()}catch(_:Exception){status.text="Iceraven unavailable."}
+            val own=TermuxTickets.consume(this@TermuxReviewActivity,token)
+            if(own==null||own!=t){status.text="Request expired or already consumed.";return@setOnClickListener}
+            if(AndroidLinkHandlers.identity(packageManager,TargetProfile.PACKAGE)!=LinkApp(TargetProfile.PACKAGE,TargetProfile.SIGNER)){status.text="Iceraven identity changed.";return@setOnClickListener}
+            try{startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(own.url)).addCategory(Intent.CATEGORY_BROWSABLE).setPackage(TargetProfile.PACKAGE));finish()}catch(_:Exception){status.text="Iceraven unavailable."}
         }})
         body.addView(Button(this).apply{text="Cancel";setOnClickListener{TermuxTickets.consume(this@TermuxReviewActivity,token);finish()}})
         setContentView(body)
