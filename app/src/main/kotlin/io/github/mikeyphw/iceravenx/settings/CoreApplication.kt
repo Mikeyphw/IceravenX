@@ -22,6 +22,7 @@ class SettingsController(private val ctx: Context) : XposedServiceHelper.OnServi
     private val services = linkedSetOf<XposedService>()
     private var remote: SharedPreferences? = null
     private var listener: SharedPreferences.OnSharedPreferenceChangeListener? = null
+    private val geckoBackup = ctx.getSharedPreferences("previous-gecko-v1",Context.MODE_PRIVATE)
     private val b03Backup = ctx.getSharedPreferences("previous-b03-v1",Context.MODE_PRIVATE)
     private val linkBackup = ctx.getSharedPreferences("previous-links-v1", Context.MODE_PRIVATE)
     private val backup = ctx.getSharedPreferences("last-valid-v1", Context.MODE_PRIVATE)
@@ -47,7 +48,7 @@ class SettingsController(private val ctx: Context) : XposedServiceHelper.OnServi
             val p = remote ?: return
             config = ConfigCodec.safeDecode(p.getString(ConfigCodec.KEY, null))
             if (config == null) { message = "Invalid configuration. Enhancements disabled; reset or restore explicitly."; return }
-            backup.edit().putString(ConfigCodec.KEY, ConfigCodec.encode(config!!)).apply()
+            backup.edit().putString(ConfigCodec.KEY, ConfigCodec.encode(config!!.copy(gecko=config!!.gecko.copy(debugUntil=0)))).apply()
             message = "Settings stored by LSPosed. Restart Iceraven if no runtime report appears."
         } catch (_: Exception) { config = null; message = "Settings unavailable; no changes applied." }
     }
@@ -58,6 +59,7 @@ class SettingsController(private val ctx: Context) : XposedServiceHelper.OnServi
             write(change(old))
         } catch (_: Exception) { refresh(); message = "Configuration update refused."; false }
     }
+    @Synchronized fun authorizedReportConfig(revision:Long):Config? = try { remote?.let{ConfigCodec.safeDecode(it.getString(ConfigCodec.KEY,null))}?.takeIf{it.revision==revision} } catch (_:Exception) { null }
     @Synchronized fun authorizedConfig(revision:Long,feature:Feature):Config? = try { remote?.let { ConfigCodec.safeDecode(it.getString(ConfigCodec.KEY,null)) }?.takeIf { it.revision==revision && it.allows(feature) } } catch (_:Exception) { null }
     @Synchronized fun rememberLink(revision: Long, scope: RememberScope, domain: String, app: LinkApp): Boolean {
         val p=remote ?: return false
@@ -76,8 +78,10 @@ class SettingsController(private val ctx: Context) : XposedServiceHelper.OnServi
         if (!p.edit().putString(ConfigCodec.KEY, ConfigCodec.encode(next)).commit()) { message = "Configuration write failed."; return false }
         if (old!=null && old.b03!=next.b03) b03Backup.edit().putString("profiles",B03Codec.encode(old.b03)).apply()
         if (old!=null && old.links!=next.links) linkBackup.edit().putString("profiles",LinkSettingsCodec.encode(old.links)).apply()
+        if(old!=null && old.gecko.copy(debugUntil=0)!=next.gecko.copy(debugUntil=0))geckoBackup.edit().putString("profiles",GeckoCodec.export(old.gecko)).apply()
         refresh();return config==next
     }
+    @Synchronized fun restorePreviousGecko() { try { val saved=GeckoCodec.import(geckoBackup.getString("profiles",null)?:error("no backup"));update{it.edit(safeMode=true,gecko=saved)} } catch (_:Exception) {message="No valid previous Gecko profile."} }
     @Synchronized fun restorePreviousB03() { try { val saved=B03Codec.decode(b03Backup.getString("profiles",null) ?: error("no backup"));update {it.edit(safeMode=true,b03=saved)} } catch (_:Exception) {message="No valid previous download/routing configuration."} }
     @Synchronized fun restorePreviousLinks() {
         try { val raw=linkBackup.getString("profiles",null) ?: error("no backup"); val previous=LinkSettingsCodec.decode(raw); update { it.edit(safeMode=true,links=previous) } } catch (_:Exception) { message="No valid previous link configuration." }
@@ -97,8 +101,7 @@ class SettingsController(private val ctx: Context) : XposedServiceHelper.OnServi
         try {
             val saved = ConfigCodec.decode(backup.getString(ConfigCodec.KEY, null))
             val current = ConfigCodec.safeDecode(p.getString(ConfigCodec.KEY, null))
-            write(Config(maxOf(saved.revision, current?.revision ?: 0), false, true,
-                maxOf(saved.recoveryEpoch, current?.recoveryEpoch ?: 0), saved.features, saved.links, saved.b03).edit(resetRecovery = true))
+            write(saved.copy(revision=maxOf(saved.revision,current?.revision?:0),enabled=false,safeMode=true,recoveryEpoch=maxOf(saved.recoveryEpoch,current?.recoveryEpoch?:0),gecko=saved.gecko.copy(debugUntil=0)).edit(resetRecovery=true))
         } catch (_: Exception) { message = "Restore refused." }
     }
 }

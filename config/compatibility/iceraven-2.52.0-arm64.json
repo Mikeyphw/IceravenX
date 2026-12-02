@@ -2017,5 +2017,252 @@
     "Lorg/mozilla/fenix/browser/BaseBrowserFragment;->onDestroyView()V",
     "Lorg/mozilla/fenix/browser/BaseBrowserFragment;->onPause()V",
     "Lorg/mozilla/fenix/browser/BrowserFragment;->onResume()V"
+  ],
+  "gecko_methods": [
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntime;->getInstance()Lorg/mozilla/geckoview/GeckoRuntime;",
+      "flags": 9,
+      "code_offset": 9426912
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntime;->getSettings()Lorg/mozilla/geckoview/GeckoRuntimeSettings;",
+      "flags": 1,
+      "code_offset": 9428964
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoSession;->getSettings()Lorg/mozilla/geckoview/GeckoSessionSettings;",
+      "flags": 1,
+      "code_offset": 9474444
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoSession;->isOpen()Z",
+      "flags": 1,
+      "code_offset": 9475120
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntimeSettings;->getAutomaticFontSizeAdjustment()Z",
+      "flags": 1,
+      "code_offset": 9436176
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntimeSettings;->getDoubleTapZoomingEnabled()Z",
+      "flags": 1,
+      "code_offset": 9436784
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntimeSettings;->getExtensionsProcessEnabled()Ljava/lang/Boolean;",
+      "flags": 1,
+      "code_offset": 9436968
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntimeSettings;->getFontInflationEnabled()Z",
+      "flags": 1,
+      "code_offset": 9437340
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntimeSettings;->getFontSizeFactor()F",
+      "flags": 1,
+      "code_offset": 9437392
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntimeSettings;->getForceEnableAccessibility()Z",
+      "flags": 1,
+      "code_offset": 9437416
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntimeSettings;->getForceUserScalableEnabled()Z",
+      "flags": 1,
+      "code_offset": 9437440
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntimeSettings;->getInputAutoZoomEnabled()Z",
+      "flags": 1,
+      "code_offset": 9437616
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntimeSettings;->getPreferredColorScheme()I",
+      "flags": 1,
+      "code_offset": 9438164
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntimeSettings;->getRemoteDebuggingEnabled()Z",
+      "flags": 1,
+      "code_offset": 9438188
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntimeSettings;->setAutomaticFontSizeAdjustment(Z)Lorg/mozilla/geckoview/GeckoRuntimeSettings;",
+      "flags": 1,
+      "code_offset": 9439212
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntimeSettings;->setDoubleTapZoomingEnabled(Z)Lorg/mozilla/geckoview/GeckoRuntimeSettings;",
+      "flags": 1,
+      "code_offset": 9439572
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntimeSettings;->setExtensionsProcessEnabled(Z)Lorg/mozilla/geckoview/GeckoRuntimeSettings;",
+      "flags": 1,
+      "code_offset": 9439700
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntimeSettings;->setFontInflationEnabled(Z)Lorg/mozilla/geckoview/GeckoRuntimeSettings;",
+      "flags": 1,
+      "code_offset": 9439972
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntimeSettings;->setFontSizeFactor(F)Lorg/mozilla/geckoview/GeckoRuntimeSettings;",
+      "flags": 1,
+      "code_offset": 9440040
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntimeSettings;->setForceEnableAccessibility(Z)Lorg/mozilla/geckoview/GeckoRuntimeSettings;",
+      "flags": 1,
+      "code_offset": 9440188
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntimeSettings;->setForceUserScalableEnabled(Z)Lorg/mozilla/geckoview/GeckoRuntimeSettings;",
+      "flags": 1,
+      "code_offset": 9440216
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntimeSettings;->setInputAutoZoomEnabled(Z)Lorg/mozilla/geckoview/GeckoRuntimeSettings;",
+      "flags": 1,
+      "code_offset": 9440340
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntimeSettings;->setPreferredColorScheme(I)Lorg/mozilla/geckoview/GeckoRuntimeSettings;",
+      "flags": 1,
+      "code_offset": 9440748
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntimeSettings;->setRemoteDebuggingEnabled(Z)Lorg/mozilla/geckoview/GeckoRuntimeSettings;",
+      "flags": 1,
+      "code_offset": 9440820
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoSessionSettings;->getFullAccessibilityTree()Z",
+      "flags": 1,
+      "code_offset": 9481700
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoSessionSettings;->getSuspendMediaWhenInactive()Z",
+      "flags": 1,
+      "code_offset": 9481796
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoSessionSettings;->getUsePrivateMode()Z",
+      "flags": 1,
+      "code_offset": 9481828
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoSessionSettings;->getUserAgentMode()I",
+      "flags": 1,
+      "code_offset": 9481892
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoSessionSettings;->getViewportMode()I",
+      "flags": 1,
+      "code_offset": 9481956
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoSessionSettings;->setFullAccessibilityTree(Z)V",
+      "flags": 1,
+      "code_offset": 9482108
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoSessionSettings;->setSuspendMediaWhenInactive(Z)V",
+      "flags": 1,
+      "code_offset": 9482164
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoSessionSettings;->setUserAgentMode(I)V",
+      "flags": 1,
+      "code_offset": 9482220
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoSessionSettings;->setViewportMode(I)V",
+      "flags": 1,
+      "code_offset": 9482276
+    }
+  ],
+  "gecko_fields": [
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/engine/gecko/GeckoEngineSession;->geckoSession:Lorg/mozilla/geckoview/GeckoSession;",
+      "flags": 17
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntimeSettings;->COLOR_SCHEME_DARK:I",
+      "flags": 25
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntimeSettings;->COLOR_SCHEME_LIGHT:I",
+      "flags": 25
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntimeSettings;->COLOR_SCHEME_SYSTEM:I",
+      "flags": 25
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoSessionSettings;->USER_AGENT_MODE_DESKTOP:I",
+      "flags": 25
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoSessionSettings;->USER_AGENT_MODE_MOBILE:I",
+      "flags": 25
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoSessionSettings;->USER_AGENT_MODE_VR:I",
+      "flags": 25
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoSessionSettings;->VIEWPORT_MODE_DESKTOP:I",
+      "flags": 25
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/geckoview/GeckoSessionSettings;->VIEWPORT_MODE_MOBILE:I",
+      "flags": 25
+    }
   ]
 }

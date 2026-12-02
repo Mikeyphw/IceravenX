@@ -1,6 +1,6 @@
 # IceravenX roadmap v1.0
 
-Status: B01–B07 merged and hosted-qualified (10/15). B08 M06/W03 source candidate (12/15 source milestones including candidate), 10/15 hosted-qualified, 0/15 device-accepted. B08 hosted, signed XPI and device gates pending. B09–B10 remain PLANNED. Automatic native WebExtension bridge remains unavailable pending verified embedder delegation. M03 (privacy profiles) and M08 (Tasker) are retired; no indirect reintroduction. Preserve baseline browser security and private browsing boundaries. IDs and denominator remain stable.
+Status: B01–B07 merged and hosted-qualified (10/15). B08 M06/W03 merged (12/15 merged); CI24 run 46948320341 passed; required CI unverified. B09 M09/M10 source candidate (14/15 including candidate), 10/15 hosted-qualified, 0/15 device-accepted. B10 remains PLANNED. Automatic native WebExtension bridge remains unavailable pending verified embedder delegation. M03 (privacy profiles) and M08 (Tasker) are retired; no indirect reintroduction. Preserve baseline browser security and private browsing boundaries. IDs and denominator remain stable.
 
 | Batch | ID | Name | Prerequisites |
 |---|---|---|---|
@@ -63,17 +63,19 @@ B07 merged and hosted-qualified (PR #7 head `d8fe123e311f3d63866f26d5a5475e6694d
 Native controller integration; inventory/versions; enable/disable; named profiles/group activation; favorite shortcuts; permission inspection; supported private availability; list export; troubleshooting/quick disable; observable updates; dashboard; Web integration. Test failure paths and preserve native signatures and permission prompts.
 
 ## M06 — Native media integration
-B08 source candidate; [implementation and acceptance](B08-MEDIA.md). Hosted/device acceptance pending.
+B08 merged; [implementation and acceptance](B08-MEDIA.md). CI24 passed; required CI and device acceptance unverified.
 Native lifecycle/media sessions; installed player discovery/chooser and VLC/mpv dispatch; PiP; fullscreen orientation; supported background and audio-only operation; available format metadata; non-protected stream routing; diagnostics; W03 contract; settings. Test lifecycle, player absence, orientation, PiP and protected media refusal.
 
 ## W03 — Advanced webpage media toolkit
-B08 source candidate; [implementation and acceptance](B08-MEDIA.md). Hosted/device acceptance pending.
+B08 merged; [implementation and acceptance](B08-MEDIA.md). CI24 passed; required CI and device acceptance unverified.
 HTML/dynamic media discovery; multiple-player selection; speed/presets; position and resume; duration/metadata/format/resolution where observable; accessible media URL discovery/copy/share; supported audio-only/background; media and site preferences; M06 external dispatch and native state coordination; diagnostics. Test multiple elements, SPA lifecycle, cross-origin limits, blob/MSE/DRM unsupported handling, permission denial and standalone operation.
 
 ## M09 — Advanced Gecko configuration
+B09 source candidate; [implementation and acceptance](B09-GECKO-DIAGNOSTICS.md). Exact API support and limits documented; hosted/device acceptance pending.
 Typed setting/capability/scope registry; font scale/color scheme; desktop viewport/user agent; supported inactive media and extension process settings; accessibility/zoom/scroll factor; explicit debugging; named profiles; import/export/reset; default/requested/effective values; invalid config recovery; visual editor. Exclude M03. Test effective values, unsupported scope, migration, rollback and global-vs-session distinctions.
 
 ## M10 — Performance and diagnostics
+B09 source candidate; [implementation and acceptance](B09-GECKO-DIAGNOSTICS.md). Stock-device baseline comparison pending.
 Memory pressure; inactive-tab eligibility/protection; extension diagnostics; observable crashes; hook signature/capability status; routing/download/media diagnostics; sanitized logs; measured overhead; last-known-valid state; emergency recovery and feature-specific safe mode; browser-update reports; optional Web diagnostics. Measure against unmodified Iceraven; test failure/recovery and report limits honestly.
 
 ## M11 — Consolidated security and release

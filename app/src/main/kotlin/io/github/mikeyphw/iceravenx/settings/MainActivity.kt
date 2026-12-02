@@ -36,20 +36,25 @@ class MainActivity : ComponentActivity() {
         if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     } else if (dark) darkColorScheme() else lightColorScheme()
     val diagnosticPrefs = remember { context.getSharedPreferences(DiagnosticsProvider.STORE, Context.MODE_PRIVATE) }
+    val advancedPrefs=remember { context.getSharedPreferences(DiagnosticsProvider.ADVANCED,Context.MODE_PRIVATE) }
     var generation by remember { mutableIntStateOf(0) }
-    DisposableEffect(diagnosticPrefs) {
+    DisposableEffect(diagnosticPrefs,advancedPrefs) {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> generation++ }
         diagnosticPrefs.registerOnSharedPreferenceChangeListener(listener)
-        onDispose { diagnosticPrefs.unregisterOnSharedPreferenceChangeListener(listener) }
+        advancedPrefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { diagnosticPrefs.unregisterOnSharedPreferenceChangeListener(listener);advancedPrefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
     val report = remember(generation) { diagnosticPrefs.all.toMap() }
     val config = settings.config
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit){while(true){now=System.currentTimeMillis();kotlinx.coroutines.delay(2000)}}
+    val advanced=remember(generation,config?.revision,now){try{advancedPrefs.getString("report",null)?.let(AdvancedReportCodec::decode)?.takeIf{it.revision==config?.revision&&now-it.received in -5000L..30000L}}catch(_:Exception){null}}
     var confirm by remember { mutableStateOf<String?>(null) }
     MaterialExpressiveTheme(colorScheme = color) {
         Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text("IceravenX", style = MaterialTheme.typography.displaySmall)
-                Text("Native and webpage media tools · 0.8.0", style = MaterialTheme.typography.titleMedium)
+                Text("Gecko settings and performance · 0.9.0", style = MaterialTheme.typography.titleMedium)
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(if (settings.connected) "Framework connected" else "Framework unavailable", style = MaterialTheme.typography.titleLarge)
@@ -70,18 +75,19 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 if (config != null) {
-                    AppLinksSettings(settings, config); B03SettingsScreen(settings, config); AppearanceSettingsScreen(settings, config); MediaSettingsScreen(config)
+                    AppLinksSettings(settings, config); B03SettingsScreen(settings, config); AppearanceSettingsScreen(settings, config); MediaSettingsScreen(config); AdvancedSettingsScreen(settings,config,advanced)
                     if(config.allows(Feature.EXTENSIONS)) Text("In Iceraven’s normal browsing mode, open Add-ons, then the overflow menu → IceravenX extension dashboard. Native add-on details retain their stock private browsing controls.")
                     if(config.allows(Feature.WORKSPACES)) Text("Open Iceraven’s native tab tray and tap Workspaces. Private groups require an unlocked matching private browsing mode. Workspace data stays in the browser; no cookie isolation is implied.")
                 }
                 Text("Recovery", style = MaterialTheme.typography.titleLarge)
                 Text("Repeated incomplete hook activation is quarantined. A browser crash is not automatically attributed to this module.")
+                if(config!=null)config.features.sortedBy{it.name}.forEach{f->ToggleRow("Pause ${f.label}","Keep stored settings; stop this feature independently.",f in config.pausedFeatures,true){v->settings.update{it.edit(pausedFeatures=if(v)it.pausedFeatures+f else it.pausedFeatures-f)}}}
                 OutlinedButton(onClick = { confirm = "Clear feature quarantine" }, enabled = config != null, modifier = Modifier.fillMaxWidth()) { Text("Clear feature quarantine") }
                 OutlinedButton(onClick = { confirm = "Restore last valid settings" }, enabled = settings.connected, modifier = Modifier.fillMaxWidth()) { Text("Restore last valid settings") }
                 OutlinedButton(onClick = { confirm = "Reset configuration" }, enabled = settings.connected, modifier = Modifier.fillMaxWidth()) { Text("Reset configuration") }
                 HorizontalDivider()
                 Text("Planned enhancements", style = MaterialTheme.typography.titleLarge)
-                Text("Gecko settings and performance are future milestones.")
+                Text("Consolidated security and release qualification remain planned.")
             }
         }
         confirm?.let { action ->

@@ -117,5 +117,5 @@ object HookSpecs {
         MethodSpec("org.mozilla.fenix.browser.BaseBrowserFragment", "onDestroyView", emptyList(), "void", "Lorg/mozilla/fenix/browser/BaseBrowserFragment;->onDestroyView()V", 17),
         MethodSpec("org.mozilla.fenix.browser.BaseBrowserFragment", "fullScreenChanged\$app", listOf("boolean"), "void", "Lorg/mozilla/fenix/browser/BaseBrowserFragment;->fullScreenChanged\$app(Z)V", 17)
     )
-    fun forFeature(feature: Feature) = when(feature) { Feature.LIFECYCLE -> lifecycle; Feature.RELOAD -> reload; Feature.APP_LINKS, Feature.URL_ROUTING -> appLinks; Feature.DOWNLOADS -> download; Feature.WORKSPACES -> workspaceDispatch; Feature.APPEARANCE -> appearance.first(); Feature.EXTENSIONS -> extensions.first(); Feature.MEDIA -> media.first() }
+    fun forFeature(feature: Feature) = when(feature) { Feature.LIFECYCLE -> lifecycle; Feature.RELOAD -> reload; Feature.APP_LINKS, Feature.URL_ROUTING -> appLinks; Feature.DOWNLOADS -> download; Feature.WORKSPACES -> workspaceDispatch; Feature.APPEARANCE -> appearance.first(); Feature.EXTENSIONS -> extensions.first(); Feature.MEDIA -> media.first(); Feature.GECKO, Feature.DIAGNOSTICS -> lifecycle }
 }

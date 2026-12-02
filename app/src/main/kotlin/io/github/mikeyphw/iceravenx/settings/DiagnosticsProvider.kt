@@ -15,7 +15,7 @@ import java.io.File
 
 /** Exact-caller status channel and bounded, revision-bound remembered rule requests. No raw browser URL or credentials. */
 class DiagnosticsProvider : ContentProvider() {
-    companion object { const val STORE = "diagnostics-v1"; const val HISTORY = "link-history-v1" }
+    companion object { const val STORE = "diagnostics-v1"; const val HISTORY = "link-history-v1"; const val ADVANCED = "advanced-diagnostics-v1" }
     override fun onCreate() = true
     private var verifiedKey: String? = null
     @Suppress("DEPRECATION")
@@ -91,6 +91,21 @@ class DiagnosticsProvider : ContentProvider() {
             val row="${System.currentTimeMillis()} | ${action.name} | ${reason.name}"
             val entries=(listOf(row)+(prefs.getString("entries",null)?.lines() ?: emptyList())).take(40)
             return Bundle().apply { putBoolean("accepted",prefs.edit().putString("entries",entries.joinToString("\n")).commit()) }
+        }
+        if(method=="advanced-report-v1") {
+            require(extras.keySet()==setOf("apk","report")&&extras.getString("apk")==TargetProfile.SHA256)
+            val raw=extras.getString("report")?:error("report")
+            val report=AdvancedReportCodec.decode(raw);val now=System.currentTimeMillis()
+            require(report.received<=now+5000&&report.received>=now-30000)
+            val token=Binder.clearCallingIdentity()
+            try {
+                val c=(ctx.applicationContext as CoreApplication).controller.authorizedReportConfig(report.revision)?:return Bundle().apply{putBoolean("accepted",false)}
+                require(c.allows(Feature.GECKO)||report.readings.values.all{it.requested==null&&it.state in setOf(GeckoState.CONFLICT,GeckoState.RESTORE_FAILED)})
+                require(c.allows(Feature.DIAGNOSTICS)||report.performance==null&&report.counts.isEmpty())
+                val prefs=ctx.getSharedPreferences(ADVANCED,Context.MODE_PRIVATE)
+                require(report.revision>=prefs.getLong("revision",-1)&& (report.revision!=prefs.getLong("revision",-1)||report.received>=prefs.getLong("received",0)))
+                return Bundle().apply{putBoolean("accepted",prefs.edit().clear().putLong("revision",report.revision).putLong("received",report.received).putString("report",raw).commit())}
+            } finally {Binder.restoreCallingIdentity(token)}
         }
         require(method == "report-v1")
         val expected = Feature.entries.map { it.name }.toSet() + setOf("revision", "apk")
