@@ -84,17 +84,17 @@ def verify(apk, profile):
         for name,expected in profile['dex'].items():
             b=z.read(name);d=Dex(b)
             if hashlib.sha256(b).hexdigest()!=expected['sha256'] or len(d.classes)!=expected['classes']: raise ValueError('DEX digest/class roster mismatch')
-            for row in profile['active_methods']+profile['app_links_candidates']+profile.get('app_links_accessors',[])+profile.get('b03_accessors',[])+profile.get('workspace_accessors',[])+profile.get('appearance_methods',[]):
+            for row in profile['active_methods']+profile['app_links_candidates']+profile.get('app_links_accessors',[])+profile.get('b03_accessors',[])+profile.get('workspace_accessors',[])+profile.get('appearance_methods',[])+profile.get('extension_methods',[]):
                 if row['dex']!=name: continue
                 owner,method=row['descriptor'].split('->',1)
                 matches=[m for m in d.classes.get(owner,{}).get('methods',[]) if m['name']+m['descriptor']==method and m['flags']==row['flags'] and m['code_offset']==row['code_offset']]
-                if len(matches)!=1 or ((row in profile['active_methods'] or row['descriptor'] in profile.get('appearance_active_methods',[])) and row['code_offset']==0): raise ValueError('exact method missing: '+row['descriptor'])
-            for row in profile.get('app_links_fields',[])+profile.get('b03_fields',[])+profile.get('workspace_fields',[])+profile.get('appearance_fields',[]):
+                if len(matches)!=1 or ((row in profile['active_methods'] or row['descriptor'] in profile.get('appearance_active_methods',[])+profile.get('extension_active_methods',[])) and row['code_offset']==0): raise ValueError('exact method missing: '+row['descriptor'])
+            for row in profile.get('app_links_fields',[])+profile.get('b03_fields',[])+profile.get('workspace_fields',[])+profile.get('appearance_fields',[])+profile.get('extension_fields',[]):
                 if row['dex']!=name: continue
                 owner,field=row['descriptor'].split('->',1)
                 matches=[f for f in d.classes.get(owner,{}).get('fields',[]) if f['name']+':'+f['type']==field and f['flags']==row['flags']]
                 if len(matches)!=1: raise ValueError('exact field missing: '+row['descriptor'])
-    return {'apk_sha256':digest,'package':m['package'],'classes':sum(x['classes'] for x in profile['dex'].values()),'active_methods':len(profile['active_methods']),'candidate_methods':len(profile['app_links_candidates']),'appearance_active_methods':len(profile.get('appearance_active_methods',[])),'appearance_accessors':len(profile.get('appearance_methods',[]))-len(profile.get('appearance_active_methods',[])),'appearance_fields':len(profile.get('appearance_fields',[])),'scope':'static-only'}
+    return {'apk_sha256':digest,'package':m['package'],'classes':sum(x['classes'] for x in profile['dex'].values()),'active_methods':len(profile['active_methods']),'candidate_methods':len(profile['app_links_candidates']),'appearance_active_methods':len(profile.get('appearance_active_methods',[])),'appearance_accessors':len(profile.get('appearance_methods',[]))-len(profile.get('appearance_active_methods',[])),'appearance_fields':len(profile.get('appearance_fields',[])),'extension_active_methods':len(profile.get('extension_active_methods',[])),'extension_accessors':len(profile.get('extension_methods',[]))-len(profile.get('extension_active_methods',[])),'extension_fields':len(profile.get('extension_fields',[])),'scope':'static-only'}
 
 if __name__=='__main__':
     import argparse

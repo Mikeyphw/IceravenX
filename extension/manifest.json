@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "IceravenX Web Tools",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Collect links and customize webpage appearance; no automatic link collection or credential export.",
   "browser_specific_settings": {"gecko":{"id":"iceravenx-web@mikeyphw.github.io","strict_min_version":"159.0","data_collection_permissions":{"required":["none"]}}},
   "incognito": "not_allowed",
