@@ -94,9 +94,20 @@ internal class ExtensionSurfaces(private val loader:ClassLoader) {
         return ExtensionInfo(key,(name.get(data) as? String)?.let{clean(it,512)}?.takeIf{it.isNotBlank()} ?: key.id,enabled.getBoolean(data),allowed.getBoolean(data),builtIn.getBoolean(value),temporary.getBoolean(data),flags.getInt(data),blocklist.getInt(data),clean((updated.get(data) as? String).orEmpty(),256),perms)
     }
     private fun observe(value:Any?,done:(Any?)->Unit,failed:()->Unit) {
-        require(result.isInstance(value));val once=ExtensionCallbackLatch();fun callback(block:(Any?)->Unit):Any=Proxy.newProxyInstance(loader,arrayOf(consumer)){p,method,args->
-            when(method.name){"accept"->{val arg=args?.getOrNull(0);if(once.accept())handler.post{block(arg)};null};"hashCode"->System.identityHashCode(p);"equals"->p===args?.getOrNull(0);"toString"->"IceravenX extension callback";else->error("callback")}
-        };accept.invoke(value,callback(done),callback{failed()})
+        require(result.isInstance(value))
+        val once=ExtensionCallbackLatch()
+        fun callback(block:(Any?)->Unit):Any {
+            return Proxy.newProxyInstance(loader,arrayOf(consumer)){p,method,args->
+                when(method.name){
+                    "accept"->{val arg=args?.getOrNull(0);if(once.accept())handler.post{block(arg)};null}
+                    "hashCode"->System.identityHashCode(p)
+                    "equals"->p===args?.getOrNull(0)
+                    "toString"->"IceravenX extension callback"
+                    else->error("callback")
+                }
+            }
+        }
+        accept.invoke(value,callback(done),callback{failed()})
     }
     fun inventory(a:Activity,done:(List<Live>)->Unit,failed:()->Unit) {
         require(ready(a));observe(list.invoke(controller(a)),{raw->

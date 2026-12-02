@@ -38,6 +38,16 @@ class ExtensionManagementContract(unittest.TestCase):
         self.assertNotIn('setAllowedInPrivateBrowsing',self.surfaces)
         self.assertIn('addonClick.invoke(nativeDelegate,item)',self.surfaces)
 
+    def test_callback_adapter_declaration_boundary(self):
+        # Regression for B07's Kotlin parser failure: an expression-bodied local
+        # function ending in a lambda cannot be followed by an inline dispatch.
+        body=self.surfaces.split('    private fun observe(',1)[1].split('    fun inventory(',1)[0]
+        self.assertIn('fun callback(block:(Any?)->Unit):Any {',body)
+        self.assertIn('return Proxy.newProxyInstance',body)
+        self.assertRegex(body,r'\n        }\n        accept\.invoke\(value,callback\(done\),callback\{failed\(\)\}\)')
+        self.assertEqual(1,body.count('ExtensionCallbackLatch()'))
+        self.assertIn('if(once.accept())handler.post{block(arg)}',body)
+
     def test_screen_ownership_and_timeout(self):
         for marker in ('generation==epoch','fragment.get()===owner','panel===view','same(a)','readUncertain','gate.current(token)','timeout?.let(main::removeCallbacks)','EXTENSIONS_OUTCOME_UNCERTAIN'):
             self.assertIn(marker,self.runtime)
