@@ -16,6 +16,10 @@ class MediaContracts(unittest.TestCase):
                 self.assertGreater(row['code_offset'],0)
                 self.assertIn(row['descriptor'].replace('$','\\$'),spec)
         self.assertIn('BaseBrowserFragment;->onHomePressed()Z',[r['descriptor'].split('/browser/')[-1] for r in self.profile['media_methods']])
+    def test_native_class_loader_retained_for_member_resolution(self):
+        surfaces=(self.src/'runtime/MediaSurfaces.kt').read_text()
+        self.assertRegex(surfaces, r'internal class MediaSurfaces\(private val loader\s*:\s*ClassLoader\)')
+        self.assertIn('Class.forName(n,false,loader)', surfaces)
     def test_native_admission_and_cleanup(self):
         runtime=(self.src/'runtime/MediaRuntime.kt').read_text()
         module=(self.src/'runtime/ModuleEntry.kt').read_text()

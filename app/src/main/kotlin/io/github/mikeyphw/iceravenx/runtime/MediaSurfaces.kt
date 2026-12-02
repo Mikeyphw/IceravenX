@@ -7,7 +7,7 @@ import io.github.mikeyphw.iceravenx.foundation.*
 import java.lang.reflect.Field
 
 /** All reflective types come from the admitted APK; no browser/engine replacement or network access. */
-internal class MediaSurfaces(loader:ClassLoader) {
+internal class MediaSurfaces(private val loader:ClassLoader) {
     private fun type(n:String)=Class.forName(n,false,loader)
     private fun field(c:Class<*>,n:String,t:Class<*>):Field=c.getDeclaredField(n).apply{require(type==t);isAccessible=true}
     private val str=String::class.java;private val bool=Boolean::class.javaPrimitiveType!!;private val int=Int::class.javaPrimitiveType!!;private val long=Long::class.javaPrimitiveType!!;private val double=Double::class.javaPrimitiveType!!
