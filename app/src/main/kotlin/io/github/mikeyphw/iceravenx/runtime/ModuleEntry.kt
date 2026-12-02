@@ -32,6 +32,7 @@ class ModuleEntry : XposedModule() {
         ArrayBlockingQueue(1), { task -> Thread(task, "iceravenx-diagnostics").apply { isDaemon = true } }, ThreadPoolExecutor.DiscardOldestPolicy())
     @Volatile private var b03Runtime:B03Runtime?=null
     @Volatile private var workspaceRuntime:WorkspaceRuntime?=null
+    @Volatile private var extensionRuntime:ExtensionRuntime?=null
     private var navigationHandle:io.github.libxposed.api.XposedInterface.HookHandle?=null
     private var navigationLeases=0
     @Volatile private var linksRuntime: AppLinksRuntime? = null
@@ -97,6 +98,21 @@ class ModuleEntry : XposedModule() {
             // Layout and theme are process-bound. Mid-session edits take effect on a browser restart.
             val bootAppearance=readConfig()?.takeIf{it.allows(Feature.APPEARANCE)}?.appearance
             val r = HookRegistry(HookInstaller { feature ->
+                if(feature==Feature.EXTENSIONS){
+                    val methods=HookSpecs.extensions.map{resolve(it,param.classLoader,apk.path) ?: return@HookInstaller null}
+                    val runtime=extensionRuntime ?: ExtensionRuntime(ExtensionSurfaces(param.classLoader),{registry?.activeConfig(feature)?.let{it==readConfig()}==true},::event,{registry?.callbackSuccess(feature)},{registry?.callbackFailure(feature)}).also{extensionRuntime=it}
+                    val handles=mutableListOf<io.github.libxposed.api.XposedInterface.HookHandle>()
+                    try {
+                        for(method in methods)handles+=hook(method).intercept{chain->
+                            if(method.name!="onResume")try{chain.thisObject?.let(runtime::leave)}catch(_:Exception){registry?.callbackFailure(feature)}catch(_:LinkageError){registry?.callbackFailure(feature)}
+                            val original=chain.proceed()
+                            if(method.name=="onResume")try{chain.thisObject?.let(runtime::resume)}catch(_:Exception){registry?.callbackFailure(feature)}catch(_:LinkageError){registry?.callbackFailure(feature)}
+                            original
+                        }
+                        runtime.admit()
+                    }catch(e:Throwable){runtime.disable();handles.asReversed().forEach{try{it.unhook()}catch(_:Exception){}catch(_:LinkageError){}};throw e}
+                    return@HookInstaller HookHandle{runtime.disable();var failure:Throwable?=null;handles.asReversed().forEach{try{it.unhook()}catch(e:Exception){failure=e}catch(e:LinkageError){failure=e}};failure?.let{throw it}}
+                }
                 if(feature==Feature.APPEARANCE){
                     val settings=bootAppearance ?: return@HookInstaller null
                     val methods=HookSpecs.appearance.map{resolve(it,param.classLoader,apk.path) ?: return@HookInstaller null}
@@ -306,6 +322,8 @@ class ModuleEntry : XposedModule() {
         try { linksRuntime?.close() } catch (_: Exception) {}
         try{b03Runtime?.close()}catch(_:Exception){}
         try{workspaceRuntime?.close()}catch(_:Exception){}
+        try{extensionRuntime?.disable()}catch(_:Exception){}
+        extensionRuntime=null
         workspaceRuntime=null
         b03Runtime=null; linksRuntime=null; listener = null; preferences = null; registry = null; context.clear(); diagnosticsExecutor.shutdownNow()
     }

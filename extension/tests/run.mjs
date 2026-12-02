@@ -1,3 +1,4 @@
+import {ownPermissionInventory} from "../build/permission-inventory.js";
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import vm from 'node:vm';
@@ -87,6 +88,8 @@ test("w02_gesture_only_handle",()=>{const f=pageFixture();assert(f.run().ok);f.d
 test("w02_gesture_refuses_editing_selection_and_cancel",()=>{const f=pageFixture();assert(f.run().ok);const h=f.handle();const swipe=()=>{h.emit('pointerdown',f.touch());h.emit('pointerup',f.touch(100))};f.document.activeElement=new f.El('input');swipe();f.document.activeElement=null;f.setSelection('selected');swipe();f.setSelection('');h.emit('pointerdown',f.touch());h.emit('pointercancel');h.emit('pointerup',f.touch(100));h.emit('pointerdown',f.touch(0,0,{isTrusted:false}));h.emit('pointerup',f.touch(100));h.emit('pointerdown',f.touch());h.emit('pointerup',f.touch(100,100));assert.equal(f.actions.length,0);});
 test("w02_gesture_accessible_buttons",()=>{const f=pageFixture();assert(f.run().ok);const btn=f.panel().children.find(x=>x.textContent==='back');btn.onclick({isTrusted:false});assert.equal(f.actions.length,0);btn.onclick({isTrusted:true});assert.deepEqual(f.actions,[['back']]);});
 test("w02_inspector_link_and_form",()=>{const f=pageFixture();assert(f.run({mode:'inspect',gestures:false}).ok);let prevented=0;const click=el=>f.document.emit('click',{isTrusted:true,composedPath:()=>[el],preventDefault:()=>prevented++,stopImmediatePropagation:()=>{}});click(new f.El('input'));assert.equal(prevented,0);const link=new f.El('a');link.setAttribute('href','/asset');click(link);assert.equal(prevented,1);assert.equal(f.panel().children.find(x=>x.localName==='textarea').value,'https://example.org/asset');});
+test("m04_own_permission_inventory",()=>{const input={permissions:["storage","activeTab","storage"],origins:["https://example.org/*"]};assert.deepEqual(ownPermissionInventory(input),{apis:["activeTab","storage"],origins:["https://example.org/*"]});assert.equal(input.permissions.length,3);assert.deepEqual(ownPermissionInventory({}),{apis:[],origins:[]});});
+test("m04_permission_inventory_refuses_malformed",()=>{for(const v of [null,{permissions:"tabs"},{origins:[42]},{permissions:["bad\nname"]},{permissions:["x".repeat(4097)]},{origins:Array(1025).fill("a")}])assert.throws(()=>ownPermissionInventory(v));});
 const names=[...tests.keys()].sort();if(process.argv.includes('--roster')){console.log(JSON.stringify(names));process.exit(0);}
 let failures=0;const results=[];for(const [name,fn] of tests){try{await fn();console.log('PASS '+name);results.push({name,status:'PASS'});}catch(e){failures++;console.error('FAIL '+name,e);results.push({name,status:'FAIL'});}}
 console.log(`${tests.size-failures}/${tests.size} actual Web cases passed`);

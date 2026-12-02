@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
         Scaffold(contentWindowInsets = WindowInsets.safeDrawing) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text("IceravenX", style = MaterialTheme.typography.displaySmall)
-                Text("Appearance, gestures and Web tools · 0.6.0", style = MaterialTheme.typography.titleMedium)
+                Text("Extension management and Web tools · 0.7.0", style = MaterialTheme.typography.titleMedium)
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(if (settings.connected) "Framework connected" else "Framework unavailable", style = MaterialTheme.typography.titleLarge)
@@ -71,6 +71,7 @@ class MainActivity : ComponentActivity() {
                 }
                 if (config != null) {
                     AppLinksSettings(settings, config); B03SettingsScreen(settings, config); AppearanceSettingsScreen(settings, config)
+                    if(config.allows(Feature.EXTENSIONS)) Text("In Iceraven’s normal browsing mode, open Add-ons, then the overflow menu → IceravenX extension dashboard. Native add-on details retain their stock private browsing controls.")
                     if(config.allows(Feature.WORKSPACES)) Text("Open Iceraven’s native tab tray and tap Workspaces. Private groups require an unlocked matching private browsing mode. Workspace data stays in the browser; no cookie isolation is implied.")
                 }
                 Text("Recovery", style = MaterialTheme.typography.titleLarge)
@@ -80,7 +81,7 @@ class MainActivity : ComponentActivity() {
                 OutlinedButton(onClick = { confirm = "Reset configuration" }, enabled = settings.connected, modifier = Modifier.fillMaxWidth()) { Text("Reset configuration") }
                 HorizontalDivider()
                 Text("Planned enhancements", style = MaterialTheme.typography.titleLarge)
-                Text("Extension management, media, Gecko settings and performance are future milestones.")
+                Text("Media, Gecko settings and performance are future milestones.")
             }
         }
         confirm?.let { action ->

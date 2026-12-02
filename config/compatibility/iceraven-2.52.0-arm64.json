@@ -910,17 +910,449 @@
       "sha256": "bad0a727678252a665a5eef98d314f1c2c3c657f01cbf0033abdf287e7a46a04"
     }
   },
+  "extension_active_methods": [
+    "Lorg/mozilla/fenix/addons/AddonsManagementFragment;->onResume()V",
+    "Landroidx/fragment/app/Fragment;->onPause()V",
+    "Lorg/mozilla/fenix/addons/AddonsManagementFragment;->onDestroyView()V"
+  ],
+  "extension_fields": [
+    {
+      "descriptor": "Landroidx/fragment/app/Fragment;->mState:I",
+      "dex": "classes.dex",
+      "flags": 1
+    },
+    {
+      "descriptor": "Landroidx/fragment/app/Fragment;->mView:Landroid/view/View;",
+      "dex": "classes.dex",
+      "flags": 1
+    },
+    {
+      "descriptor": "Landroidx/fragment/app/Fragment;->mAdded:Z",
+      "dex": "classes.dex",
+      "flags": 1
+    },
+    {
+      "descriptor": "Lorg/mozilla/fenix/HomeActivity;->navigationToolbar:Landroidx/appcompat/widget/Toolbar;",
+      "dex": "classes3.dex",
+      "flags": 1
+    },
+    {
+      "descriptor": "Lorg/mozilla/fenix/components/appstate/AppState;->isPrivateScreenLocked:Z",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/fenix/components/appstate/AppState;->mode:Lorg/mozilla/fenix/browser/browsingmode/BrowsingMode;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/engine/gecko/GeckoEngine;->runtime:Lorg/mozilla/geckoview/GeckoRuntime;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/geckoview/WebExtension;->id:Ljava/lang/String;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/geckoview/WebExtension;->isBuiltIn:Z",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/geckoview/WebExtension;->metaData:Lorg/mozilla/geckoview/WebExtension$MetaData;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/geckoview/WebExtension$MetaData;->name:Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/geckoview/WebExtension$MetaData;->version:Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/geckoview/WebExtension$MetaData;->signedState:I",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/geckoview/WebExtension$MetaData;->enabled:Z",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/geckoview/WebExtension$MetaData;->allowedInPrivateBrowsing:Z",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/geckoview/WebExtension$MetaData;->temporary:Z",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/geckoview/WebExtension$MetaData;->disabledFlags:I",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/geckoview/WebExtension$MetaData;->blocklistState:I",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/geckoview/WebExtension$MetaData;->updateDate:Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/geckoview/WebExtension$MetaData;->requiredPermissions:[Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/geckoview/WebExtension$MetaData;->requiredOrigins:[Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/geckoview/WebExtension$MetaData;->optionalPermissions:[Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/geckoview/WebExtension$MetaData;->optionalOrigins:[Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/geckoview/WebExtension$MetaData;->grantedOptionalPermissions:[Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/geckoview/WebExtension$MetaData;->grantedOptionalOrigins:[Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/geckoview/WebExtension$MetaData;->requiredDataCollectionPermissions:[Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/geckoview/WebExtension$MetaData;->optionalDataCollectionPermissions:[Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/geckoview/WebExtension$MetaData;->grantedOptionalDataCollectionPermissions:[Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/geckoview/WebExtension$DisabledFlags;->USER:I",
+      "dex": "classes3.dex",
+      "flags": 25
+    },
+    {
+      "descriptor": "Lmozilla/components/concept/engine/webextension/EnableSource;->id:B",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/concept/engine/webextension/EnableSource;->USER:Lmozilla/components/concept/engine/webextension/EnableSource;",
+      "dex": "classes3.dex",
+      "flags": 16409
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/BrowserState;->extensions:Ljava/util/Map;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/BrowserState;->webExtensionPromptRequest:Lmozilla/components/browser/state/state/extension/WebExtensionPromptRequest;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/BrowserState;->extensionsProcessDisabled:Z",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/WebExtensionState;->id:Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/WebExtensionState;->enabled:Z",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/state/state/WebExtensionState;->allowedInPrivateBrowsing:Z",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/support/webextensions/WebExtensionSupport;->installedExtensions:Ljava/util/concurrent/ConcurrentHashMap;",
+      "dex": "classes2.dex",
+      "flags": 25
+    },
+    {
+      "descriptor": "Lmozilla/components/browser/engine/gecko/webextension/GeckoWebExtension;->nativeExtension:Lorg/mozilla/geckoview/WebExtension;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lorg/mozilla/fenix/addons/AddonsManagementFragment;->adapter:Lmozilla/components/feature/addons/ui/AddonsManagerAdapter;",
+      "dex": "classes3.dex",
+      "flags": 1
+    },
+    {
+      "descriptor": "Lorg/mozilla/fenix/addons/AddonsManagementFragment;->addons:Ljava/util/List;",
+      "dex": "classes3.dex",
+      "flags": 1
+    },
+    {
+      "descriptor": "Lmozilla/components/feature/addons/ui/AddonsManagerAdapter;->addonsMap:Ljava/util/LinkedHashMap;",
+      "dex": "classes2.dex",
+      "flags": 1
+    },
+    {
+      "descriptor": "Lmozilla/components/feature/addons/ui/AddonsManagerAdapter;->addonsManagerDelegate:Lmozilla/components/feature/addons/ui/AddonsManagerAdapterDelegate;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/feature/addons/Addon;->id:Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/feature/addons/Addon;->installedState:Lmozilla/components/feature/addons/Addon$InstalledState;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/feature/addons/Addon;->translatableName:Ljava/util/Map;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/feature/addons/Addon;->translatableDescription:Ljava/util/Map;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/feature/addons/Addon;->translatableSummary:Ljava/util/Map;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/feature/addons/Addon;->icon:Landroid/graphics/Bitmap;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/feature/addons/Addon$InstalledState;->version:Ljava/lang/String;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/feature/addons/Addon$InstalledState;->enabled:Z",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/feature/addons/Addon$InstalledState;->allowedInPrivateBrowsing:Z",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/feature/addons/AddonManager;->pendingAddonActions:Ljava/util/Set;",
+      "dex": "classes2.dex",
+      "flags": 17
+    }
+  ],
+  "extension_methods": [
+    {
+      "code_offset": 6420916,
+      "descriptor": "Lorg/mozilla/fenix/addons/AddonsManagementFragment;->onResume()V",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 11502300,
+      "descriptor": "Landroidx/fragment/app/Fragment;->onPause()V",
+      "dex": "classes.dex",
+      "flags": 1
+    },
+    {
+      "code_offset": 6420868,
+      "descriptor": "Lorg/mozilla/fenix/addons/AddonsManagementFragment;->onDestroyView()V",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 11500200,
+      "descriptor": "Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/FragmentActivity;",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 9170432,
+      "descriptor": "Landroidx/appcompat/widget/Toolbar;->getMenu()Landroid/view/Menu;",
+      "dex": "classes.dex",
+      "flags": 1
+    },
+    {
+      "code_offset": 8839332,
+      "descriptor": "Lorg/mozilla/fenix/FenixApplication;->getComponents()Lorg/mozilla/fenix/components/Components;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 6765852,
+      "descriptor": "Lorg/mozilla/fenix/components/Components;->getCore()Lorg/mozilla/fenix/components/Core;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 6765744,
+      "descriptor": "Lorg/mozilla/fenix/components/Components;->getAppStore()Lorg/mozilla/fenix/components/AppStore;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 6765672,
+      "descriptor": "Lorg/mozilla/fenix/components/Components;->getAddonManager()Lmozilla/components/feature/addons/AddonManager;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 6775392,
+      "descriptor": "Lorg/mozilla/fenix/components/Core;->getStore()Lmozilla/components/browser/state/store/BrowserStore;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 6775036,
+      "descriptor": "Lorg/mozilla/fenix/components/Core;->getEngine()Lmozilla/components/concept/engine/Engine;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 8043972,
+      "descriptor": "Lmozilla/components/lib/state/Store;->getState()Lmozilla/components/lib/state/State;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 6704192,
+      "descriptor": "Lorg/mozilla/fenix/browser/browsingmode/BrowsingMode;->isPrivate()Z",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 6376624,
+      "descriptor": "Lorg/mozilla/fenix/HomeActivity;->getBrowsingModeManager()Lorg/mozilla/fenix/browser/browsingmode/BrowsingModeManager;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 0,
+      "descriptor": "Lorg/mozilla/fenix/browser/browsingmode/BrowsingModeManager;->getMode()Lorg/mozilla/fenix/browser/browsingmode/BrowsingMode;",
+      "dex": "classes3.dex",
+      "flags": 1025
+    },
+    {
+      "code_offset": 9429036,
+      "descriptor": "Lorg/mozilla/geckoview/GeckoRuntime;->getWebExtensionController()Lorg/mozilla/geckoview/WebExtensionController;",
+      "dex": "classes3.dex",
+      "flags": 1
+    },
+    {
+      "code_offset": 9562616,
+      "descriptor": "Lorg/mozilla/geckoview/WebExtensionController;->list()Lorg/mozilla/geckoview/GeckoResult;",
+      "dex": "classes3.dex",
+      "flags": 1
+    },
+    {
+      "code_offset": 9561224,
+      "descriptor": "Lorg/mozilla/geckoview/WebExtensionController;->enable(Lorg/mozilla/geckoview/WebExtension;I)Lorg/mozilla/geckoview/GeckoResult;",
+      "dex": "classes3.dex",
+      "flags": 1
+    },
+    {
+      "code_offset": 9560932,
+      "descriptor": "Lorg/mozilla/geckoview/WebExtensionController;->disable(Lorg/mozilla/geckoview/WebExtension;I)Lorg/mozilla/geckoview/GeckoResult;",
+      "dex": "classes3.dex",
+      "flags": 1
+    },
+    {
+      "code_offset": 0,
+      "descriptor": "Lorg/mozilla/geckoview/GeckoResult$Consumer;->accept(Ljava/lang/Object;)V",
+      "dex": "classes3.dex",
+      "flags": 1025
+    },
+    {
+      "code_offset": 6422620,
+      "descriptor": "Lorg/mozilla/fenix/addons/AddonsManagementView;->onAddonItemClicked(Lmozilla/components/feature/addons/Addon;)V",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 7345944,
+      "descriptor": "Lmozilla/components/feature/addons/AddonManager;->toInstalledState(Lmozilla/components/concept/engine/webextension/WebExtension;)Lmozilla/components/feature/addons/Addon$InstalledState;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 7338152,
+      "descriptor": "Lmozilla/components/feature/addons/Addon;->copy$default(Lmozilla/components/feature/addons/Addon;Ljava/util/LinkedHashMap;Ljava/util/LinkedHashMap;Ljava/util/LinkedHashMap;Landroid/graphics/Bitmap;Lmozilla/components/feature/addons/Addon$InstalledState;I)Lmozilla/components/feature/addons/Addon;",
+      "dex": "classes2.dex",
+      "flags": 9
+    },
+    {
+      "code_offset": 7354956,
+      "descriptor": "Lmozilla/components/feature/addons/ui/AddonsManagerAdapter;->updateAddon(Lmozilla/components/feature/addons/Addon;)V",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "code_offset": 9422424,
+      "descriptor": "Lorg/mozilla/geckoview/GeckoResult;->accept(Lorg/mozilla/geckoview/GeckoResult$Consumer;Lorg/mozilla/geckoview/GeckoResult$Consumer;)Lorg/mozilla/geckoview/GeckoResult;",
+      "dex": "classes3.dex",
+      "flags": 1
+    }
+  ],
   "fenix_version": "159.0",
   "package": "io.github.forkmaintainers.iceraven",
   "qualification": "SUPPLIED_APK_STATIC_INSPECTION_ONLY",
   "schema_version": 1,
   "signer_sha256": "79137cd3f502fd9df9b0bb6a97d518fa28345f03fff0cefa409f689abb39e214",
   "source_matches": {
+    "android-components/components/browser/engine-gecko/src/main/java/mozilla/components/browser/engine/gecko/GeckoEngine.kt": "5e621c92fb719253890321e21e2e4ae96c3e06d6",
+    "android-components/components/browser/engine-gecko/src/main/java/mozilla/components/browser/engine/gecko/webextension/GeckoWebExtension.kt": "cba5bc3f0c323672e602942484d7c1705f90b7c4",
+    "android-components/components/feature/addons/src/main/java/mozilla/components/feature/addons/Addon.kt": "5bef132592a90d9fec83ef38acaf3764ab4a9a27",
+    "android-components/components/feature/addons/src/main/java/mozilla/components/feature/addons/AddonManager.kt": "c2d89b3173d128585d92d755abe5fa7b5896d3bd",
+    "android-components/components/feature/addons/src/main/java/mozilla/components/feature/addons/ui/AddonsManagerAdapter.kt": "5149ad7aa033920067e383b4ce15eba4b6d32e7b",
     "android-components/components/feature/app-links/src/main/java/mozilla/components/feature/app/links/AppLinksInterceptor.kt": "5888ec365007dc6d4af039328ed702d7da52bca0",
     "android-components/components/feature/app-links/src/main/java/mozilla/components/feature/app/links/AppLinksUseCases.kt": "092d9209fa9ab17b2e720b5a71a1c821072f9b2b",
     "android-components/components/feature/contextmenu/src/main/java/mozilla/components/feature/contextmenu/ContextMenuCandidate.kt": "3065149d7d17144e28ae1f161a19aef6466de5e0",
+    "android-components/components/support/webextensions/src/main/java/mozilla/components/support/webextensions/WebExtensionSupport.kt": "3d53e69b4932848bb651ca835066cfcdf09ddea3",
     "app/src/main/java/org/mozilla/fenix/FenixApplication.kt": "8b6d67e235f7afaff3e94db5e3420cebdb0b24cf",
     "app/src/main/java/org/mozilla/fenix/HomeActivity.kt": "8efca0f6f88e9e7af3c1e28523d32503827e52df",
+    "app/src/main/java/org/mozilla/fenix/addons/AddonsManagementFragment.kt": "b0ddc80b37daa9defb3f87c29a6c783ab0d9834e",
+    "app/src/main/java/org/mozilla/fenix/addons/InstalledAddonDetailsFragment.kt": "1ac4e1998307ce4ff34831742f8a15f0cd4ca9cc",
     "app/src/main/java/org/mozilla/fenix/browser/applinks/OpenInAppMenuItemProvider.kt": "4c7c19ad59ba8a9d03b2b28d8c147f292f8b9227"
   },
   "source_revision": "bf611e46c81a823e04671ab8237a4939023d0fb9",
