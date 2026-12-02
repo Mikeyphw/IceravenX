@@ -1681,5 +1681,341 @@
       "dex": "classes2.dex",
       "flags": 17
     }
+  ],
+  "media_methods": [
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/FragmentActivity;",
+      "flags": 17,
+      "code_offset": 11500200
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/SessionState;->getContent()Lmozilla/components/browser/state/state/ContentState;",
+      "flags": 1025,
+      "code_offset": 0
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/SessionState;->getId()Ljava/lang/String;",
+      "flags": 1025,
+      "code_offset": 0
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/SessionState;->getSource()Lmozilla/components/browser/state/state/SessionState$Source;",
+      "flags": 1025,
+      "code_offset": 0
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/concept/engine/mediasession/MediaSession$Controller;->nextTrack()V",
+      "flags": 1025,
+      "code_offset": 0
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/concept/engine/mediasession/MediaSession$Controller;->pause()V",
+      "flags": 1025,
+      "code_offset": 0
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/concept/engine/mediasession/MediaSession$Controller;->play()V",
+      "flags": 1025,
+      "code_offset": 0
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/concept/engine/mediasession/MediaSession$Controller;->previousTrack()V",
+      "flags": 1025,
+      "code_offset": 0
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/concept/engine/mediasession/MediaSession$Controller;->seekTo(D)V",
+      "flags": 1025,
+      "code_offset": 0
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/concept/engine/mediasession/MediaSession$Controller;->stop()V",
+      "flags": 1025,
+      "code_offset": 0
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/lib/state/Store;->getState()Lmozilla/components/lib/state/State;",
+      "flags": 17,
+      "code_offset": 8043972
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lorg/mozilla/fenix/FenixApplication;->getComponents()Lorg/mozilla/fenix/components/Components;",
+      "flags": 17,
+      "code_offset": 8839332
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/fenix/HomeActivity;->getBrowsingModeManager()Lorg/mozilla/fenix/browser/browsingmode/BrowsingModeManager;",
+      "flags": 17,
+      "code_offset": 6376624
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/fenix/browser/BaseBrowserFragment;->onDestroyView()V",
+      "flags": 17,
+      "code_offset": 6647780
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/fenix/browser/BaseBrowserFragment;->onHomePressed()Z",
+      "flags": 17,
+      "code_offset": 6648136
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/fenix/browser/BaseBrowserFragment;->onPause()V",
+      "flags": 17,
+      "code_offset": 6648372
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/fenix/browser/BrowserFragment;->onResume()V",
+      "flags": 17,
+      "code_offset": 6659396
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/fenix/browser/browsingmode/BrowsingMode;->isPrivate()Z",
+      "flags": 17,
+      "code_offset": 6704192
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/fenix/browser/browsingmode/BrowsingModeManager;->getMode()Lorg/mozilla/fenix/browser/browsingmode/BrowsingMode;",
+      "flags": 1025,
+      "code_offset": 0
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/fenix/components/Components;->getAppStore()Lorg/mozilla/fenix/components/AppStore;",
+      "flags": 17,
+      "code_offset": 6765744
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/fenix/components/Components;->getCore()Lorg/mozilla/fenix/components/Core;",
+      "flags": 17,
+      "code_offset": 6765852
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/fenix/components/Core;->getStore()Lmozilla/components/browser/state/store/BrowserStore;",
+      "flags": 17,
+      "code_offset": 6775392
+    }
+  ],
+  "media_fields": [
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/fragment/app/Fragment;->mAdded:Z",
+      "flags": 1
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/fragment/app/Fragment;->mState:I",
+      "flags": 1
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/fragment/app/Fragment;->mView:Landroid/view/View;",
+      "flags": 1
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/BrowserState;->selectedTabId:Ljava/lang/String;",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/BrowserState;->tabs:Ljava/util/List;",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->appPermissionRequestsList:Ljava/util/List;",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->fullScreen:Z",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->hasFormData:Z",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->loading:Z",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->permissionRequestsList:Ljava/util/List;",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->pictureInPictureEnabled:Z",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->private:Z",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->promptRequests:Ljava/util/List;",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->recordingDevices:Ljava/util/List;",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/ContentState;->url:Ljava/lang/String;",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/MediaSessionState;->controller:Lmozilla/components/concept/engine/mediasession/MediaSession$Controller;",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/MediaSessionState;->elementMetadata:Lmozilla/components/concept/engine/mediasession/MediaSession$ElementMetadata;",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/MediaSessionState;->features:Lmozilla/components/concept/engine/mediasession/MediaSession$Feature;",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/MediaSessionState;->metadata:Lmozilla/components/concept/engine/mediasession/MediaSession$Metadata;",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/MediaSessionState;->playbackState:Lmozilla/components/concept/engine/mediasession/MediaSession$PlaybackState;",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/MediaSessionState;->positionState:Lmozilla/components/concept/engine/mediasession/MediaSession$PositionState;",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/MediaSessionState;->timestamp:J",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/TabSessionState;->createdAt:J",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/browser/state/state/TabSessionState;->mediaSessionState:Lmozilla/components/browser/state/state/MediaSessionState;",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/concept/engine/mediasession/MediaSession$ElementMetadata;->audioTrackCount:I",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/concept/engine/mediasession/MediaSession$ElementMetadata;->duration:D",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/concept/engine/mediasession/MediaSession$ElementMetadata;->height:J",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/concept/engine/mediasession/MediaSession$ElementMetadata;->source:Ljava/lang/String;",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/concept/engine/mediasession/MediaSession$ElementMetadata;->videoTrackCount:I",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/concept/engine/mediasession/MediaSession$ElementMetadata;->width:J",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/concept/engine/mediasession/MediaSession$Feature;->flags:J",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/concept/engine/mediasession/MediaSession$Metadata;->artist:Ljava/lang/String;",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/concept/engine/mediasession/MediaSession$Metadata;->title:Ljava/lang/String;",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/concept/engine/mediasession/MediaSession$PositionState;->duration:D",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/concept/engine/mediasession/MediaSession$PositionState;->playbackRate:D",
+      "flags": 17
+    },
+    {
+      "dex": "classes2.dex",
+      "descriptor": "Lmozilla/components/concept/engine/mediasession/MediaSession$PositionState;->position:D",
+      "flags": 17
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/fenix/components/appstate/AppState;->isPrivateScreenLocked:Z",
+      "flags": 17
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/fenix/components/appstate/AppState;->isTabsTrayVisible:Z",
+      "flags": 17
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/fenix/components/appstate/AppState;->mode:Lorg/mozilla/fenix/browser/browsingmode/BrowsingMode;",
+      "flags": 17
+    }
+  ],
+  "media_active_methods": [
+    "Lorg/mozilla/fenix/browser/BaseBrowserFragment;->onDestroyView()V",
+    "Lorg/mozilla/fenix/browser/BaseBrowserFragment;->onPause()V",
+    "Lorg/mozilla/fenix/browser/BrowserFragment;->onResume()V"
   ]
 }

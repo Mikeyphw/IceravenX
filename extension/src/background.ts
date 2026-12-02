@@ -1,3 +1,4 @@
+import {MediaService} from "./media-service.js";
 import {AppearanceService} from "./appearance-service.js";
 import {api,type BrowserApi,type Sender,type Tab,type FrameIdentity} from "./api.js";
 import {defaults,settings,record,keys,webUrl,mergeFrames,MAX_BATCH,publicHandoff,permissionOrigin,type Link} from "./model.js";
@@ -67,4 +68,4 @@ export class CollectorService {
   }
 }
 // Listener is registered synchronously during event-page module loading.
-if(typeof browser!=="undefined"){const b=api();const service=new CollectorService(b);const appearance=new AppearanceService(b);appearance.register();b.runtime.onMessage.addListener((m,s)=>record(m)&&m.type==="appearance"?appearance.handle(m,s):service.handle(m,s));}
+if(typeof browser!=="undefined"){const b=api();const service=new CollectorService(b);const appearance=new AppearanceService(b);const media=new MediaService(b);appearance.register();b.runtime.onMessage.addListener((m,s)=>record(m)&&m.type==="appearance"?appearance.handle(m,s):record(m)&&m.type==="media"?media.handle(m,s):service.handle(m,s));}

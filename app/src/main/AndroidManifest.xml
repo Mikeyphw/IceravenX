@@ -5,6 +5,11 @@
     <uses-permission android:name="com.termux.permission.RUN_COMMAND" tools:ignore="UnknownPermission" />
     <queries><package android:name="io.github.forkmaintainers.iceraven" />
         <package android:name="com.termux" />
+        <package android:name="org.videolan.vlc" />
+        <package android:name="is.xyz.mpv" />
+        <package android:name="is.xyz.mpv.debug" />
+        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https" android:mimeType="video/*"/></intent>
+        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https" android:mimeType="audio/*"/></intent>
         <package android:name="com.mikeyphw.xdm.android" />
         <package android:name="com.mikeyphw.xdm.android.debug" />
         <package android:name="com.mikeyphw.xdm.android.devunsigned" />

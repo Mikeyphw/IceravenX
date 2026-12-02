@@ -1,6 +1,6 @@
 # IceravenX roadmap v1.0
 
-Status: M00, M07A, M01, M07B, W00, W01 and M02 merged and hosted-qualified. B06 M05/W02 merged and hosted-qualified; B07 M04 source candidate. 10/15 source milestones including candidate, 9/15 hosted-qualified, 0/15 device-accepted. Automatic native WebExtension bridge remains unavailable pending verified embedder delegation. B07 hosted, signed XPI and device gates pending. B08–B10 remain PLANNED. M03 (privacy profiles) and M08 (Tasker) are retired; no indirect reintroduction. Preserve baseline browser security and private browsing boundaries. IDs and denominator remain stable.
+Status: B01–B07 merged and hosted-qualified (10/15). B08 M06/W03 source candidate (12/15 source milestones including candidate), 10/15 hosted-qualified, 0/15 device-accepted. B08 hosted, signed XPI and device gates pending. B09–B10 remain PLANNED. Automatic native WebExtension bridge remains unavailable pending verified embedder delegation. M03 (privacy profiles) and M08 (Tasker) are retired; no indirect reintroduction. Preserve baseline browser security and private browsing boundaries. IDs and denominator remain stable.
 
 | Batch | ID | Name | Prerequisites |
 |---|---|---|---|
@@ -59,13 +59,15 @@ B06 merged and hosted-qualified (PR #6 head `757b74a5f53f04083c6a1ae6ba8b439d3e6
 Global and site CSS; editor/validation/preview; font scaling/families; color schemes/palettes; touch gestures/configurable actions; element/link inspection and contextual actions; site exceptions; import/export; optional native gesture coordination. Test forms, text selection, scroll, accessibility, permissions and gesture conflicts.
 
 ## M04 — Extension management
-B07 source candidate: [implementation, limitations and acceptance](B07-EXTENSIONS.md). Hosted/device acceptance pending.
+B07 merged and hosted-qualified (PR #7 head `d8fe123e311f3d63866f26d5a5475e6694d22437`, merge `78bd02f1f16bf02f9e9f87e60392d0b0c8738494`, identical tree `f2aa618848f990c5f16943f5d1d4abcca1e76586`, CI 46877168456 and CI24 46877168512). [Implementation, limitations and acceptance](B07-EXTENSIONS.md). Device acceptance pending.
 Native controller integration; inventory/versions; enable/disable; named profiles/group activation; favorite shortcuts; permission inspection; supported private availability; list export; troubleshooting/quick disable; observable updates; dashboard; Web integration. Test failure paths and preserve native signatures and permission prompts.
 
 ## M06 — Native media integration
+B08 source candidate; [implementation and acceptance](B08-MEDIA.md). Hosted/device acceptance pending.
 Native lifecycle/media sessions; installed player discovery/chooser and VLC/mpv dispatch; PiP; fullscreen orientation; supported background and audio-only operation; available format metadata; non-protected stream routing; diagnostics; W03 contract; settings. Test lifecycle, player absence, orientation, PiP and protected media refusal.
 
 ## W03 — Advanced webpage media toolkit
+B08 source candidate; [implementation and acceptance](B08-MEDIA.md). Hosted/device acceptance pending.
 HTML/dynamic media discovery; multiple-player selection; speed/presets; position and resume; duration/metadata/format/resolution where observable; accessible media URL discovery/copy/share; supported audio-only/background; media and site preferences; M06 external dispatch and native state coordination; diagnostics. Test multiple elements, SPA lifecycle, cross-origin limits, blob/MSE/DRM unsupported handling, permission denial and standalone operation.
 
 ## M09 — Advanced Gecko configuration
