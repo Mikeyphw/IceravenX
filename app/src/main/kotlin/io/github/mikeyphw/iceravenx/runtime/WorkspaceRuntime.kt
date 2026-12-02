@@ -216,6 +216,28 @@ internal class WorkspaceRuntime(private val surfaces:WorkspaceSurfaces,private v
             }
         }
     }
+    /** Pressure requests share the real workspace book, not an inferred pin roster. Main thread only. */
+    fun pressureStatus(a:Activity,settings:PerformanceSettings,request:Boolean,now:Long):PressureResult {
+        if(Looper.myLooper()!=Looper.getMainLooper()||!ready||config()==null||hasPrompt()||otherPrompt())return PressureResult(-1,false,false)
+        val access=surfaces.access(a)?:return PressureResult(-1,false,false)
+        if(access.privateMode||access.locked||access.tray)return PressureResult(-1,false,false)
+        val s=store?:return PressureResult(-1,false,false)
+        synchronized(s){
+            if(!activeStore(s))return PressureResult(-1,false,false)
+            val view=surfaces.view(s);if(!view.restored)return PressureResult(-1,false,false)
+            // Unknown membership is not evidence that a tab is unprotected.
+            val tabs=view.tabs.filter{!it.privateTab&&it.regular&&normal.member(it.key)!=null}
+            val eligible=tabs.filter{normal.suspendable(it)&&it.lastAccess in 1..now&&now-it.lastAccess>=settings.inactiveMinutes*60000L}
+            if(!request)return PressureResult(eligible.size,false,false)
+            val next=PressurePolicy.candidate(normal,eligible,now,settings.inactiveMinutes)?:return PressureResult(0,false,false)
+            val current=surfaces.access(a)?:return PressureResult(-1,false,false)
+            if(current.privateMode||current.locked||current.tray||config()==null||hasPrompt()||otherPrompt())return PressureResult(-1,false,false)
+            val latest=surfaces.view(s).tabs.singleOrNull{it.key==next.key}?:return PressureResult(eligible.size,false,false)
+            if(normal.member(latest.key)==null||PressurePolicy.candidate(normal,listOf(latest),now,settings.inactiveMinutes)==null)return PressureResult(eligible.size,false,false)
+            surfaces.suspend(s,latest.key)
+            return PressureResult(eligible.size,true,surfaces.view(s).tabs.singleOrNull{it.key==latest.key}?.suspended==true)
+        }
+    }
     fun restore(snapshot:WorkspaceSnapshot):String {
         val s=store ?: error("store missing");val (book,tabs)=state(false);require(snapshot in book.snapshots)
         val existing=tabs.filter{book.member(it.key)?.group==snapshot.group}.groupBy{it.url}.mapValues{it.value.toMutableList()}

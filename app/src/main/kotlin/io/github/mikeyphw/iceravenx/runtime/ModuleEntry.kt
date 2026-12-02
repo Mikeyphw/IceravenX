@@ -36,9 +36,17 @@ class ModuleEntry : XposedModule() {
     private var navigationHandle:io.github.libxposed.api.XposedInterface.HookHandle?=null
     private var navigationLeases=0
     @Volatile private var linksRuntime: AppLinksRuntime? = null
+    private val diagnosticMeter=DiagnosticMeter()
+    @Volatile private var diagnosticActive=false
+    @Volatile private var advancedRuntime:AdvancedRuntime?=null
     private val reported = mutableMapOf<Feature, HookStatus>()
     private var reportRevision = -1L
-    private fun event(code: String) { log(Log.INFO, "IceravenX", code) }
+    private fun event(code: String) { if(diagnosticActive)diagnosticMeter.event(code);log(Log.INFO, "IceravenX", code) }
+    private inline fun <T> measured(area:DiagnosticArea,block:()->T):T {
+        if(!diagnosticActive)return block()
+        val started=System.nanoTime();return try{block()}finally{diagnosticMeter.duration(area,System.nanoTime()-started)}
+    }
+    @Synchronized private fun ensureAdvanced():AdvancedRuntime = advancedRuntime?:AdvancedRuntime({feature->registry?.activeConfig(feature)?.takeIf{it==readConfig()}},::readConfig,{workspaceRuntime},diagnosticMeter,::event,::publishAdvanced,{registry?.callbackSuccess(it)},{registry?.callbackFailure(it)}).also{advancedRuntime=it;(context.get() as? Application)?.let(it::attach)}
     override fun onModuleLoaded(param: ModuleLoadedParam) {
         process = param.processName; system = param.isSystemServer
     }
@@ -73,11 +81,11 @@ class ModuleEntry : XposedModule() {
                     try{if(workspaceRuntime?.consumeBypass(chain.thisObject,chain.args)==true)result=LinkHookResult(true)}catch(_:Exception){registry?.callbackFailure(Feature.WORKSPACES)}catch(_:LinkageError){registry?.callbackFailure(Feature.WORKSPACES)}
                 }
                 if(!result.handled&&registry?.active(Feature.URL_ROUTING)==true){
-                    result=try{b03Runtime?.navigate(chain.thisObject,chain.args) ?: LinkHookResult(false)}catch(_:Exception){registry?.callbackFailure(Feature.URL_ROUTING);LinkHookResult(true)}catch(_:LinkageError){registry?.callbackFailure(Feature.URL_ROUTING);LinkHookResult(true)}
+                    result=try{measured(DiagnosticArea.ROUTING){b03Runtime?.navigate(chain.thisObject,chain.args) ?: LinkHookResult(false)}}catch(_:Exception){registry?.callbackFailure(Feature.URL_ROUTING);LinkHookResult(true)}catch(_:LinkageError){registry?.callbackFailure(Feature.URL_ROUTING);LinkHookResult(true)}
                     if(result.handled){registry?.callbackSuccess(Feature.URL_ROUTING);publishSnapshot(readConfig())}
                 }
                 if(!result.handled&&registry?.active(Feature.APP_LINKS)==true){
-                    result=try{ensureLinks(loader).navigate(chain.thisObject,chain.args)}catch(_:Exception){registry?.callbackFailure(Feature.APP_LINKS);LinkHookResult(true)}catch(_:LinkageError){registry?.callbackFailure(Feature.APP_LINKS);LinkHookResult(true)}
+                    result=try{measured(DiagnosticArea.ROUTING){ensureLinks(loader).navigate(chain.thisObject,chain.args)}}catch(_:Exception){registry?.callbackFailure(Feature.APP_LINKS);LinkHookResult(true)}catch(_:LinkageError){registry?.callbackFailure(Feature.APP_LINKS);LinkHookResult(true)}
                     if(result.handled){registry?.callbackSuccess(Feature.APP_LINKS);publishSnapshot(readConfig())}
                 }
                 if(result.handled)result.result else chain.proceed()
@@ -98,6 +106,13 @@ class ModuleEntry : XposedModule() {
             // Layout and theme are process-bound. Mid-session edits take effect on a browser restart.
             val bootAppearance=readConfig()?.takeIf{it.allows(Feature.APPEARANCE)}?.appearance
             val r = HookRegistry(HookInstaller { feature ->
+                if(feature==Feature.GECKO||feature==Feature.DIAGNOSTICS){
+                    val runtime=ensureAdvanced()
+                    if(feature==Feature.GECKO)runtime.installGecko(GeckoSurfaces(param.classLoader))
+                    if(feature==Feature.DIAGNOSTICS){diagnosticMeter.clear();diagnosticActive=true}
+                    runtime.refresh()
+                    return@HookInstaller HookHandle{if(feature==Feature.DIAGNOSTICS)diagnosticActive=false;runtime.refresh()}
+                }
                 if(feature==Feature.MEDIA){
                     val methods=HookSpecs.media.map{resolve(it,param.classLoader,apk.path) ?: return@HookInstaller null}
                     val runtime=MediaRuntime(MediaSurfaces(param.classLoader),{registry?.activeConfig(feature)?.let{it==readConfig()}==true},::event,{registry?.callbackSuccess(feature);publishSnapshot(readConfig())},{registry?.callbackFailure(feature)})
@@ -106,7 +121,7 @@ class ModuleEntry : XposedModule() {
                         for(method in methods)handles+=hook(method).intercept{chain->
                             if(method.name!="onResume")try{chain.thisObject?.let(runtime::leave)}catch(_:Exception){registry?.callbackFailure(feature)}catch(_:LinkageError){registry?.callbackFailure(feature)}
                             val original=chain.proceed()
-                            if(method.name=="onResume")try{chain.thisObject?.let(runtime::resume)}catch(_:Exception){registry?.callbackFailure(feature)}catch(_:LinkageError){registry?.callbackFailure(feature)}
+                            if(method.name=="onResume")try{measured(DiagnosticArea.MEDIA){chain.thisObject?.let(runtime::resume)}}catch(_:Exception){registry?.callbackFailure(feature)}catch(_:LinkageError){registry?.callbackFailure(feature)}
                             original
                         }
                         runtime.admit()
@@ -121,7 +136,7 @@ class ModuleEntry : XposedModule() {
                         for(method in methods)handles+=hook(method).intercept{chain->
                             if(method.name!="onResume")try{chain.thisObject?.let(runtime::leave)}catch(_:Exception){registry?.callbackFailure(feature)}catch(_:LinkageError){registry?.callbackFailure(feature)}
                             val original=chain.proceed()
-                            if(method.name=="onResume")try{chain.thisObject?.let(runtime::resume)}catch(_:Exception){registry?.callbackFailure(feature)}catch(_:LinkageError){registry?.callbackFailure(feature)}
+                            if(method.name=="onResume")try{measured(DiagnosticArea.EXTENSIONS){chain.thisObject?.let(runtime::resume)}}catch(_:Exception){registry?.callbackFailure(feature)}catch(_:LinkageError){registry?.callbackFailure(feature)}
                             original
                         }
                         runtime.admit()
@@ -207,7 +222,7 @@ class ModuleEntry : XposedModule() {
                     val method=resolve(HookSpecs.download,param.classLoader,apk.path) ?: return@HookInstaller null
                     val runtime=ensureB03(param.classLoader);runtime.admit(feature)
                     val handle=hook(method).intercept{chain->
-                        val result=try{runtime.download(chain.thisObject,chain.args)}catch(_:Exception){registry?.callbackFailure(Feature.DOWNLOADS);LinkHookResult(false)}catch(_:LinkageError){registry?.callbackFailure(Feature.DOWNLOADS);LinkHookResult(false)}
+                        val result=try{measured(DiagnosticArea.DOWNLOADS){runtime.download(chain.thisObject,chain.args)}}catch(_:Exception){registry?.callbackFailure(Feature.DOWNLOADS);LinkHookResult(false)}catch(_:LinkageError){registry?.callbackFailure(Feature.DOWNLOADS);LinkHookResult(false)}
                         if(result.handled){registry?.callbackSuccess(Feature.DOWNLOADS);publishSnapshot(readConfig());null}else chain.proceed()
                     }
                     return@HookInstaller HookHandle{runtime.disable(feature);handle.unhook()}
@@ -278,7 +293,7 @@ class ModuleEntry : XposedModule() {
             registry = r
             listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
                 if (key == null || key == ConfigCodec.KEY) {
-                    try { val config = readConfig(); r.reconcile(config); publishSnapshot(config) }
+                    try { val config = readConfig(); r.reconcile(config); advancedRuntime?.refresh(); publishSnapshot(config) }
                     catch (_: Exception) { r.reconcile(null); event("CONFIG_UPDATE_FAILED") }
                     catch (_: LinkageError) { r.reconcile(null); event("CONFIG_UPDATE_FAILED") }
                 }
@@ -298,6 +313,7 @@ class ModuleEntry : XposedModule() {
                             context = WeakReference(instance)
                             // Track foreground lifecycle even before the independent feature is enabled.
                             try { ensureLinks(param.classLoader).attach(instance); b03Runtime?.attach(instance); workspaceRuntime?.attach(instance) } catch (_: Exception) { event("LINK_SURFACES_UNAVAILABLE") } catch (_: LinkageError) { event("LINK_SURFACES_UNAVAILABLE") }
+                            try { advancedRuntime?.attach(instance) } catch (_: Exception) { event("GECKO_SURFACE_UNAVAILABLE") } catch (_: LinkageError) { event("GECKO_SURFACE_UNAVAILABLE") }
                         }
                         publishSnapshot(readConfig())
                     } catch (_: Exception) { event("DIAGNOSTICS_CONTEXT_UNAVAILABLE") }
@@ -331,6 +347,17 @@ class ModuleEntry : XposedModule() {
             }
         }
     }
+    private fun publishAdvanced(report:AdvancedReport) {
+        val ctx=context.get()?:return
+        diagnosticsExecutor.execute {
+            try {
+                val current=readConfig()?:return@execute
+                if(current.revision!=report.revision)return@execute
+                val bundle=Bundle().apply{putString("apk",TargetProfile.SHA256);putString("report",AdvancedReportCodec.encode(report))}
+                ctx.contentResolver.call(Uri.parse("content://io.github.mikeyphw.iceravenx.diagnostics"),"advanced-report-v1",null,bundle)
+            }catch(_:Exception){event("GECKO_DIAGNOSTICS_UNAVAILABLE")}
+        }
+    }
     private fun shutdown() {
         try { listener?.let { preferences?.unregisterOnSharedPreferenceChangeListener(it) } } catch (_: Exception) { }
         try { registry?.close() } catch (_: Exception) { }
@@ -338,6 +365,8 @@ class ModuleEntry : XposedModule() {
         try{b03Runtime?.close()}catch(_:Exception){}
         try{workspaceRuntime?.close()}catch(_:Exception){}
         try{extensionRuntime?.disable()}catch(_:Exception){}
+        try{advancedRuntime?.close()}catch(_:Exception){}
+        advancedRuntime=null;diagnosticActive=false
         extensionRuntime=null
         workspaceRuntime=null
         b03Runtime=null; linksRuntime=null; listener = null; preferences = null; registry = null; context.clear(); diagnosticsExecutor.shutdownNow()

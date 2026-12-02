@@ -91,6 +91,23 @@ internal class WorkspaceSurfaces(private val loader: ClassLoader) {
         val transferring=(downloads.get(st) as Map<*,*>).values.mapNotNull{d->if(d!=null&&downloadState.isInstance(d)&&terminalDownloads.none{it===downloadStatus.get(d)})downloadSession.get(d) as? String else null}.toSet()
         return View(nativeTabs.map{readTab(requireNotNull(it),id,privateContent,transferring)},restored.getBoolean(st),id)
     }
+    data class SelectedEngine(val engine:Any,val writable:Boolean)
+    fun selectedEngine(a:Activity):SelectedEngine? {
+        val access=access(a)?:return null
+        if(access.privateMode||access.locked||access.tray)return null
+        val st=readState.invoke(store(a.application))?:return null
+        if(!restored.getBoolean(st))return null
+        val id=selected.get(st) as? String?:return null
+        val rows=tabs.get(st) as List<*>;if(rows.size>4096)return null
+        val t=rows.singleOrNull{it!=null&&tab.isInstance(it)&&getId.invoke(it)==id}?:return null
+        val c=getContent.invoke(t)?:return null
+        if(privateField.getBoolean(c)||external.isInstance(getSource.invoke(t)))return null
+        val e=es.get(t)?:return null;if(initializing.getBoolean(e))return null
+        val native=live.get(e)?:return null
+        val transferring=(downloads.get(st) as Map<*,*>).values.any{d->d!=null&&downloadState.isInstance(d)&&terminalDownloads.none{it===downloadStatus.get(d)}&&downloadSession.get(d)==id}
+        val busy=transferring||busyFlags.any{it.getBoolean(c)}||busyLists.any{(it.get(c) as List<*>).isNotEmpty()}||busyObjects.any{it.get(c)!=null}||media.get(t)!=null||mediaActive.getBoolean(lastMedia.get(t))
+        return SelectedEngine(native,!busy)
+    }
     fun isRestored(s:Any):Boolean=restored.getBoolean(readState.invoke(s))
     fun created(action:Any,privateContent:Boolean=false):WorkspaceTab?=if(addAction.isInstance(action))readTab(addedTab.get(action),null,privateContent)else null
     fun keyForEngine(s:Any,e:Any):TabKey? {
