@@ -143,6 +143,12 @@ internal class ExtensionSurfaces(private val loader:ClassLoader) {
         return addonVersion.get(s)==info.key.version&&addonEnabled.getBoolean(s)==info.enabled&&addonAllowed.getBoolean(s)==info.privateAllowed
     }
     fun stockMatches(fragment:Any,info:ExtensionInfo):Boolean = stockRows(fragment,info)?.second?.all{matchesStock(it,info)}==true
+    /** Reuse only the exact installed stock row's already-loaded bitmap; never fetch an icon. */
+    fun stockIcon(fragment:Any,info:ExtensionInfo):android.graphics.Bitmap? {
+        if(activity(fragment)==null||!stockMatches(fragment,info))return null
+        val row=stockRows(fragment,info)?.second?.firstOrNull() ?: return null
+        return (icon.get(row) as? android.graphics.Bitmap)?.takeIf{!it.isRecycled&&it.width in 1..512&&it.height in 1..512}
+    }
     /** Use the embedder's own InstalledState conversion and adapter update. Do not mutate its Gecko caches. */
     fun syncStock(fragment:Any,info:ExtensionInfo):Boolean {
         val a=activity(fragment) ?: return false;if(!mirrored(a,info))return false
