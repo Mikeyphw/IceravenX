@@ -35,6 +35,37 @@ class ModuleEntry : XposedModule() {
     @Volatile private var extensionRuntime:ExtensionRuntime?=null
     private var navigationHandle:io.github.libxposed.api.XposedInterface.HookHandle?=null
     private var navigationLeases=0
+    private var nativeSettingsRuntime: NativeSettingsRuntime? = null
+    private val nativeSettingsHandles = mutableListOf<io.github.libxposed.api.XposedInterface.HookHandle>()
+    /** Optional presentation hooks, independent of registry/activation; exact target admitted first. */
+    private fun installNativeSettings(loader: ClassLoader) {
+        try {
+            val surfaces = NativeSettingsSurfaces(loader)
+            val runtime = NativeSettingsRuntime(surfaces, ::event)
+            nativeSettingsRuntime = runtime
+            nativeSettingsHandles += hook(surfaces.onResume).intercept { chain ->
+                val result = chain.proceed()
+                try { runtime.resume(chain.thisObject) }
+                catch (_: Exception) { runtime.stop(chain.thisObject); event("NATIVE_SETTINGS_UNAVAILABLE") }
+                catch (_: LinkageError) { runtime.stop(chain.thisObject); event("NATIVE_SETTINGS_UNAVAILABLE") }
+                result
+            }
+            for (method in listOf(surfaces.onPause, surfaces.onStop, surfaces.onDestroyView)) {
+                nativeSettingsHandles += hook(method).intercept { chain ->
+                    try { runtime.stop(chain.thisObject) } catch (_: Exception) { event("NATIVE_SETTINGS_CLEANUP_FAILED") }
+                    catch (_: LinkageError) { event("NATIVE_SETTINGS_CLEANUP_FAILED") }
+                    chain.proceed()
+                }
+            }
+        } catch (_: Exception) { closeNativeSettings(); event("NATIVE_SETTINGS_UNSUPPORTED") }
+          catch (_: LinkageError) { closeNativeSettings(); event("NATIVE_SETTINGS_UNSUPPORTED") }
+    }
+    private fun closeNativeSettings() {
+        try { nativeSettingsRuntime?.close() } catch (_: Exception) {} catch (_: LinkageError) {}
+        nativeSettingsRuntime = null
+        nativeSettingsHandles.asReversed().forEach { try { it.unhook() } catch (_: Exception) {} catch (_: LinkageError) {} }
+        nativeSettingsHandles.clear()
+    }
     @Volatile private var linksRuntime: AppLinksRuntime? = null
     private val diagnosticMeter=DiagnosticMeter()
     @Volatile private var diagnosticActive=false
@@ -102,7 +133,12 @@ class ModuleEntry : XposedModule() {
             val app = param.applicationInfo
             val apk = File(app.sourceDir)
             if (!TargetProfile.allowsArtifact(sha256(apk), !app.splitSourceDirs.isNullOrEmpty())) { event("UNSUPPORTED_APK"); return }
-            preferences = getRemotePreferences(ConfigCodec.GROUP)
+            installNativeSettings(param.classLoader)
+            // The optional entry can show disconnected/recovery state even when the
+            // enhancement preference connection itself cannot be established.
+            preferences = try { getRemotePreferences(ConfigCodec.GROUP) }
+            catch (_: Exception) { event("FOUNDATION_CONFIG_UNAVAILABLE"); return }
+            catch (_: LinkageError) { event("FOUNDATION_CONFIG_UNAVAILABLE"); return }
             // Layout and theme are process-bound. Mid-session edits take effect on a browser restart.
             val bootAppearance=readConfig()?.takeIf{it.allows(Feature.APPEARANCE)}?.appearance
             val r = HookRegistry(HookInstaller { feature ->
@@ -359,6 +395,7 @@ class ModuleEntry : XposedModule() {
         }
     }
     private fun shutdown() {
+        closeNativeSettings()
         try { listener?.let { preferences?.unregisterOnSharedPreferenceChangeListener(it) } } catch (_: Exception) { }
         try { registry?.close() } catch (_: Exception) { }
         try { linksRuntime?.close() } catch (_: Exception) {}

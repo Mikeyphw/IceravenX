@@ -2264,5 +2264,167 @@
       "descriptor": "Lorg/mozilla/geckoview/GeckoSessionSettings;->VIEWPORT_MODE_MOBILE:I",
       "flags": 25
     }
-  ]
+  ],
+  "native_settings_methods": [
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/FragmentActivity;",
+      "flags": 17,
+      "code_offset": 11500200
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/fragment/app/Fragment;->onPause()V",
+      "flags": 1,
+      "code_offset": 11502300
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/preference/Preference;-><init>(Landroid/content/Context;)V",
+      "flags": 65537,
+      "code_offset": 12735188
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/preference/Preference;->setKey(Ljava/lang/String;)V",
+      "flags": 17,
+      "code_offset": 12738288
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/preference/Preference;->setSummary(Ljava/lang/CharSequence;)V",
+      "flags": 1,
+      "code_offset": 12738364
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/preference/Preference;->setTitle(Ljava/lang/CharSequence;)V",
+      "flags": 17,
+      "code_offset": 12738428
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/preference/PreferenceGroup;->addPreference(Landroidx/preference/Preference;)V",
+      "flags": 17,
+      "code_offset": 12743688
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/preference/PreferenceGroup;->findPreference(Ljava/lang/CharSequence;)Landroidx/preference/Preference;",
+      "flags": 17,
+      "code_offset": 12744352
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/preference/PreferenceGroup;->removePreferenceInt(Landroidx/preference/Preference;)V",
+      "flags": 17,
+      "code_offset": 12744868
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/preference/Preference$OnPreferenceClickListener;->onPreferenceClick(Landroidx/preference/Preference;)Z",
+      "flags": 1025,
+      "code_offset": 0
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/preference/PreferenceGroupAdapter$1;->run()V",
+      "flags": 17,
+      "code_offset": 12745052
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/fenix/settings/SettingsFragment;->onDestroyView()V",
+      "flags": 17,
+      "code_offset": 8190360
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/fenix/settings/SettingsFragment;->onResume()V",
+      "flags": 17,
+      "code_offset": 8193564
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/fenix/settings/SettingsFragment;->onStop()V",
+      "flags": 17,
+      "code_offset": 8196260
+    }
+  ],
+  "native_settings_fields": [
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/fragment/app/Fragment;->mAdded:Z",
+      "flags": 1
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/fragment/app/Fragment;->mState:I",
+      "flags": 1
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/fragment/app/Fragment;->mView:Landroid/view/View;",
+      "flags": 1
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/preference/PreferenceFragmentCompat;->mPreferenceManager:Landroidx/preference/PreferenceManager;",
+      "flags": 1
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/preference/PreferenceManager;->mPreferenceScreen:Landroidx/preference/PreferenceScreen;",
+      "flags": 1
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/preference/Preference;->mListener:Landroidx/preference/PreferenceGroupAdapter;",
+      "flags": 1
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/preference/Preference;->mOnClickListener:Landroidx/preference/Preference$OnPreferenceClickListener;",
+      "flags": 1
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/preference/Preference;->mOrder:I",
+      "flags": 1
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/preference/Preference;->mParentGroup:Landroidx/preference/PreferenceGroup;",
+      "flags": 1
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/preference/Preference;->mPersistent:Z",
+      "flags": 1
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/preference/PreferenceGroupAdapter;->mHandler:Landroid/os/Handler;",
+      "flags": 17
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/preference/PreferenceGroupAdapter;->mSyncRunnable:Landroidx/preference/PreferenceGroupAdapter$1;",
+      "flags": 17
+    }
+  ],
+  "native_settings_active_methods": [
+    "Landroidx/fragment/app/Fragment;->onPause()V",
+    "Lorg/mozilla/fenix/settings/SettingsFragment;->onDestroyView()V",
+    "Lorg/mozilla/fenix/settings/SettingsFragment;->onResume()V",
+    "Lorg/mozilla/fenix/settings/SettingsFragment;->onStop()V"
+  ],
+  "native_settings_anchor": {
+    "xml": "res/xml/preferences.xml",
+    "xml_sha256": "7c020b0e4612ce889ba77177de4db742e5aad50b61aec8c6b86fd7ed91b1b634",
+    "resource_table_sha256": "8b5cf4f52cd21b0564e5504f1e7a48320d4568866bd5823675426c3c0ff56bc7",
+    "key": "pref_key_customize",
+    "key_resource_id": 2132019403,
+    "general_title_resource_id": 2132019994
+  }
 }

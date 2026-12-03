@@ -44,6 +44,16 @@ class DiagnosticsProvider : ContentProvider() {
         val ctx = context ?: throw SecurityException("provider unavailable")
         if (!trustedCaller(ctx)) throw SecurityException("caller not admitted")
         require(arg == null && extras != null)
+        if (method == NativeSettingsProtocol.READ || method == NativeSettingsProtocol.EDIT) {
+            // Existing exact UID/package/version/signer/APK gate above applies to every request.
+            val edit = if (method == NativeSettingsProtocol.EDIT) NativeSettingsWire.decodeEdit(extras)
+                       else { require(extras.keySet().isEmpty()); null }
+            val token = Binder.clearCallingIdentity()
+            try {
+                val controller = (ctx.applicationContext as CoreApplication).controller
+                return NativeSettingsWire.reply(if (edit == null) controller.nativeSettingsRead() else controller.nativeSettingsEdit(edit))
+            } finally { Binder.restoreCallingIdentity(token) }
+        }
         if (method == "download-admit-v1" || method == "termux-review-v1") {
             require(extras.keySet()==setOf("revision","source","id","url","name","mime","bytes","rule"))
             val revision=extras.getLong("revision",-1);val source=extras.getString("source") ?: error("source")

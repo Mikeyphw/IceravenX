@@ -11,3 +11,5 @@ The supplied Iceraven APK is admitted by its exact digest, not just its version 
 B10/M11 consolidates the [security and release-candidate audit](docs/M11-SECURITY-RELEASE.md). The device acceptance roster is available with `python3 -B -m tools.acceptance plan`; no public release or device acceptance is implied by source delivery.
 
 [B10-HF02 and UX01](docs/UX01-SHARED-PRESENTATION.md) add targeted hosted plugin-resolution recovery and shared presentation primitives. Full screen redesigns and device acceptance remain separate.
+
+UX02 adds a [native Iceraven Settings → General entry](docs/UX02-NATIVE-SETTINGS.md) with a reviewed activation/feature editor and standalone companion fallback, subject to exact target/runtime admission.
