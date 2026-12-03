@@ -20,13 +20,13 @@ internal class WorkspacePanel(private val activity:Activity,private val runtime:
     private var page=0
     private lateinit var rows:LinearLayout
     private lateinit var root:LinearLayout
-    private fun dp(n:Int)=(n*activity.resources.displayMetrics.density).toInt()
-    private fun column()=LinearLayout(activity).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(14),dp(8),dp(14),dp(8))}
-    private fun text(value:String)=TextView(activity).apply{text=value;setPadding(0,dp(6),0,dp(6))}
+    private fun dp(n:Int)=NativeUiComponents.dp(activity,n)
+    private fun column()=NativeUiComponents.panel(activity)
+    private fun text(value:String)=NativeUiComponents.label(activity,value)
     private fun label(raw:String,limit:Int=220)=raw.filterNot{it.isISOControl()||it.code in 0x202a..0x202e||it.code in 0x2066..0x2069}.take(limit)
     private fun notify(message:String){Toast.makeText(activity,message,Toast.LENGTH_SHORT).show()}
     private fun run(action:()->Unit){try{runtime.state(privateMode);action()}catch(_:Exception){notify("Workspace action refused. Refresh the live tabs and try again.") }catch(_:LinkageError){notify("Native workspace surface unavailable.")}}
-    private fun button(parent:LinearLayout,title:String,enabled:Boolean=true,action:()->Unit){parent.addView(Button(activity).apply{text=title;setAllCaps(false);isEnabled=enabled;setOnClickListener{run(action)}})}
+    private fun button(parent:LinearLayout,title:String,enabled:Boolean=true,action:()->Unit){parent.addView(NativeUiComponents.button(activity,title,enabled){run(action)})}
     private fun input(parent:LinearLayout,title:String,value:String="",number:Boolean=false):EditText {
         parent.addView(text(title));return EditText(activity).apply{setSingleLine(true);inputType=if(number)InputType.TYPE_CLASS_NUMBER else InputType.TYPE_CLASS_TEXT;setText(value);parent.addView(this)}
     }

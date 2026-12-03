@@ -60,9 +60,9 @@ internal class MediaRuntime(private val surfaces:MediaSurfaces,private val activ
     private fun toast(a:Activity,result:String){Toast.makeText(a,result,Toast.LENGTH_SHORT).show()}
     private fun open(a:Activity){
         closeDialog();val reviewed=current(a)?:return;val live=previous?:return
-        val layout=LinearLayout(a).apply{orientation=LinearLayout.VERTICAL;setPadding(24,16,24,16)}
-        fun row(text:String){layout.addView(TextView(a).apply{this.text=text})}
-        fun option(text:String,callback:()->Unit){layout.addView(Button(a).apply{this.text=text;setOnClickListener{guarded{callback()}}})}
+        val layout=NativeUiComponents.panel(a)
+        fun row(text:String){layout.addView(NativeUiComponents.label(a,text))}
+        fun option(text:String,callback:()->Unit){layout.addView(NativeUiComponents.button(a,text){guarded{callback()}})}
         fun number(v:Double?)=v?.let{String.format(java.util.Locale.ROOT,"%.1f",it)}?:"Unknown"
         if(live.label.isNotEmpty())row(live.label)
         row("${reviewed.playback} · ${number(reviewed.position)} / ${number(reviewed.duration)} s · ${number(reviewed.rate)}×")

@@ -7,6 +7,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import time
 import tempfile
 import urllib.request
 import zipfile
@@ -42,6 +43,75 @@ def check_zip(archive, dest, version=VERSION):
     if not binary.is_file() or not os.access(binary,os.X_OK): raise Refused('Gradle executable missing')
     return binary
 
+# This exact configuration-stage failure has occurred on required CI while the
+# independent CI24 job successfully resolved the same pinned plugin and compiled
+# the same source. Retry configuration, never a failed compilation/test/lint task.
+COMPOSE_RESOLUTION = "Plugin [id: 'org.jetbrains.kotlin.plugin.compose', version: '2.4.21', apply: false] was not found in any of the following sources:"
+COMPOSE_ARTIFACT = "could not resolve plugin artifact 'org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin:2.4.21'"
+RETRY_DELAYS = (15, 30)
+
+class GradleAttempt:
+    """Bounded state derived from the real streamed Gradle output."""
+    def __init__(self):
+        self.tasks_started = False
+        self.plugin_missing = False
+        self.artifact_missing = False
+        self.failure = False
+        self.success = False
+        self.other_problem = False
+        self.problems = 0
+        self.in_problem = False
+        self.problem_seen = False
+
+    def observe(self, line):
+        line = line.strip()
+        if line.startswith('> Task '):
+            self.tasks_started = True
+        if line == '* What went wrong:':
+            self.problems += 1
+            self.in_problem = True
+        elif self.in_problem and line:
+            if line == COMPOSE_RESOLUTION:
+                self.plugin_missing = True
+            else:
+                self.other_problem = True
+            self.problem_seen = True
+            self.in_problem = False
+        if COMPOSE_ARTIFACT in line:
+            self.artifact_missing = True
+        if line.startswith('BUILD FAILED'):
+            self.failure = True
+        if line.startswith('BUILD SUCCESSFUL'):
+            self.success = True
+
+    def retryable(self, code):
+        return (code == 1 and self.failure and not self.success and self.problems == 1
+                and self.problem_seen and self.plugin_missing and self.artifact_missing
+                and not self.other_problem and not self.tasks_started)
+
+
+def run_gradle(gradle, args, env):
+    command = [str(gradle), '--no-daemon', '--console=plain', *args]
+    for index in range(len(RETRY_DELAYS) + 1):
+        attempt = GradleAttempt()
+        # Always stream the original failure and preserve its real exit status.
+        # The archive and toolchain remain the exact verified bytes for every try.
+        with subprocess.Popen(command, env=env, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True, encoding='utf-8',
+                              errors='replace') as process:
+            assert process.stdout is not None
+            for line in process.stdout:
+                print(line, end='', flush=True)
+                attempt.observe(line)
+            code = process.wait()
+        if index == len(RETRY_DELAYS) or not attempt.retryable(code):
+            return code
+        delay = RETRY_DELAYS[index]
+        print(f'Gradle configuration-only Compose resolution failure (exit {code}); '
+              f'retrying pinned build in {delay}s ({index + 2}/{len(RETRY_DELAYS) + 1}).', flush=True)
+        time.sleep(delay)
+    raise AssertionError('unreachable retry loop')
+
 def run(args):
     if os.environ.get('GITHUB_ACTIONS')!='true' or os.environ.get('CI')!='true': raise Refused('Android Gradle is hosted CI only')
     tmp=os.environ.get('TMPDIR') or os.environ.get('RUNNER_TEMP')
@@ -57,7 +127,7 @@ def run(args):
         if digest(archive)!=SHA256: raise Refused('Gradle distribution SHA-256 mismatch')
         gradle=check_zip(archive,work)
         env=dict(os.environ,TMPDIR=raw)
-        return subprocess.run([str(gradle),'--no-daemon',*args],env=env,check=False).returncode
+        return run_gradle(gradle,args,env)
 
 if __name__=='__main__':
     try: sys.exit(run(sys.argv[1:]))

@@ -1,1 +1,59 @@
-:root{color-scheme:light dark;font:16px/1.45 system-ui,sans-serif;background:Canvas;color:CanvasText}*{box-sizing:border-box}body{margin:0 auto;padding:1rem;max-width:55rem;min-width:0}h1{font-size:1.4rem;margin:0}h2{font-size:1.1rem}p{margin:.5rem 0}button,input,select,textarea{font:inherit;max-width:100%}button{border:1px solid GrayText;border-radius:.55rem;background:ButtonFace;color:ButtonText;padding:.5rem .75rem;min-height:44px;cursor:pointer}button:disabled{opacity:.55;cursor:default}input:not([type=checkbox]),select,textarea{width:100%;padding:.45rem;border:1px solid GrayText;border-radius:.35rem;background:Field;color:FieldText}input[type=checkbox]{width:1.25rem;height:1.25rem;flex-shrink:0}label{display:block;overflow-wrap:anywhere}label.toggle,article label{display:flex;gap:.65rem;align-items:center;min-height:44px}.actions{display:flex;gap:.5rem;flex-wrap:wrap;margin:.65rem 0}.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.55rem}#links{max-height:45vh;overflow:auto;border:1px solid GrayText;border-radius:.55rem}article{padding:.6rem;border-bottom:1px solid GrayText;overflow-wrap:anywhere}article:last-child{border:0}.url,details p{font-size:.85rem;overflow-wrap:anywhere;white-space:pre-wrap}details{margin:.5rem 0}summary{cursor:pointer;min-height:32px}textarea{resize:vertical}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid Highlight;outline-offset:2px}
+/* UX01 shared presentation roles. The browser owns actual light/dark/forced colors. */
+:root {
+    color-scheme: light dark;
+    font: 1rem/1.5 system-ui, sans-serif;
+    --icx-space-small: .25rem;
+    --icx-space-compact: .5rem;
+    --icx-corner: .75rem;
+    --icx-space-content: 1rem;
+    --icx-space-page: 1.25rem;
+    --icx-space-section: 1.5rem;
+    --icx-touch: max(48px, 3rem);
+    --icx-surface: Canvas;
+    --icx-on-surface: CanvasText;
+    --icx-control: ButtonFace;
+    --icx-on-control: ButtonText;
+    --icx-field: Field;
+    --icx-on-field: FieldText;
+    --icx-outline: GrayText;
+    --icx-focus: Highlight;
+    background: var(--icx-surface);
+    color: var(--icx-on-surface);
+}
+* { box-sizing: border-box; }
+body { margin: 0 auto; padding: var(--icx-space-page); max-width: 55rem; min-width: 0; }
+h1 { font-size: 1.4rem; margin: 0; overflow-wrap: anywhere; }
+h2 { font-size: 1.1rem; margin-block: var(--icx-space-section) var(--icx-space-compact); overflow-wrap: anywhere; }
+p { margin: var(--icx-space-compact) 0; overflow-wrap: anywhere; }
+button, input, select, textarea { font: inherit; max-width: 100%; min-width: 0; }
+button {
+    border: 1px solid var(--icx-outline); border-radius: var(--icx-corner);
+    background: var(--icx-control); color: var(--icx-on-control);
+    padding: var(--icx-space-compact) var(--icx-corner); min-height: var(--icx-touch);
+    cursor: pointer; overflow-wrap: anywhere;
+}
+button:disabled { opacity: .65; cursor: default; }
+input:not([type=checkbox]), select, textarea {
+    width: 100%; padding: var(--icx-space-compact); min-height: var(--icx-touch);
+    border: 1px solid var(--icx-outline); border-radius: var(--icx-space-compact);
+    background: var(--icx-field); color: var(--icx-on-field);
+}
+input[type=checkbox] { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+label { display: block; overflow-wrap: anywhere; }
+label.toggle, article label { display: flex; gap: var(--icx-space-compact); align-items: center; min-height: var(--icx-touch); }
+.actions { display: flex; gap: var(--icx-space-compact); flex-wrap: wrap; margin: var(--icx-corner) 0; }
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: var(--icx-space-compact); }
+#links { max-height: 45vh; overflow: auto; border: 1px solid var(--icx-outline); border-radius: var(--icx-corner); }
+article { padding: var(--icx-corner); border-bottom: 1px solid var(--icx-outline); overflow-wrap: anywhere; }
+article:last-child { border: 0; }
+.url, details p { font-size: .85rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+details { margin: var(--icx-space-compact) 0; }
+summary { cursor: pointer; min-height: var(--icx-touch); padding-block: var(--icx-space-compact); }
+textarea { resize: vertical; }
+[role=status], [aria-live] { overflow-wrap: anywhere; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, textarea:focus-visible {
+    outline: 3px solid var(--icx-focus); outline-offset: 2px;
+}
+@media (forced-colors: active) {
+    button:disabled { opacity: 1; color: GrayText; }
+}

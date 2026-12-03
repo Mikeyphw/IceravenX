@@ -9,3 +9,5 @@ Local lightweight validation: `python3 -B tools/qa.py fast`. Android Gradle buil
 The supplied Iceraven APK is admitted by its exact digest, not just its version string. See [compatibility and device acceptance](docs/M00-FOUNDATION.md).
 
 B10/M11 consolidates the [security and release-candidate audit](docs/M11-SECURITY-RELEASE.md). The device acceptance roster is available with `python3 -B -m tools.acceptance plan`; no public release or device acceptance is implied by source delivery.
+
+[B10-HF02 and UX01](docs/UX01-SHARED-PRESENTATION.md) add targeted hosted plugin-resolution recovery and shared presentation primitives. Full screen redesigns and device acceptance remain separate.
