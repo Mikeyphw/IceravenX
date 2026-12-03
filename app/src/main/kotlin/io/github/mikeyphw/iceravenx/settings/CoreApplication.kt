@@ -95,10 +95,15 @@ class SettingsController(private val ctx: Context) : XposedServiceHelper.OnServi
         refresh();return config==next
     }
     @Synchronized fun restorePreviousGecko() { try { val saved=GeckoCodec.import(geckoBackup.getString("profiles",null)?:error("no backup"));update{it.edit(safeMode=true,gecko=saved)} } catch (_:Exception) {message="No valid previous Gecko profile."} }
-    @Synchronized fun restorePreviousB03() { try { val saved=B03Codec.decode(b03Backup.getString("profiles",null) ?: error("no backup"));update {it.edit(safeMode=true,b03=saved)} } catch (_:Exception) {message="No valid previous download/routing configuration."} }
-    @Synchronized fun restorePreviousLinks() {
-        try { val raw=linkBackup.getString("profiles",null) ?: error("no backup"); val previous=LinkSettingsCodec.decode(raw); update { it.edit(safeMode=true,links=previous) } } catch (_:Exception) { message="No valid previous link configuration." }
-    }
+    @Synchronized fun restorePreviousB03(expected:Config):Boolean = try {
+        val saved=B03Codec.decode(b03Backup.getString("profiles",null) ?: error("no backup"))
+        update { require(it==expected);it.edit(safeMode=true,b03=saved) }
+    } catch (_:Exception) {message="No valid previous download/routing configuration.";false}
+    @Synchronized fun restorePreviousLinks(expected:Config):Boolean = try {
+        val raw=linkBackup.getString("profiles",null) ?: error("no backup")
+        val previous=LinkSettingsCodec.decode(raw)
+        update { require(it==expected);it.edit(safeMode=true,links=previous) }
+    } catch (_:Exception) {message="No valid previous link configuration.";false}
     @Synchronized fun reset() {
         val p = remote ?: return
         try {

@@ -102,3 +102,6 @@ Separate UX track: [design system, navigation, reusable primitives and reference
 
 ## UX05 — Media and contextual browser actions
 See [UX05 design, integration and acceptance](UX05-MEDIA-CONTEXT.md). Hosted and physical acceptance remain separate.
+
+## UX06 — App links, downloads and routing editors
+[Policy editor, reviewed queue, native chooser and acceptance](UX06-ROUTING-DOWNLOADS.md). Hosted and physical acceptance are independent.

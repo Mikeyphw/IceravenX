@@ -99,8 +99,8 @@ class MainActivity : ComponentActivity() {
                         OutlinedButton(onClick = { navigate(SettingsSection.FEATURES) }, modifier = Modifier.fillMaxWidth()) { Text("Choose features") }
                     }
                     SettingsSection.FEATURES -> CompanionFeatures(settings, config, report, navigate)
-                    SettingsSection.APP_LINKS -> if (config != null) AppLinksSettings(settings, config)
-                    SettingsSection.TRANSFERS -> if (config != null) B03SettingsScreen(settings, config)
+                    SettingsSection.APP_LINKS -> if (config != null) AppLinksSettings(settings, config, selected == SettingsSection.APP_LINKS)
+                    SettingsSection.TRANSFERS -> if (config != null) B03SettingsScreen(settings, config, selected == SettingsSection.TRANSFERS)
                     SettingsSection.APPEARANCE -> if (config != null) AppearanceSettingsScreen(settings, config)
                     SettingsSection.MEDIA -> if (config != null) MediaSettingsScreen(config, selected == SettingsSection.MEDIA) { settings.config }
                     SettingsSection.ADVANCED -> if (config != null) {

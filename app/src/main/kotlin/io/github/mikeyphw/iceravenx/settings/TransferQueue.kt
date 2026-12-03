@@ -95,6 +95,11 @@ object TransferQueue {
             .setPersisted(true).setMinimumLatency(wait).build()
         return scheduler.schedule(info)==JobScheduler.RESULT_SUCCESS
     }
+    @Synchronized internal fun controlReviewed(ctx:Context,reviewed:TransferRecord,action:RoutingPresentation.QueueAction):Boolean {
+        val current=get(ctx,reviewed.spec.id) ?: return false
+        if(!RoutingPresentation.sameTransfer(reviewed,current)||action !in RoutingPresentation.actions(current))return false
+        return control(ctx,reviewed.spec.id,action.verb)
+    }
     @Synchronized fun control(ctx:Context,id:String,action:String):Boolean {
         val r=get(ctx,id) ?: return false
         val next=when(action){

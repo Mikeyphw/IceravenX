@@ -32,7 +32,7 @@ class SharedUiContract(unittest.TestCase):
         self.assertEqual(len(used), 9)
         self.assertIn('SettingsNavigation.sections(config != null)', main)
         self.assertIn('IcxRouteHost(sections, selected,', main)
-        for name in ('AppLinksSettings(settings, config)', 'B03SettingsScreen(settings, config)',
+        for name in ('AppLinksSettings(settings, config, selected == SettingsSection.APP_LINKS)', 'B03SettingsScreen(settings, config, selected == SettingsSection.TRANSFERS)',
                      'AppearanceSettingsScreen(settings, config)', 'MediaSettingsScreen(config, selected == SettingsSection.MEDIA) { settings.config }',
                      'AdvancedSettingsScreen(settings,config,advanced)'):
             self.assertEqual(main.count(name), 1)

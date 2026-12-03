@@ -1,0 +1,9 @@
+# UX06 — App links, routing and downloads
+
+The companion separates app-link profiles and global policy, installed-app bindings, searchable rules, simulation, and backup/history. Routing and download settings use separate profile, navigation-rule, download-rule, simulator, queue and backup pages. Rules show selectors, priorities, conflicts, expiry and chosen destinations. Existing typed policy engines and signed-app identities remain authoritative. The editors retain in-memory drafts only; save/remove and profile restore/import operations are explicitly reviewed against the exact configuration, with safe mode for imported/restored settings. Simulator results invalidate when inputs/configuration change; they neither launch apps nor enqueue files.
+
+The queue has searchable phase-filtered rows, observed bytes/progress, scheduling details, phase-appropriate actions and explicit reviews for cancel, restart, history removal and file deletion. Reviewed actions revalidate ownership, phase, attempt and commit hash under the queue lock. Public HTTPS batches validate the exact request before review, preserve the reviewed identity through submission and block automatic retry after uncertain acceptance. Existing SAF export verifies the owned completed file hash; no credentials, private URLs or new background permissions are added.
+
+Native download and routing destination dialogs start with no selected external/managed action. Existing stock fallback, session validation, cancellation, signed target and privacy checks remain in place. No automatic retry or implicit destination selection is introduced.
+
+Acceptance: JVM presentation/validation cases, exact integration contracts, native API compilation and existing Python/Web/XPI regressions. Hosted Compose compilation, UI rendering, device lifecycle, keyboard/TalkBack, large fonts, themes, SAF, signer changes, private mode and real transfer/route acceptance remain independent gates.
