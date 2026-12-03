@@ -161,7 +161,7 @@ internal class B03Runtime(private val surfaces:B03Surfaces,private val config:(F
         val labels=mutableListOf("Use Iceraven's original downloader")
         val actions=mutableListOf<()->Unit>({finishNative()})
         if(rule.destination in setOf(DownloadDestination.ASK,DownloadDestination.MANAGED)){
-            labels+="Queue in IceravenX · ${rule.directory}"
+            labels+="Queue in IceravenX · ${rule.directory}\n${if(rule.wifiOnly)"Wi-Fi only" else "Any network"} · ${if(rule.maxBytes>0)"Max ${rule.maxBytes} bytes" else "No byte limit"} · ${rule.delayMinutes} min delay"
             actions+={if(valid()&&done.compareAndSet(false,true)){
                 asyncBridge({queue(c,"download",id,d.request,rule.id)}){status->when(status){
                     "ACCEPTED"->{surfaces.consume(d);toast("Added to IceravenX queue.")}
@@ -179,17 +179,21 @@ internal class B03Runtime(private val surfaces:B03Surfaces,private val config:(F
         }}}
         if(labels.size==1){unmark(id);return LinkHookResult(false)}
         return try{
-            val picker=AlertDialog.Builder(a).setTitle("Download ${d.request.filename} · ${d.request.url.take(120)}")
-                .setSingleChoiceItems(labels.toTypedArray(),0,null)
+            var selected=-1
+            val picker=AlertDialog.Builder(a).setTitle("Download · ${d.request.filename}\n${WebTarget.parse(d.request.url)?.host.orEmpty()}")
+                .setSingleChoiceItems(labels.toTypedArray(),selected){dialog,which->
+                    selected=which;(dialog as? AlertDialog)?.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled=RoutingPresentation.selectedIndex(selected,actions.size)!=null
+                }
                 .setNegativeButton("Cancel request"){_,_->safeCall{cancel()}}
                 .setPositiveButton("Continue"){dlg,_->safeCall{
-                    val which=(dlg as AlertDialog).listView.checkedItemPosition.coerceIn(0,actions.lastIndex)
-                    if(valid())actions[which]() else if(surfaces.isPending(d))finishNative()
+                    val which=RoutingPresentation.selectedIndex((dlg as AlertDialog).listView.checkedItemPosition,actions.size)
+                    if(valid()&&which!=null)actions[which]() else if(surfaces.isPending(d))finishNative()
                 }}.create()
             picker.setOnCancelListener{safeCall{cancel()}}
             picker.setOnDismissListener{if(dialog===picker){dialog=null;promptFeature=null;closePrompt=null};if(!done.get())safeCall{cancel()}}
             promptFeature=Feature.DOWNLOADS;closePrompt={safeCall{finishNative()}};dialog=picker
-            picker.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE);picker.show();LinkHookResult(true)
+            picker.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE);picker.show()
+            picker.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled=false;LinkHookResult(true)
         }catch(_:Exception){unmark(id);dialog=null;promptFeature=null;closePrompt=null;LinkHookResult(false)}
     }
     private fun loadOnce(engine:Any,url:String){
@@ -253,13 +257,14 @@ internal class B03Runtime(private val surfaces:B03Surfaces,private val config:(F
                 }
                 if(!rule.confirm&&d.action in setOf(NavigationAction.DESKTOP,NavigationAction.WORKSPACE)){try{action(0)}finally{unmark(key)};return@post}
                 val message="${d.action.name.replace('_',' ')}\n${target.take(1000)}\nNo browser credentials or headers are shared."
-                val builder=AlertDialog.Builder(active).setTitle("IceravenX URL routing")
-                if(handlers.isNotEmpty())builder.setTitle("Open ${target.take(160)} in…").setSingleChoiceItems(handlers.map{"${it.label} · ${it.app.pkg}"}.toTypedArray(),0,null) else builder.setMessage(message)
+                val builder=AlertDialog.Builder(active).setTitle("Route · ${RoutingPresentation.words(d.action)}")
+                if(handlers.isNotEmpty())builder.setTitle("Choose destination · ${target.take(160)}").setSingleChoiceItems(handlers.map{"${it.label} · ${it.app.pkg}"}.toTypedArray(),-1){dialog,which->(dialog as? AlertDialog)?.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled=RoutingPresentation.selectedIndex(which,handlers.size)!=null} else builder.setMessage(message)
                 val picker=builder.setNegativeButton("Open original"){_,_->safeCall{if(done.compareAndSet(false,true))fallback()}}
-                    .setPositiveButton("Confirm"){dlg,_->safeCall{action(if(handlers.isEmpty())0 else (dlg as AlertDialog).listView.checkedItemPosition.coerceIn(0,handlers.lastIndex))}}.create()
+                    .setPositiveButton("Confirm"){dlg,_->safeCall{if(handlers.isEmpty())action(0)else RoutingPresentation.selectedIndex((dlg as AlertDialog).listView.checkedItemPosition,handlers.size)?.let{action(it)}}}.create()
                 picker.setOnDismissListener{unmark(key);if(dialog===picker){dialog=null;promptFeature=null;closePrompt=null}}
                 promptFeature=Feature.URL_ROUTING;closePrompt={safeCall{if(done.compareAndSet(false,true))fallback()}};dialog=picker
                 picker.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE);picker.show()
+                if(handlers.isNotEmpty())picker.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled=false
             }catch(_:Exception){unmark(key);safeCall{fallback()}}
         }
         return LinkHookResult(true,surfaces.links.deny)

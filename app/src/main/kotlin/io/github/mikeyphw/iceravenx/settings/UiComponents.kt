@@ -1,6 +1,7 @@
 package io.github.mikeyphw.iceravenx.settings
 
 import android.os.Build
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -113,7 +114,7 @@ import kotlin.math.roundToInt
         .padding(vertical = UiMetrics.COMPACT.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = UiMetrics.CORNER.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(description, style = MaterialTheme.typography.bodySmall)
+            if(description.isNotBlank()) Text(description, style = MaterialTheme.typography.bodySmall)
         }
         Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
@@ -166,4 +167,37 @@ import kotlin.math.roundToInt
             visible?.placeRelative(0, 0)
         }
     }
+}
+
+/** Editor section changes retain drafts in the owning screen, never in saved-instance state. */
+@Composable internal fun <T> IcxEditorTabs(values:List<T>,selected:T,label:(T)->String,select:(T)->Unit) {
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(UiMetrics.COMPACT.dp)) {
+        values.forEach { option -> FilterChip(selected=option==selected,onClick={select(option)},label={Text(label(option))},modifier=Modifier.heightIn(min=UiMetrics.TOUCH.dp)) }
+    }
+}
+@Composable internal fun IcxRuleCard(row:io.github.mikeyphw.iceravenx.foundation.RoutingPresentation.RuleRow,onEdit:()->Unit,onRemove:()->Unit) {
+    OutlinedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(UiMetrics.CONTENT.dp),verticalArrangement=Arrangement.spacedBy(UiMetrics.COMPACT.dp)) {
+            Text(row.title,style=MaterialTheme.typography.titleMedium)
+            Text(row.scope,style=MaterialTheme.typography.bodyMedium)
+            Text(row.detail,style=MaterialTheme.typography.bodySmall)
+            if(row.conflict)Text("Conflicting rule · review precedence",color=MaterialTheme.colorScheme.error)
+            if(row.expired)Text("Expired · not applied",style=MaterialTheme.typography.labelMedium)
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(UiMetrics.COMPACT.dp)) {
+                TextButton(onClick=onEdit,modifier=Modifier.weight(1f).heightIn(min=UiMetrics.TOUCH.dp)){Text("Edit")}
+                TextButton(onClick=onRemove,modifier=Modifier.weight(1f).heightIn(min=UiMetrics.TOUCH.dp)){Text("Remove")}
+            }
+        }
+    }
+}
+@Composable internal fun IcxSearch(value:String,change:(String)->Unit,label:String) {
+    OutlinedTextField(value,{change(it.take(128))},label={Text(label)},singleLine=true,modifier=Modifier.fillMaxWidth(),trailingIcon={if(value.isNotEmpty())TextButton(onClick={change("")}){Text("Clear")}})
+}
+
+/** Large reviewed rule/batch descriptions remain readable at enlarged font sizes. */
+@Composable internal fun IcxEditorReview(title:String,description:String,onConfirm:()->Unit,onDismiss:()->Unit) {
+    AlertDialog(onDismissRequest=onDismiss,title={Text(title)},text={
+        Column(Modifier.fillMaxWidth().heightIn(max=360.dp).verticalScroll(rememberScrollState())){Text(description)}
+    },confirmButton={TextButton(onClick=onConfirm,modifier=Modifier.heightIn(min=UiMetrics.TOUCH.dp)){Text("Confirm")}},
+        dismissButton={TextButton(onClick=onDismiss,modifier=Modifier.heightIn(min=UiMetrics.TOUCH.dp)){Text("Cancel")}})
 }
