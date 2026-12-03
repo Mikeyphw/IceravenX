@@ -10,6 +10,7 @@ import statistics
 import subprocess
 import sys
 from pathlib import Path
+
 from tools import qa
 
 HASH = re.compile(r'[0-9a-f]{64}')
@@ -42,7 +43,7 @@ def plan(root):
     doc=read(root/'config/acceptance/m11.json')
     require(set(doc)=={'schema_version','cases','performance_metrics','minimum_samples'} and doc['schema_version']==1,'bad acceptance plan')
     cases=doc['cases'];ids=[r['id'] for r in cases]
-    require(len(ids)==len(set(ids)) and set(r['milestone'] for r in cases)==set(qa.MILESTONES),'incomplete acceptance roster')
+    require(len(ids)==len(set(ids)) and {r['milestone'] for r in cases}==set(qa.MILESTONES),'incomplete acceptance roster')
     require(all(set(r)=={'id','milestone','description'} and re.fullmatch(r'[a-z][a-z0-9_]{1,60}',r['id']) and 0<len(r['description'])<=300 for r in cases),'invalid case roster')
     require(doc['performance_metrics']==['startup_ms','navigation_ms','peak_pss_kib'] and doc['minimum_samples']==5,'invalid performance plan')
     return doc

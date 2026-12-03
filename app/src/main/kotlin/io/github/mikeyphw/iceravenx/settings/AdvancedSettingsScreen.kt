@@ -79,20 +79,8 @@ import java.security.MessageDigest
         Text("Suspend on memory pressure",modifier=Modifier.weight(1f));Switch(c.performance.suspendOnPressure,{v->settings.update{it.edit(performance=it.performance.copy(suspendOnPressure=v))}})
     }
     ChoiceRow("Minimum inactive minutes",c.performance.inactiveMinutes.toString(),listOf(5,10,15,30,60,120).map{it.toString()}){v->settings.update{it.edit(performance=it.performance.copy(inactiveMinutes=v.toInt()))}}
-    if(report==null)Text("No fresh, matching browser report. Open the admitted browser and enable the relevant features.")
-    else {
-        Text("Report revision ${report.revision} · ${java.util.Date(report.received)}")
-        report.readings.filterValues{it.state==GeckoState.RESTORE_FAILED||it.state==GeckoState.CONFLICT}.forEach{(k,r)->Text("${k.label}: ${r.state}. Review stock settings; restart browser if restoration fails.")}
-        report.performance?.let{p->
-            fun mib(n:Long)=if(n<0)"Unavailable" else "${n/1048576} MiB"
-            Text("Java heap: ${mib(p.heapUsed)} / ${mib(p.heapMax)}")
-            Text("System available: ${mib(p.availableMemory)} / ${mib(p.totalMemory)} · low memory: ${p.lowMemory}")
-            Text("Pressure events: ${p.pressureEvents} · trim level: ${p.trimLevel}")
-            Text("Eligible tabs: ${if(p.eligibleTabs<0)"Unavailable" else p.eligibleTabs} · suspension requests: ${p.suspendRequests} · immediate observed: ${p.suspendObserved}")
-            Text("Recent recorded main-process crash exits (up to 16 records): ${if(p.exitCrashes<0)"Unavailable" else p.exitCrashes}. Not attributed to this module.")
-        }
-        report.counts.forEach{(a,n)->Text("${a.name}: ${n.events} events · ${n.samples} timing samples · mean ${if(n.samples>0)n.totalNanos/n.samples/1000 else 0} µs · max ${n.maxNanos/1000} µs")}
-        OutlinedButton(onClick={clipboard.setPrimaryClip(ClipData.newPlainText("IceravenX sanitized diagnostics",AdvancedReportCodec.encode(report)))}){Text("Copy sanitized report")}
+    CompanionDiagnosticCard(report) {
+        if (report != null) clipboard.setPrimaryClip(ClipData.newPlainText("IceravenX sanitized diagnostics", AdvancedReportCodec.encode(report)))
     }
     Text("Browser update compatibility",style=MaterialTheme.typography.titleMedium)
     Text(browser)

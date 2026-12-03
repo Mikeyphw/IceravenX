@@ -1,12 +1,21 @@
 """CI24 Web evidence: exact case roster, source identity and XPI byte inventory."""
 from __future__ import annotations
-import argparse, hashlib, json, re, shutil, sys, zipfile
+
+import argparse
+import hashlib
+import json
+import re
+import shutil
+import sys
+import zipfile
 from pathlib import Path
+
 from tools import qa
 from tools.archive_security import inventory
 
+
 def roster(root):
-    cases=re.findall(r'^test\("([a-z][a-z0-9_]+)",', (root/'extension/tests/run.mjs').read_text(),re.M)
+    cases=re.findall(r'^test\("([a-z][a-z0-9_]+)",', (root/'extension/tests/run.mjs').read_text(),re.MULTILINE)
     qa.require(len(cases)>=24 and len(cases)==len(set(cases)), 'Web test roster invalid')
     return sorted(cases)
 

@@ -1,7 +1,7 @@
 """Protect the exact native UI admission and cross-process settings boundaries."""
-from pathlib import Path
-import unittest
 import json
+import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'app/src/main/kotlin/io/github/mikeyphw/iceravenx'

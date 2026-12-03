@@ -1,15 +1,20 @@
 """Fail-closed CI24 JVM evidence; exact roster, source, run and XML digest."""
 from __future__ import annotations
-import argparse,hashlib,json,re,sys
+
+import argparse
+import hashlib
+import re
+import sys
 from pathlib import Path
 from xml.etree import ElementTree as ET
+
 from tools import qa
 
 CASE_FILE='app/src/test/kotlin/io/github/mikeyphw/iceravenx/foundation/FoundationCases.kt'
 TEST_CLASS='io.github.mikeyphw.iceravenx.foundation.FoundationTest'
 
 def roster(root):
-    names=re.findall(r'^\s*"([a-z][a-z0-9_]+)" to \{', (root/CASE_FILE).read_text(),re.M)
+    names=re.findall(r'^\s*"([a-z][a-z0-9_]+)" to \{', (root/CASE_FILE).read_text(),re.MULTILINE)
     qa.require(len(names)>=24 and len(names)==len(set(names)), 'JVM roster invalid')
     return sorted(names)
 

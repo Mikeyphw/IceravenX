@@ -3,11 +3,11 @@ from __future__ import annotations
 
 import os
 import re
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 API_LEVEL = '37'
 MINOR_API_LEVEL = '1'

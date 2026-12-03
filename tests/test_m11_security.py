@@ -1,4 +1,3 @@
-import hashlib
 import json
 import stat
 import tempfile
@@ -7,7 +6,8 @@ import warnings
 import zipfile
 from pathlib import Path
 from unittest.mock import patch
-from tools import acceptance, release_candidate, qa
+
+from tools import acceptance, qa, release_candidate
 from tools.archive_security import inventory
 from tools.verify_signed_xpi import verify
 
@@ -112,7 +112,7 @@ class ReleaseSecurity(unittest.TestCase):
 
     def test_hosted_candidate_gate_and_no_release(self):
         s=(ROOT/'.github/workflows/iceravenx-ci.yml').read_text();self.assertIn('tools.release_candidate --apk',s);self.assertIn('iceravenx-core-candidate-receipt',s);self.assertIn('needs: [preflight, core, web]',s)
-        self.assertEqual(set(x['milestone'] for x in acceptance.plan(ROOT)['cases']),set(qa.MILESTONES))
+        self.assertEqual({x['milestone'] for x in acceptance.plan(ROOT)['cases']},set(qa.MILESTONES))
 
     def device_fixture(self):
         root=self.d/'repo';(root/'config/acceptance').mkdir(parents=True);(root/'config/compatibility').mkdir()
@@ -121,22 +121,22 @@ class ReleaseSecurity(unittest.TestCase):
         for p in (a,b,c):p.write_bytes(p.name.encode())
         (root/'config/compatibility/iceraven-2.52.0-arm64.json').write_text(json.dumps({'apk_sha256':acceptance.sha(a)}))
         d=self.d/'evidence';d.mkdir();(d/'observed.txt').write_text('test fixture, not device evidence')
-        args=dict(source_sha='a'*40,source_tree='b'*40,target_apk=a,core_apk=b,xpi=c)
-        ids=dict(source_sha=args['source_sha'],source_tree=args['source_tree'],target_apk_sha256=acceptance.sha(a),core_apk_sha256=acceptance.sha(b),xpi_sha256=acceptance.sha(c))
-        report=dict(schema_version=1,identity=ids,device=dict(sdk=36,abi='arm64-v8a',lsposed_version='2.2'),cases=[],performance={})
+        args={'source_sha': 'a'*40,'source_tree': 'b'*40,'target_apk': a,'core_apk': b,'xpi': c}
+        ids={'source_sha': args['source_sha'],'source_tree': args['source_tree'],'target_apk_sha256': acceptance.sha(a),'core_apk_sha256': acceptance.sha(b),'xpi_sha256': acceptance.sha(c)}
+        report={'schema_version': 1,'identity': ids,'device': {'sdk': 36,'abi': 'arm64-v8a','lsposed_version': '2.2'},'cases': [],'performance': {}}
         return root,d,args,report
 
     def test_device_incomplete_not_pass(self):
         r,d,a,doc=self.device_fixture();result=acceptance.evaluate(r,doc,d,**a);self.assertEqual(result['record_status'],'PENDING');self.assertFalse(result['device_qualified']);self.assertFalse(result['release_authorized'])
 
     def test_complete_report_still_requires_independent_review(self):
-        r,d,a,doc=self.device_fixture();pin=acceptance.sha(d/'observed.txt');doc['cases']=[dict(id=x['id'],outcome='PASS',file='observed.txt',sha256=pin) for x in acceptance.plan(r)['cases']]
-        doc['performance']={n:dict(stock=[1,2,3,4,5],combined=[2,3,4,5,6]) for n in acceptance.plan(r)['performance_metrics']}
+        r,d,a,doc=self.device_fixture();pin=acceptance.sha(d/'observed.txt');doc['cases']=[{'id': x['id'],'outcome': 'PASS','file': 'observed.txt','sha256': pin} for x in acceptance.plan(r)['cases']]
+        doc['performance']={n:{'stock': [1,2,3,4,5],'combined': [2,3,4,5,6]} for n in acceptance.plan(r)['performance_metrics']}
         result=acceptance.evaluate(r,doc,d,**a);self.assertEqual(result['record_status'],'COMPLETE_REQUIRES_INDEPENDENT_REVIEW');self.assertFalse(result['release_qualified']);self.assertFalse(result['device_qualified'])
         doc['cases'][0]['outcome']='FAIL';self.assertEqual(acceptance.evaluate(r,doc,d,**a)['record_status'],'FAILED')
 
     def test_device_refuses_drift_and_unsafe_evidence(self):
-        r,d,a,doc=self.device_fixture();pin=acceptance.sha(d/'observed.txt');doc['cases']=[dict(id='exact_target',outcome='PASS',file='../observed.txt',sha256=pin)]
+        r,d,a,doc=self.device_fixture();pin=acceptance.sha(d/'observed.txt');doc['cases']=[{'id': 'exact_target','outcome': 'PASS','file': '../observed.txt','sha256': pin}]
         with self.assertRaises(ValueError):acceptance.evaluate(r,doc,d,**a)
         doc['cases'][0]['file']='observed.txt';doc['cases'][0]['sha256']='0'*64
         with self.assertRaises(ValueError):acceptance.evaluate(r,doc,d,**a)
@@ -144,7 +144,7 @@ class ReleaseSecurity(unittest.TestCase):
         with self.assertRaises(ValueError):acceptance.evaluate(r,doc,d,**a)
 
     def test_device_report_performance_and_json_refusal(self):
-        r,d,a,doc=self.device_fixture();doc['cases']=[dict(id='performance',outcome='PASS',file='observed.txt',sha256=acceptance.sha(d/'observed.txt'))]
+        r,d,a,doc=self.device_fixture();doc['cases']=[{'id': 'performance','outcome': 'PASS','file': 'observed.txt','sha256': acceptance.sha(d/'observed.txt')}]
         with self.assertRaises(ValueError):acceptance.evaluate(r,doc,d,**a)
         p=self.d/'bad.json';p.write_text('{"identity":1,"identity":2}')
         with self.assertRaises(ValueError):acceptance.read(p)

@@ -49,8 +49,8 @@ def core_structure(root, apk):
             return found[0]
         meta, sdk, app = one('manifest'), one('uses-sdk'), one('application')
         build = (root/'app/build.gradle.kts').read_text()
-        version = re.findall(r'^\s*versionName\s*=\s*"([^"\n]+)"\s*$', build, re.M)
-        code = re.findall(r'^\s*versionCode\s*=\s*(\d+)\s*$', build, re.M)
+        version = re.findall(r'^\s*versionName\s*=\s*"([^"\n]+)"\s*$', build, re.MULTILINE)
+        code = re.findall(r'^\s*versionCode\s*=\s*(\d+)\s*$', build, re.MULTILINE)
         require(len(version)==len(code)==1 and meta.get('package')==CORE and meta.get('versionName')==version[0] and str(meta.get('versionCode'))==code[0], 'APK package/version mismatch')
         require(sdk.get('minSdkVersion')==26 and sdk.get('targetSdkVersion')==36, 'APK SDK mismatch')
         require(app.get('allowBackup')==0 and app.get('usesCleartextTraffic')==0, 'APK backup/cleartext boundary changed')

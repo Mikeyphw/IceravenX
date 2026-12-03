@@ -1,7 +1,11 @@
-import tempfile, unittest, zipfile
+import tempfile
+import unittest
+import zipfile
 from pathlib import Path
+
 from tools import qa, web_evidence
 from tools.verify_signed_xpi import verify as verify_signed
+
 
 class WebContractTests(unittest.TestCase):
     def setUp(self):

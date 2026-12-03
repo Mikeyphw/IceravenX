@@ -1,5 +1,11 @@
-import zipfile,struct,json,hashlib,re,sys
+import hashlib
+import json
+import re
+import struct
+import sys
+import zipfile
 from pathlib import Path
+
 u16=lambda b,o:struct.unpack_from('<H',b,o)[0]
 u32=lambda b,o:struct.unpack_from('<I',b,o)[0]
 def leb(b,o):
@@ -28,7 +34,7 @@ def manifest(b,with_depth=False):
   elif typ==0x102:
    p=o+16;name=strings[u32(b,p+4)];aoff,asz,an=struct.unpack_from('<HHH',b,p+8);at={}
    for i in range(an):
-    q=p+aoff+i*asz;ns,key,raw=struct.unpack_from('<III',b,q);vtype=b[q+15];value=u32(b,q+16)
+    q=p+aoff+i*asz;_ns,key,raw=struct.unpack_from('<III',b,q);vtype=b[q+15];value=u32(b,q+16)
     at[strings[key]]=strings[raw] if raw!=0xffffffff else strings[value] if vtype==3 else value
    els.append((name,at,depth) if with_depth else (name,at));depth+=1
   elif typ==0x103:
@@ -54,7 +60,7 @@ class Dex:
    c,p,n=struct.unpack_from('<HHI',b,mo+8*i);args,ret=self.protos[p];self.methods.append((self.types[c],self.strings[n],args,ret))
   self.classes={}
   for i in range(nc):
-   c,flags,sup,inter,src,ann,data,val=struct.unpack_from('<8I',b,co+i*32);name=self.types[c];methods=[];fields=[]
+   c,_flags,sup,_inter,src,_ann,data,_val=struct.unpack_from('<8I',b,co+i*32);name=self.types[c];methods=[];fields=[]
    if data:
     p=data;counts=[]
     for j in range(4):n,p=leb(b,p);counts.append(n)

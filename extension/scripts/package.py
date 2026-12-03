@@ -1,6 +1,9 @@
 """Deterministic unsigned XPI from the explicit compiled source and static UI roster."""
+import hashlib
+import json
+import zipfile
 from pathlib import Path
-import hashlib, json, zipfile
+
 root=Path(__file__).resolve().parents[1]
 manifest=json.loads((root/'manifest.json').read_text()); version=manifest['version']
 files=['manifest.json']+['build/'+p.stem+'.js' for p in sorted((root/'src').glob('*.ts'))]+['ui/'+p.name for p in sorted((root/'ui').iterdir()) if p.is_file()]
