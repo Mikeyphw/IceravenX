@@ -33,7 +33,7 @@ class SharedUiContract(unittest.TestCase):
         self.assertIn('SettingsNavigation.sections(config != null)', main)
         self.assertIn('IcxRouteHost(sections, selected,', main)
         for name in ('AppLinksSettings(settings, config)', 'B03SettingsScreen(settings, config)',
-                     'AppearanceSettingsScreen(settings, config)', 'MediaSettingsScreen(config)',
+                     'AppearanceSettingsScreen(settings, config)', 'MediaSettingsScreen(config, selected == SettingsSection.MEDIA) { settings.config }',
                      'AdvancedSettingsScreen(settings,config,advanced)'):
             self.assertEqual(main.count(name), 1)
         feature_ui = (SRC / 'settings/CompanionScreen.kt').read_text()

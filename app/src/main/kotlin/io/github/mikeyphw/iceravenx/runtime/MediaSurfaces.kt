@@ -1,7 +1,7 @@
 package io.github.mikeyphw.iceravenx.runtime
 
 import android.app.Activity
-import android.app.Application
+import android.os.Bundle
 import android.view.View
 import io.github.mikeyphw.iceravenx.foundation.*
 import java.lang.reflect.Field
@@ -16,6 +16,22 @@ internal class MediaSurfaces(private val loader:ClassLoader) {
     private val home=type("org.mozilla.fenix.HomeActivity");private val app=type("org.mozilla.fenix.FenixApplication");private val components=app.getDeclaredMethod("getComponents");private val core=type("org.mozilla.fenix.components.Components").getDeclaredMethod("getCore");private val store=core.returnType.getDeclaredMethod("getStore");private val appStore=components.returnType.getDeclaredMethod("getAppStore")
     private val read=type("mozilla.components.lib.state.Store").getDeclaredMethod("getState");private val appState=type("org.mozilla.fenix.components.appstate.AppState");private val modeType=type("org.mozilla.fenix.browser.browsingmode.BrowsingMode")
     private val locked=field(appState,"isPrivateScreenLocked",bool);private val tray=field(appState,"isTabsTrayVisible",bool);private val mode=field(appState,"mode",modeType);private val isPrivate=modeType.getDeclaredMethod("isPrivate");private val browsing=home.getDeclaredMethod("getBrowsingModeManager");private val currentMode=browsing.returnType.getDeclaredMethod("getMode")
+    private val menuFragment=type("org.mozilla.fenix.components.menu.MenuFragment")
+    private val menuArguments=field(fragment,"mArguments",Bundle::class.java)
+    private val menuArgs=type("org.mozilla.fenix.components.menu.MenuFragmentArgs")
+    private val fromBundle=menuArgs.getDeclaredMethod("fromBundle",Bundle::class.java).apply{require(returnType==menuArgs)}
+    private val menuPoint=type("org.mozilla.fenix.components.menu.MenuAccessPoint")
+    private val accessPoint=field(menuArgs,"accessPoint",menuPoint)
+    private val browserPoint=field(menuPoint,"Browser",menuPoint).get(null)
+    private val dismissMenu=type("androidx.fragment.app.DialogFragment").getDeclaredMethod("dismiss").apply{require(returnType==Void.TYPE)}
+    fun menuActivity(f:Any?,root:View?=null):Activity? {
+        if(f==null||f.javaClass!==menuFragment||!added.getBoolean(f))return null
+        if(root!=null&&(fragmentView.get(f)!==root||fragmentState.getInt(f)!=7||!root.isAttachedToWindow||!root.hasWindowFocus()))return null
+        val args=menuArguments.get(f) as? Bundle ?: return null
+        if(accessPoint.get(fromBundle.invoke(null,args))!==browserPoint)return null
+        return (fragmentActivity.invoke(f) as? Activity)?.takeIf{home.isInstance(it)&&!it.isFinishing&&!it.isDestroyed}
+    }
+    fun dismiss(f:Any){require(f.javaClass===menuFragment);dismissMenu.invoke(f)}
     private val state=type("mozilla.components.browser.state.state.BrowserState");private val tabs=field(state,"tabs",List::class.java);private val selected=field(state,"selectedTabId",str)
     private val session=type("mozilla.components.browser.state.state.SessionState");private val tab=type("mozilla.components.browser.state.state.TabSessionState");private val getId=session.getDeclaredMethod("getId");private val getContent=session.getDeclaredMethod("getContent");private val getSource=session.getDeclaredMethod("getSource");private val external=type("mozilla.components.browser.state.state.SessionState\$Source\$External");private val created=field(tab,"createdAt",long)
     private val content=type("mozilla.components.browser.state.state.ContentState");private val secret=field(content,"private",bool);private val pageUrl=field(content,"url",str);private val loading=field(content,"loading",bool);private val form=field(content,"hasFormData",bool);private val fullscreen=field(content,"fullScreen",bool);private val inPip=field(content,"pictureInPictureEnabled",bool);private val busy=listOf("promptRequests","permissionRequestsList","appPermissionRequestsList","recordingDevices").map{field(content,it,List::class.java)}

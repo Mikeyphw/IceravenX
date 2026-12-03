@@ -99,3 +99,6 @@ Separate UX track: [design system, navigation, reusable primitives and reference
 
 ## UX04 — Native workspace and extension management redesign
 [Implementation, boundaries and acceptance](UX04-MANAGERS.md). Colored expandable workspace groups, bounded selection/action review, searchable extension cards, reviewed switches, profile chips and read-only permission detail. Hosted and physical acceptance are independent.
+
+## UX05 — Media and contextual browser actions
+See [UX05 design, integration and acceptance](UX05-MEDIA-CONTEXT.md). Hosted and physical acceptance remain separate.

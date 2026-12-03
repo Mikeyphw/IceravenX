@@ -151,6 +151,7 @@ class ModuleEntry : XposedModule() {
                 }
                 if(feature==Feature.MEDIA){
                     val methods=HookSpecs.media.map{resolve(it,param.classLoader,apk.path) ?: return@HookInstaller null}
+                    val menuMethod=resolve(HookSpecs.mediaMenu,param.classLoader,apk.path) ?: return@HookInstaller null
                     val runtime=MediaRuntime(MediaSurfaces(param.classLoader),{registry?.activeConfig(feature)?.let{it==readConfig()}==true},::event,{registry?.callbackSuccess(feature);publishSnapshot(readConfig())},{registry?.callbackFailure(feature)})
                     val handles=mutableListOf<io.github.libxposed.api.XposedInterface.HookHandle>()
                     try {
@@ -159,6 +160,10 @@ class ModuleEntry : XposedModule() {
                             val original=chain.proceed()
                             if(method.name=="onResume")try{measured(DiagnosticArea.MEDIA){chain.thisObject?.let(runtime::resume)}}catch(_:Exception){registry?.callbackFailure(feature)}catch(_:LinkageError){registry?.callbackFailure(feature)}
                             original
+                        }
+                        handles+=hook(menuMethod).intercept{chain->
+                            val original=chain.proceed()
+                            try{runtime.menuView(chain.thisObject,original)}catch(_:Exception){event("MEDIA_MENU_REFUSED");original}catch(_:LinkageError){event("MEDIA_MENU_REFUSED");original}
                         }
                         runtime.admit()
                     }catch(e:Throwable){runtime.disable();handles.asReversed().forEach{try{it.unhook()}catch(_:Exception){}catch(_:LinkageError){}};throw e}
