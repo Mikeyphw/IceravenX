@@ -153,10 +153,14 @@ internal class AppLinksRuntime(private val surfaces: LinkSurfaces, private val c
                 val target=WebTarget.parse(url) ?: return@post
                 val choices=handlers.filter { it.identity in d.apps }.distinctBy { it.component }
                 if (choices.isEmpty()) return@post
-                var index=0
+                // A contextual browser action never preselects an external destination.
+                var index=if(manual)-1 else 0
                 val token=prompts.issue(SystemClock.elapsedRealtime())
-                val picker=AlertDialog.Builder(a).setTitle("Open link in app?")
-                    .setSingleChoiceItems(choices.map { "${it.label} · ${it.identity.pkg}" }.toTypedArray(),0) { _,i -> index=i }
+                val picker=AlertDialog.Builder(a).setTitle(if(manual)"Link actions · ${target.host}" else "Open link in app?")
+                    .setSingleChoiceItems(choices.map { "${it.label} · ${it.identity.pkg}" }.toTypedArray(),index) { pickerDialog,i ->
+                        index=i
+                        (pickerDialog as? AlertDialog)?.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled=i in choices.indices
+                    }
                     .setNegativeButton("Stay in browser") { _,_ -> report(s,d,LinkReason.USER_CANCELLED) }
                     .setNeutralButton("Link details") { _,_ ->
                         if (prompts.isCurrent(token,SystemClock.elapsedRealtime()) && valid(c,s,url,manual)) {
@@ -165,9 +169,9 @@ internal class AppLinksRuntime(private val surfaces: LinkSurfaces, private val c
                             dialog=details; details.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE);details.show()
                         }
                     }
-                    .setPositiveButton("Continue") { _,_ ->
+                    .setPositiveButton(if(manual)"Review action" else "Continue") { _,_ ->
                         if (!prompts.isCurrent(token,SystemClock.elapsedRealtime()) || !valid(c,s,url,manual)) return@setPositiveButton
-                        val chosen=choices[index]
+                        val chosen=choices.getOrNull(index) ?: return@setPositiveButton
                         if (s.private) {
                             if (!prompts.consume(token,SystemClock.elapsedRealtime())) return@setPositiveButton
                             val ok=launch(c,s,url,chosen,manual);report(s,d,if(ok) LinkReason.OPENED else LinkReason.LAUNCH_FAILED)
@@ -182,6 +186,7 @@ internal class AppLinksRuntime(private val surfaces: LinkSurfaces, private val c
                         }
                     }.create()
                 dialog=picker;picker.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE);picker.show()
+                picker.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled=index in choices.indices
             } catch (_: Exception) { event("LINK_PROMPT_REFUSED") }
         }
     }

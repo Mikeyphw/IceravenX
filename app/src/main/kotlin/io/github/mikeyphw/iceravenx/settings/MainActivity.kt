@@ -22,12 +22,13 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val settings = (application as CoreApplication).controller
-        setContent { SettingsScreen(settings) }
+        val initial = MediaPresentationRoute.initial(intent?.action)
+        setContent { SettingsScreen(settings, initial) }
     }
     override fun onResume() { super.onResume(); (application as CoreApplication).controller.refresh() }
 }
 
-@Composable private fun SettingsScreen(settings: SettingsController) {
+@Composable private fun SettingsScreen(settings: SettingsController, initial: SettingsSection) {
     val context = LocalContext.current
     val focus = LocalFocusManager.current
     val diagnosticPrefs = remember { context.getSharedPreferences(DiagnosticsProvider.STORE, Context.MODE_PRIVATE) }
@@ -44,7 +45,7 @@ class MainActivity : ComponentActivity() {
     }
     val report = remember(generation) { diagnosticPrefs.all.toMap() }
     val config = settings.config
-    var routeId by rememberSaveable { mutableStateOf(SettingsSection.OVERVIEW.id) }
+    var routeId by rememberSaveable { mutableStateOf(initial.id) }
     val selected = CompanionPresentation.route(routeId, config != null)
     val sections = SettingsNavigation.sections(config != null)
     // An invalidated route falls back to Overview and does not reopen automatically on reconnect.
@@ -101,7 +102,7 @@ class MainActivity : ComponentActivity() {
                     SettingsSection.APP_LINKS -> if (config != null) AppLinksSettings(settings, config)
                     SettingsSection.TRANSFERS -> if (config != null) B03SettingsScreen(settings, config)
                     SettingsSection.APPEARANCE -> if (config != null) AppearanceSettingsScreen(settings, config)
-                    SettingsSection.MEDIA -> if (config != null) MediaSettingsScreen(config)
+                    SettingsSection.MEDIA -> if (config != null) MediaSettingsScreen(config, selected == SettingsSection.MEDIA) { settings.config }
                     SettingsSection.ADVANCED -> if (config != null) {
                         AdvancedSettingsScreen(settings,config,advanced)
                         if (config.allows(Feature.EXTENSIONS)) IcxNotice("Extensions", "In Iceraven’s normal browsing mode, open Add-ons, then the overflow menu → IceravenX extension dashboard. Native add-on details retain stock private browsing controls.")

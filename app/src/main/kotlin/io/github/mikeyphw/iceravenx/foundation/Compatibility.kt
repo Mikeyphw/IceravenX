@@ -76,6 +76,9 @@ object HookSpecs {
         MethodSpec("org.mozilla.fenix.browser.BaseBrowserFragment","onPause",emptyList(),"void","Lorg/mozilla/fenix/browser/BaseBrowserFragment;->onPause()V",17),
         MethodSpec("org.mozilla.fenix.browser.BaseBrowserFragment","onDestroyView",emptyList(),"void","Lorg/mozilla/fenix/browser/BaseBrowserFragment;->onDestroyView()V",17)
     )
+    val mediaMenu = MethodSpec("org.mozilla.fenix.components.menu.MenuFragment", "onCreateView",
+        listOf("android.view.LayoutInflater", "android.view.ViewGroup", "android.os.Bundle"), "android.view.View",
+        "Lorg/mozilla/fenix/components/menu/MenuFragment;->onCreateView(Landroid/view/LayoutInflater;Landroid/view/ViewGroup;Landroid/os/Bundle;)Landroid/view/View;", 17)
     val extensions = listOf(
         MethodSpec("org.mozilla.fenix.addons.AddonsManagementFragment","onResume",emptyList(),"void","Lorg/mozilla/fenix/addons/AddonsManagementFragment;->onResume()V",17),
         MethodSpec("androidx.fragment.app.Fragment","onPause",emptyList(),"void","Landroidx/fragment/app/Fragment;->onPause()V",1),

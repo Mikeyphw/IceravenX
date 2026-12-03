@@ -2426,5 +2426,66 @@
     "key": "pref_key_customize",
     "key_resource_id": 2132019403,
     "general_title_resource_id": 2132019994
-  }
+  },
+  "media_menu_methods": [
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/FragmentActivity;",
+      "flags": 17,
+      "code_offset": 11500200
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/fragment/app/DialogFragment;->dismiss()V",
+      "flags": 1,
+      "code_offset": 11495352
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/fenix/components/menu/MenuFragment;->onCreateView(Landroid/view/LayoutInflater;Landroid/view/ViewGroup;Landroid/os/Bundle;)Landroid/view/View;",
+      "flags": 17,
+      "code_offset": 6967288
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/fenix/components/menu/MenuFragmentArgs;->fromBundle(Landroid/os/Bundle;)Lorg/mozilla/fenix/components/menu/MenuFragmentArgs;",
+      "flags": 25,
+      "code_offset": 6967376
+    }
+  ],
+  "media_menu_fields": [
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/fragment/app/Fragment;->mAdded:Z",
+      "flags": 1
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/fragment/app/Fragment;->mArguments:Landroid/os/Bundle;",
+      "flags": 1
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/fragment/app/Fragment;->mState:I",
+      "flags": 1
+    },
+    {
+      "dex": "classes.dex",
+      "descriptor": "Landroidx/fragment/app/Fragment;->mView:Landroid/view/View;",
+      "flags": 1
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/fenix/components/menu/MenuFragmentArgs;->accessPoint:Lorg/mozilla/fenix/components/menu/MenuAccessPoint;",
+      "flags": 17
+    },
+    {
+      "dex": "classes3.dex",
+      "descriptor": "Lorg/mozilla/fenix/components/menu/MenuAccessPoint;->Browser:Lorg/mozilla/fenix/components/menu/MenuAccessPoint;",
+      "flags": 16409
+    }
+  ],
+  "media_menu_active_methods": [
+    "Lorg/mozilla/fenix/components/menu/MenuFragment;->onCreateView(Landroid/view/LayoutInflater;Landroid/view/ViewGroup;Landroid/os/Bundle;)Landroid/view/View;"
+  ]
 }

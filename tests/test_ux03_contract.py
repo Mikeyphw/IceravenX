@@ -13,7 +13,9 @@ class CompanionContract(unittest.TestCase):
         self.screen = (SRC / 'settings/CompanionScreen.kt').read_text()
 
     def test_distinct_route_pages_keep_in_memory_drafts(self):
-        self.assertIn('rememberSaveable { mutableStateOf(SettingsSection.OVERVIEW.id) }', self.main)
+        self.assertIn('rememberSaveable { mutableStateOf(initial.id) }', self.main)
+        self.assertIn('MediaPresentationRoute.initial(intent?.action)', self.main)
+        self.assertIn('CompanionPresentation.route(routeId, config != null)', self.main)
         self.assertIn('BackHandler(enabled = selected != SettingsSection.OVERVIEW)', self.main)
         self.assertIn('focus.clearFocus(force = true)', self.main)
         self.assertIn('key(section.id)', self.ui)
