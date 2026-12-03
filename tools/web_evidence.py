@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse, hashlib, json, re, shutil, sys, zipfile
 from pathlib import Path
 from tools import qa
+from tools.archive_security import inventory
 
 def roster(root):
     cases=re.findall(r'^test\("([a-z][a-z0-9_]+)",', (root/'extension/tests/run.mjs').read_text(),re.M)
@@ -16,8 +17,7 @@ def inspect(root,results,xpi):
     ext=root/'extension'; source_manifest=qa.read_json(ext/'manifest.json')
     names={'manifest.json'}|{'build/'+p.stem+'.js' for p in (ext/'src').glob('*.ts')}|{'ui/'+p.name for p in (ext/'ui').iterdir() if p.is_file()}
     with zipfile.ZipFile(xpi) as z:
-        qa.require(sum(x.file_size for x in z.infolist())<=16*1024*1024,'XPI expanded limit exceeded')
-        qa.require(len(z.namelist())==len(set(z.namelist())) and set(z.namelist())==names and z.testzip() is None,'XPI member roster or CRC mismatch')
+        qa.require(set(inventory(z, expanded_limit=16*1024*1024, member_limit=8*1024*1024, count_limit=512))==names,'XPI member roster mismatch')
         qa.require(json.loads(z.read('manifest.json'))==source_manifest,'XPI manifest mismatch')
         for n in names:
             qa.require(not n.startswith('/') and '..' not in Path(n).parts,'unsafe XPI path')

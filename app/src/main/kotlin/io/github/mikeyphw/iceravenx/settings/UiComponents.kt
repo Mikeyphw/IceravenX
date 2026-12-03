@@ -1,0 +1,124 @@
+package io.github.mikeyphw.iceravenx.settings
+
+import android.os.Build
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.github.mikeyphw.iceravenx.foundation.ConnectionPresentation
+import io.github.mikeyphw.iceravenx.foundation.SettingsSection
+import io.github.mikeyphw.iceravenx.foundation.UiMetrics
+import kotlin.math.roundToInt
+
+/** Material Expressive in the companion; system light/dark and dynamic color remain authoritative. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable internal fun IcxTheme(content: @Composable () -> Unit) {
+    val context = LocalContext.current
+    val dark = isSystemInDarkTheme()
+    val color = if (Build.VERSION.SDK_INT >= 31) {
+        if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    } else if (dark) darkColorScheme() else lightColorScheme()
+    MaterialExpressiveTheme(colorScheme = color, content = content)
+}
+
+/** Reference navigation surface for the later companion redesign; no external routes. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable internal fun IcxTopBar(sections: List<SettingsSection>, onNavigate: (SettingsSection) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    TopAppBar(
+        title = { Text("IceravenX", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        actions = {
+            Box {
+                TextButton(onClick = { expanded = true }, modifier = Modifier.heightIn(min = UiMetrics.TOUCH.dp)) {
+                    Text("Sections")
+                }
+                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    sections.forEach { section ->
+                        DropdownMenuItem(text = { Text(section.label) }, onClick = {
+                            expanded = false
+                            onNavigate(section)
+                        }, modifier = Modifier.heightIn(min = UiMetrics.TOUCH.dp))
+                    }
+                }
+            }
+        }
+    )
+}
+
+/** Sections remain composed: a navigation jump must not discard an in-progress reviewed form. */
+@Composable internal fun IcxSection(section: SettingsSection, onOffset: (SettingsSection, Int) -> Unit,
+                                    content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().onGloballyPositioned { coordinates ->
+            onOffset(section, coordinates.positionInParent().y.roundToInt())
+        },
+        verticalArrangement = Arrangement.spacedBy(UiMetrics.CONTENT.dp),
+        content = content
+    )
+}
+
+@Composable internal fun IcxHeading(title: String) {
+    Text(title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+}
+
+/** Status text always accompanies semantic color. Never equate service connection with activation. */
+@Composable internal fun IcxConnectionCard(presentation: ConnectionPresentation, message: String, target: String) {
+    val colors = MaterialTheme.colorScheme
+    val (container, content) = when (presentation) {
+        ConnectionPresentation.CONNECTED -> colors.secondaryContainer to colors.onSecondaryContainer
+        ConnectionPresentation.INVALID_CONFIGURATION -> colors.errorContainer to colors.onErrorContainer
+        ConnectionPresentation.DISCONNECTED -> colors.surfaceVariant to colors.onSurfaceVariant
+    }
+    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(UiMetrics.CORNER.dp),
+         colors = CardDefaults.cardColors(containerColor = container, contentColor = content)) {
+        Column(Modifier.padding(UiMetrics.CONTENT.dp), verticalArrangement = Arrangement.spacedBy(UiMetrics.COMPACT.dp)) {
+            IcxHeading(presentation.title)
+            Text(message)
+            Text(target, style = MaterialTheme.typography.bodySmall)
+            Text("Other builds are not admitted automatically.", style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable internal fun IcxNotice(title: String, description: String) {
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(UiMetrics.CORNER.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant) {
+        Column(Modifier.padding(UiMetrics.CONTENT.dp), verticalArrangement = Arrangement.spacedBy(UiMetrics.COMPACT.dp)) {
+            IcxHeading(title)
+            Text(description, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+/** One labelled, accessible switch target; the visual Switch has no duplicate click handler. */
+@Composable internal fun IcxToggleRow(title: String, description: String, checked: Boolean,
+                                      enabled: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = UiMetrics.TOUCH.dp)
+        .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
+        .padding(vertical = UiMetrics.COMPACT.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f).padding(end = UiMetrics.CORNER.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(description, style = MaterialTheme.typography.bodySmall)
+        }
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+    }
+}
+
+@Composable internal fun IcxConfirmDialog(title: String, description: String, onConfirm: () -> Unit,
+                                          onDismiss: () -> Unit) {
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(title) }, text = { Text(description) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text("Confirm") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } })
+}

@@ -335,6 +335,33 @@ object FoundationCases {
         "m10_pressure_pinned_and_suspended" to {val a=wt("pinned",last=1);val b=wt("suspended",suspended=true,last=1);val book=book(a,b);val pinned=book.copy(members=book.members.map{if(it.key==a.key)it.copy(pinned=true)else it});checkEq(null,PressurePolicy.candidate(pinned,listOf(a,b),600001,5));refusal{PerformanceSettings(true,4)};refusal{PressureResult(0,false,true)}},
         "m10_report_sanitized" to {val meter=DiagnosticMeter();meter.event("MEDIA_private=https://example.org?token=secret");meter.duration(DiagnosticArea.MEDIA,100);meter.duration(DiagnosticArea.MEDIA,200);val counts=meter.snapshot();checkEq(DiagnosticCount(1,2,300,200),counts[DiagnosticArea.MEDIA]);val r=AdvancedReport(2,100,mapOf(GeckoKey.FONT_SCALE to GeckoReading(GeckoValue.Font(true,1f),GeckoValue.Font(false,1.2f),GeckoValue.Font(false,1.2f),GeckoState.APPLIED)),PerformanceSample(1,2,3,4),counts);val raw=AdvancedReportCodec.encode(r);check(!raw.contains("secret")&&!raw.contains("https"));checkEq(r,AdvancedReportCodec.decode(raw));refusal{AdvancedReportCodec.decode(raw+"#bad")};refusal{PerformanceSample(suspendRequests=1,suspendObserved=2)};meter.clear();checkEq(0L,meter.snapshot().getValue(DiagnosticArea.MEDIA).events)},
         "m10_independent_quarantine" to {val f=Fixture();val c=Config(enabled=true,safeMode=false,features=setOf(Feature.GECKO,Feature.DIAGNOSTICS));f.registry.reconcile(c);checkEq(setOf(Feature.GECKO,Feature.DIAGNOSTICS),f.installed.toSet());f.registry.reconcile(c.edit(pausedFeatures=setOf(Feature.GECKO)));checkEq(listOf(Feature.GECKO),f.removed);check(f.registry.activeConfig(Feature.DIAGNOSTICS)!=null)},
+        "ux01_navigation_complete" to {
+            val all=SettingsNavigation.sections(true)
+            checkEq(listOf("overview","activation","features","app-links","transfers","appearance","media","advanced","recovery"),all.map{it.id})
+            checkEq(all.size,all.map{it.label}.distinct().size)
+            checkEq(listOf(SettingsSection.OVERVIEW,SettingsSection.ACTIVATION,SettingsSection.FEATURES,SettingsSection.RECOVERY),SettingsNavigation.sections(false))
+        },
+        "ux01_navigation_offsets" to {
+            val offsets=mapOf(SettingsSection.OVERVIEW to -5,SettingsSection.MEDIA to 250,SettingsSection.RECOVERY to 1200)
+            checkEq(0,SettingsNavigation.targetOffset(SettingsSection.OVERVIEW,true,offsets,900))
+            checkEq(250,SettingsNavigation.targetOffset(SettingsSection.MEDIA,true,offsets,900))
+            checkEq(900,SettingsNavigation.targetOffset(SettingsSection.RECOVERY,true,offsets,900))
+            checkEq(0,SettingsNavigation.targetOffset(SettingsSection.RECOVERY,true,offsets,0))
+            checkEq(null,SettingsNavigation.targetOffset(SettingsSection.MEDIA,false,offsets,900))
+            checkEq(null,SettingsNavigation.targetOffset(SettingsSection.APPEARANCE,true,offsets,900))
+            refusal{SettingsNavigation.targetOffset(SettingsSection.OVERVIEW,true,offsets,-1)}
+        },
+        "ux01_connection_states" to {
+            checkEq(ConnectionPresentation.CONNECTED,ConnectionPresentation.from(true,true))
+            checkEq(ConnectionPresentation.INVALID_CONFIGURATION,ConnectionPresentation.from(true,false))
+            checkEq(ConnectionPresentation.DISCONNECTED,ConnectionPresentation.from(false,false))
+            checkEq(ConnectionPresentation.DISCONNECTED,ConnectionPresentation.from(false,true))
+            check(ConnectionPresentation.entries.none{it.title.contains("active",true)})
+        },
+        "ux01_accessible_metrics" to {
+            checkEq(listOf(4,8,12,16,20,24,48),listOf(UiMetrics.SMALL,UiMetrics.COMPACT,UiMetrics.CORNER,UiMetrics.CONTENT,UiMetrics.PAGE,UiMetrics.SECTION,UiMetrics.TOUCH))
+            check(UiMetrics.TOUCH>=48)
+        },
         "m02_route_expiry" to {val key=wt().key;val gate=WorkspaceRouteGate();val store=Any();gate.arm(key,store,publicUrl,100);check(!gate.consume(key,store,publicUrl,10101));gate.arm(key,store,publicUrl,10102);refusal{gate.arm(key,store,publicUrl,10103)};gate.clear();check(!gate.consume(key,store,publicUrl,10104))}
     )
     @JvmStatic fun main(args: Array<String>) {

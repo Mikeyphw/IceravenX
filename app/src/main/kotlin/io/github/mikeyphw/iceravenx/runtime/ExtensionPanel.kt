@@ -10,12 +10,11 @@ import io.github.mikeyphw.iceravenx.foundation.*
 internal class ExtensionPanel(private val activity:Activity,private val runtime:ExtensionRuntime) {
     private var dialog:AlertDialog?=null;private lateinit var root:LinearLayout
     private var search="";private var favoritesOnly=false;private var page=0
-    private fun dp(n:Int)=(n*activity.resources.displayMetrics.density).toInt()
-    private fun col()=LinearLayout(activity).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(8),dp(16),dp(8))}
-    private fun label(v:String)=TextView(activity).apply{text=v;setPadding(0,dp(6),0,dp(6))}
+    private fun col()=NativeUiComponents.panel(activity)
+    private fun label(v:String)=NativeUiComponents.label(activity,v)
     private fun clean(v:String)=v.filterNot{it.isISOControl()||Character.getType(it)==Character.FORMAT.toInt()}.take(512)
     private fun action(run:()->Unit){try{run()}catch(_:Exception){Toast.makeText(activity,"Action refused. Refresh inventory or reopen native Add-ons.",Toast.LENGTH_LONG).show()}catch(_:LinkageError){Toast.makeText(activity,"Native extension surface unavailable.",Toast.LENGTH_LONG).show()}}
-    private fun button(parent:LinearLayout,text:String,enabled:Boolean=true,run:()->Unit){parent.addView(Button(activity).apply{this.text=text;setAllCaps(false);isEnabled=enabled;setOnClickListener{action(run)}})}
+    private fun button(parent:LinearLayout,text:String,enabled:Boolean=true,run:()->Unit){parent.addView(NativeUiComponents.button(activity,text,enabled){action(run)})}
     private fun confirm(title:String,message:String,run:()->Unit)=runtime.showChild(AlertDialog.Builder(activity).setTitle(title).setMessage(message).setNegativeButton("Cancel",null).setPositiveButton("Confirm"){_,_->action(run)}.create())
     fun show(){root=col();dialog=AlertDialog.Builder(activity).setTitle("IceravenX extension dashboard").setView(ScrollView(activity).apply{addView(root)}).setNegativeButton("Close",null).create().also{d->d.setOnDismissListener{runtime.closed(this)};d.show()};rebuild()}
     fun dismiss(){dialog?.dismiss();dialog=null}

@@ -23,6 +23,9 @@
         </activity>
         <service android:name=".settings.TransferJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true" />
         <activity android:name=".settings.TermuxReviewActivity" android:exported="true" android:excludeFromRecents="true" />
+        <!-- The dependency provider accepts arbitrary binders; preserve its framework protocol behind a real Binder UID check. -->
+        <provider android:name="io.github.libxposed.service.XposedProvider" tools:node="remove" />
+        <provider android:name="io.github.libxposed.service.GuardedXposedProvider" android:authorities="${applicationId}.XposedService" android:exported="true" android:grantUriPermissions="false" tools:ignore="ExportedContentProvider" />
         <!-- Only bounded status and explicit remember-rule requests from the verified browser UID/signer. -->
         <provider android:name=".settings.DiagnosticsProvider" android:authorities="io.github.mikeyphw.iceravenx.diagnostics" android:exported="true" tools:ignore="ExportedContentProvider" />
     </application>

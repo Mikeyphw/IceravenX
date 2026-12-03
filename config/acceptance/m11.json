@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "exact_target",
+      "milestone": "M00",
+      "description": "Admitted APK and exact hook roster; unknown version refused"
+    },
+    {
+      "id": "core_disable",
+      "milestone": "M00",
+      "description": "Core-only enable, disable, safe-mode and restart preserve stock browser"
+    },
+    {
+      "id": "corruption",
+      "milestone": "M00",
+      "description": "Corrupt configuration, process death and recovery"
+    },
+    {
+      "id": "scope",
+      "milestone": "M00",
+      "description": "Unauthorized process and caller refused"
+    },
+    {
+      "id": "app_identity",
+      "milestone": "M07A",
+      "description": "Handler identity changes, missing app and intent failure fall back"
+    },
+    {
+      "id": "link_confirm",
+      "milestone": "M07A",
+      "description": "Gesture, redirect, private, policy conflict and confirmation expiry"
+    },
+    {
+      "id": "transfer_lifecycle",
+      "milestone": "M01",
+      "description": "Managed queue progress, retry, cancel and resumable transfer"
+    },
+    {
+      "id": "download_boundaries",
+      "milestone": "M01",
+      "description": "Credential/query/private refusal, Wi-Fi/size/schedule, external failure"
+    },
+    {
+      "id": "termux_ticket",
+      "milestone": "M01",
+      "description": "Expired or reused ticket refuses; signer change refuses"
+    },
+    {
+      "id": "routing",
+      "milestone": "M07B",
+      "description": "Exact rule precedence, rewrite/loop, protected URL, private fallback"
+    },
+    {
+      "id": "web_only",
+      "milestone": "W00",
+      "description": "Web-only operation with Core absent; denied/revoked permissions and unsupported bridge"
+    },
+    {
+      "id": "web_trust",
+      "milestone": "W00",
+      "description": "Browser verifies exact signed XPI and extension identity"
+    },
+    {
+      "id": "link_collection",
+      "milestone": "W01",
+      "description": "Dynamic links, frames, batch preview, reviewed handoff and denied host permissions"
+    },
+    {
+      "id": "workspace",
+      "milestone": "M02",
+      "description": "Workspace pin/protect, restore, recently closed, private boundaries and process death"
+    },
+    {
+      "id": "native_ui",
+      "milestone": "M05",
+      "description": "Portrait, landscape, accessibility font scale and gesture/toolbar restore"
+    },
+    {
+      "id": "web_ui",
+      "milestone": "W02",
+      "description": "CSS preview, exception sites, forms, gestures, accessibility and restoration"
+    },
+    {
+      "id": "extensions",
+      "milestone": "M04",
+      "description": "Native controller inventory, profile activation, failures and stock permission prompts"
+    },
+    {
+      "id": "native_media",
+      "milestone": "M06",
+      "description": "Player chooser, signer failure, PiP, orientation restoration and private/protected refusal"
+    },
+    {
+      "id": "web_media",
+      "milestone": "W03",
+      "description": "Multiple players, SPA changes, resume, unsupported DRM/blob and permission loss"
+    },
+    {
+      "id": "gecko",
+      "milestone": "M09",
+      "description": "Stock/requested/effective values, partial setter failure, private scope and rollback"
+    },
+    {
+      "id": "debug_expiry",
+      "milestone": "M09",
+      "description": "Remote debugging consent and expiry, browser restart and disable restore"
+    },
+    {
+      "id": "pressure",
+      "milestone": "M10",
+      "description": "Memory pressure suspension protects pinned, busy, private and active tabs"
+    },
+    {
+      "id": "diagnostics",
+      "milestone": "M10",
+      "description": "Sanitized counters, revision/caller binding, independent pause and recovery"
+    },
+    {
+      "id": "performance",
+      "milestone": "M10",
+      "description": "Paired stock and combined workload measurements"
+    },
+    {
+      "id": "combined",
+      "milestone": "M11",
+      "description": "Core and Web together: interference, disable/uninstall/reinstall and stock restoration"
+    },
+    {
+      "id": "release_identity",
+      "milestone": "M11",
+      "description": "Exact Core signer, APK/XPI digests, browser trust and target compatibility"
+    }
+  ],
+  "performance_metrics": [
+    "startup_ms",
+    "navigation_ms",
+    "peak_pss_kib"
+  ],
+  "minimum_samples": 5
+}

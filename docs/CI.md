@@ -27,3 +27,7 @@ Manual `iceravenx-xpi-sign.yml` requires main SHA and explicit unlisted submissi
 
 ## B05
 B04 PR #4 merged at 82ed7ec467dc57b4b50d176619fe1e5ef62d6340 with exact tree 57bc2655c520966aef21cf82eab20b1fb151ef51. CI 46713230098 and CI24 46713230862 passed on c93b18bd361d815c6098e75ee245b8279b199315, including all 24 Python shards and both JVM/Web receipts. B05 extends the same JVM roster and exact native static APK profile; scope core-m00-m07a-b03-m02-python-and-jvm-regression-w00-w01-web-regression. Web sources and existing workflow gates are unchanged. Actual Android/ART and device acceptance remain separate.
+
+## B10 / M11
+
+Required CI now verifies the built Core debug APK (exact package/version, SDK, Xposed scope, exported boundary and actual apksigner verification) and retains a candidate receipt. Web required CI records real test results and exact unsigned XPI evidence. Workflow identities, event policy, required aggregate and CI24 independent matrix stay intact. Neither candidate receipt is a release/signing/device acceptance claim. See [M11 acceptance and release boundaries](M11-SECURITY-RELEASE.md).
