@@ -105,6 +105,10 @@ class ReleaseSecurity(unittest.TestCase):
         source=(ROOT/'app/src/main/java/io/github/libxposed/service/GuardedXposedProvider.java').read_text()
         self.assertLess(source.index('uid != 0 && uid != Process.SYSTEM_UID'),source.index('extras.getBinder'))
         self.assertIn('XposedServiceHelper.onBinderReceived(binder)',source)
+        self.assertIn('private static final String SEND_BINDER = "SendBinder";',source)
+        self.assertIn('!SEND_BINDER.equals(method)',source)
+        self.assertNotIn('IXposedService.SEND_BINDER',source)
+        self.assertNotIn('import io.github.libxposed.service.IXposedService;',source)
 
     def test_hosted_candidate_gate_and_no_release(self):
         s=(ROOT/'.github/workflows/iceravenx-ci.yml').read_text();self.assertIn('tools.release_candidate --apk',s);self.assertIn('iceravenx-core-candidate-receipt',s);self.assertIn('needs: [preflight, core, web]',s)

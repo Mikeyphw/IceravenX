@@ -15,6 +15,10 @@ import android.os.Process;
  * framework transports are deliberately not trusted to receive remote settings.
  */
 public final class GuardedXposedProvider extends ContentProvider {
+    // Wire method from libxposed service 102.0.0 IXposedService.aidl.
+    // The internal AIDL interface is not exported on the app compile classpath.
+    private static final String SEND_BINDER = "SendBinder";
+
     @Override public boolean onCreate() {
         var ctx = getContext();
         if (ctx == null) return false;
@@ -29,7 +33,7 @@ public final class GuardedXposedProvider extends ContentProvider {
         // Check the real Binder caller before touching attacker-controlled extras.
         int uid = Binder.getCallingUid();
         if (uid != 0 && uid != Process.SYSTEM_UID) return null;
-        if (!IXposedService.SEND_BINDER.equals(method) || arg != null || extras == null
+        if (!SEND_BINDER.equals(method) || arg != null || extras == null
                 || extras.size() != 1 || !extras.containsKey("binder")) return null;
         IBinder binder = extras.getBinder("binder");
         if (binder == null || !binder.isBinderAlive()) return null;
