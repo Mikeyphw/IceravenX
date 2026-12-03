@@ -62,6 +62,11 @@ internal class ExtensionRuntime(private val surfaces:ExtensionSurfaces,private v
     fun book()=book
     fun entries()=snapshot
     fun isUpdated(id:String)=updates.changed(id)
+    fun iconFor(e:ExtensionInfo):android.graphics.Bitmap? {
+        if(panel==null||!inventoryAvailable||activity()==null||snapshot.singleOrNull{it.key==e.key}!=e)return null
+        val owner=fragment.get() ?: return null
+        return try{surfaces.stockIcon(owner,e)}catch(_:Exception){null}catch(_:LinkageError){null}
+    }
     fun canChange(e:ExtensionInfo,desired:Boolean)=writable()&&e.canChange(desired,surfaces.userFlag)
     fun available()=inventoryAvailable
     fun healthy()=storageHealthy

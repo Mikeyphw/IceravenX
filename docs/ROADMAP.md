@@ -93,3 +93,9 @@ Separate UX track: [design system, navigation, reusable primitives and reference
 
 ## UX02 — Native Iceraven settings entry and configuration integration
 [Native entry, revision-bound configuration, fallback and acceptance](UX02-NATIVE-SETTINGS.md). UI injection is optional and does not change browser scope, APK admission or feature activation. Actual device/DEX runtime acceptance is independent.
+
+## UX03 — Companion settings redesign
+[Dashboard, navigation and diagnostics](UX03-COMPANION.md). PR #12 merged with required CI 47191660834 and CI24 47191660830 passed; physical acceptance pending.
+
+## UX04 — Native workspace and extension management redesign
+[Implementation, boundaries and acceptance](UX04-MANAGERS.md). Colored expandable workspace groups, bounded selection/action review, searchable extension cards, reviewed switches, profile chips and read-only permission detail. Hosted and physical acceptance are independent.

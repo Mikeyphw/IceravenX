@@ -458,6 +458,67 @@ object FoundationCases {
             checkEq(NativeSettingsStatus.UNCERTAIN,NativeSettingsTransactions.validateResponse(edit,before,NativeSettingsResult(NativeSettingsStatus.STALE,before)).status)
             checkEq(NativeSettingsStatus.APPLIED,NativeSettingsTransactions.validateResponse(edit,before,NativeSettingsResult(NativeSettingsStatus.APPLIED,good)).status)
         },
+        "ux04_workspace_group_rows" to {
+            val a=wt("a");val b=wt("b",url="https://other.org/");val bk=book(a,b).pin(setOf(a.key),true)
+            val view=ManagerPresentation.workspaces(bk,listOf(a,b),null,"",WorkspaceSort.RECENT,false,emptySet(),0,emptySet())
+            checkEq(listOf("inbox","work"),view.sections.map{it.id});checkEq(listOf(b),view.sections[0].rows);checkEq(listOf(a),view.sections[1].rows);checkEq(GroupColor.GREEN,view.sections[1].color)
+        },
+        "ux04_workspace_collapse_keeps_selection" to {
+            val a=wt("a");val b=wt("b",url="https://other.org/");val bk=book(a,b)
+            val view=ManagerPresentation.workspaces(bk,listOf(a,b),null,"",WorkspaceSort.TITLE,false,setOf("work"),0,setOf(a.key,b.key))
+            checkEq(2,view.matching.size);checkEq(1,view.hiddenSelected);checkEq(1,view.sections[1].count);check(!view.sections[1].expanded);check(view.sections[1].rows.isEmpty())
+        },
+        "ux04_workspace_page_bounds" to {
+            val tabs=(0..89).map{wt("tab$it",last=it.toLong())};val bk=book(*tabs.toTypedArray());val selected=setOf(tabs.first().key)
+            val pages=(0..2).map{ManagerPresentation.workspaces(bk,tabs,null,"",WorkspaceSort.RECENT,false,emptySet(),it,selected)}
+            checkEq(listOf(40,40,10),pages.map{v->v.sections.sumOf{it.rows.size}});checkEq(90,pages.flatMap{v->v.sections.flatMap{it.rows}}.map{it.key}.distinct().size)
+            checkEq(1,pages.first().hiddenSelected);checkEq(0,pages.last().hiddenSelected);checkEq(2,ManagerPresentation.workspaces(bk,tabs,null,"",WorkspaceSort.RECENT,false,emptySet(),99,selected).page)
+        },
+        "ux04_workspace_private_filter" to {
+            val a=wt("a",secret=true);val b=wt("b");val c=wt("c",secret=true,regular=false);val tabs=listOf(a,b,c)
+            val bk=WorkspaceBook.privateSession().reconcile(tabs,true)
+            val view=ManagerPresentation.workspaces(bk,tabs,null,"",WorkspaceSort.RECENT,false,emptySet(),0,setOf(b.key,c.key))
+            checkEq(listOf(a.key),view.matching);checkEq(0,view.hiddenSelected);checkEq("Private",view.sections.single().name)
+        },
+        "ux04_workspace_unassigned_visible" to {
+            val a=wt("a");val b=wt("b",url="https://other.org/");val bk=book(a)
+            val view=ManagerPresentation.workspaces(bk,listOf(a,b),null,"",WorkspaceSort.RECENT,false,emptySet(),0,emptySet())
+            checkEq(listOf(b),view.sections.single{it.id==ManagerPresentation.UNASSIGNED}.rows)
+            checkEq(listOf(a.key),ManagerPresentation.workspaces(bk,listOf(a,b),"work","",WorkspaceSort.RECENT,false,emptySet(),0,setOf(b.key)).matching)
+        },
+        "ux04_workspace_search_duplicates" to {
+            val a=wt("a",title="Read ME");val b=wt("b",title="read me too");val c=wt("c",url="https://other.org/");val bk=book(a,b,c).pin(setOf(b.key),true)
+            val view=ManagerPresentation.workspaces(bk,listOf(a,b,c),null,"READ ME",WorkspaceSort.TITLE,true,emptySet(),0,emptySet())
+            checkEq(listOf(b.key,a.key),view.matching);checkEq(listOf(b,a),view.sections.single{it.id=="work"}.rows)
+        },
+        "ux04_workspace_stale_selection" to {
+            val a=wt("a",created=2);val bk=book(a)
+            val view=ManagerPresentation.workspaces(bk,listOf(a),null,"",WorkspaceSort.RECENT,false,setOf("work"),0,setOf(TabKey("a",1),a.key))
+            checkEq(1,view.hiddenSelected);checkEq(1,view.pages);check(view.sections.all{it.rows.isEmpty()})
+        },
+        "ux04_extension_filter_and_search" to {
+            val a=ext("alpha",true);val b=ext("beta");val c=ext("gamma",true).copy(builtIn=true);val live=listOf(a,b,c);val bk=ExtensionBook(favorites=setOf("gamma","beta"))
+            checkEq(listOf(c),ManagerPresentation.extensions(live,bk,"GAM",true,ManagerPresentation.ExtensionFilter.ENABLED,0).entries)
+            checkEq(listOf(b),ManagerPresentation.extensions(live,bk,"",false,ManagerPresentation.ExtensionFilter.DISABLED,0).entries)
+            checkEq(listOf(c),ManagerPresentation.extensions(live,bk,"",false,ManagerPresentation.ExtensionFilter.PROTECTED,0).entries)
+        },
+        "ux04_extension_pagination_and_favorites" to {
+            val live=(0..44).map{ext("addon$it")};val bk=ExtensionBook(favorites=setOf("addon44"))
+            val pages=(0..2).map{ManagerPresentation.extensions(live,bk,"",false,ManagerPresentation.ExtensionFilter.ALL,it)}
+            checkEq(listOf(20,20,5),pages.map{it.entries.size});checkEq("addon44",pages.first().entries.first().key.id);checkEq(45,pages.flatMap{it.entries}.map{it.key}.distinct().size)
+            checkEq(0,ManagerPresentation.extensions(live,bk,"nonexistent",false,ManagerPresentation.ExtensionFilter.ALL,100).page)
+        },
+        "ux04_extension_profile_exact_state" to {
+            val a=ext("a",true);val p=ExtensionProfile("Reading",listOf(ExtensionChoice(a.key,true)))
+            checkEq(ManagerPresentation.ProfileState.MATCHES,ManagerPresentation.profileState(p,listOf(a,ext("b"))))
+            checkEq(ManagerPresentation.ProfileState.CHANGES,ManagerPresentation.profileState(p,listOf(a.copy(enabled=false))))
+            for(live in listOf(emptyList(),listOf(a.copy(key=a.key.copy(version="2"))),listOf(a.copy(key=a.key.copy(signedState=2))),listOf(a.copy(temporary=true))))checkEq(ManagerPresentation.ProfileState.STALE,ManagerPresentation.profileState(p,live))
+        },
+        "ux04_swipe_threshold" to {
+            check(ManagerPresentation.horizontalSwipe(60f,4f,56f));check(ManagerPresentation.horizontalSwipe(-60f,4f,56f))
+            for((dx,dy) in listOf(10f to 0f,60f to 40f,0f to 100f,Float.NaN to 0f,Float.POSITIVE_INFINITY to 0f))check(!ManagerPresentation.horizontalSwipe(dx,dy,56f))
+            check(!ManagerPresentation.horizontalSwipe(60f,0f,0f))
+        },
         "m02_route_expiry" to {val key=wt().key;val gate=WorkspaceRouteGate();val store=Any();gate.arm(key,store,publicUrl,100);check(!gate.consume(key,store,publicUrl,10101));gate.arm(key,store,publicUrl,10102);refusal{gate.arm(key,store,publicUrl,10103)};gate.clear();check(!gate.consume(key,store,publicUrl,10104))}
     )
     @JvmStatic fun main(args: Array<String>) {
