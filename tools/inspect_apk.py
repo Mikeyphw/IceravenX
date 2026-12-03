@@ -8,8 +8,8 @@ def leb(b,o):
   n=b[o];o+=1;r|=(n&127)<<(7*i)
   if n<128:return r,o
  raise ValueError('uleb overflow')
-def manifest(b):
- o=8;strings=[];els=[]
+def manifest(b,with_depth=False):
+ o=8;strings=[];els=[];depth=0
  while o<len(b):
   typ,hs,size=struct.unpack_from('<HHI',b,o)
   if not (size>=hs>=8 and o+size<=len(b)): raise ValueError("invalid AXML chunk")
@@ -30,7 +30,9 @@ def manifest(b):
    for i in range(an):
     q=p+aoff+i*asz;ns,key,raw=struct.unpack_from('<III',b,q);vtype=b[q+15];value=u32(b,q+16)
     at[strings[key]]=strings[raw] if raw!=0xffffffff else strings[value] if vtype==3 else value
-   els.append((name,at))
+   els.append((name,at,depth) if with_depth else (name,at));depth+=1
+  elif typ==0x103:
+   depth-=1
   o+=size
  return els
 class Dex:
@@ -81,20 +83,36 @@ def verify(apk, profile):
         revision=re.search(r'revision: "([0-9a-f]+)"',z.read('META-INF/version-control-info.textproto').decode())
         if not revision or revision[1]!=profile['source_revision']: raise ValueError('embedded source mismatch')
         if {n for n in z.namelist() if re.fullmatch(r'classes\d*\.dex',n)}!=set(profile['dex']): raise ValueError('DEX inventory mismatch')
+        anchor=profile.get('native_settings_anchor')
+        if anchor:
+            table=z.read('resources.arsc');xml=z.read(anchor['xml'])
+            if hashlib.sha256(table).hexdigest()!=anchor['resource_table_sha256'] or hashlib.sha256(xml).hexdigest()!=anchor['xml_sha256']:
+                raise ValueError('native settings resource bytes differ')
+            # Exact key ID and parent category from the admitted binary XML, not localized title text.
+            parents=[];matches=0
+            for tag,attrs,depth in manifest(xml,with_depth=True):
+                parents=parents[:depth]
+                if attrs.get('key')==anchor['key_resource_id']:
+                    if (depth!=2 or len(parents)!=2 or parents[0][0]!='androidx.preference.PreferenceScreen'
+                        or parents[1] != ('androidx.preference.PreferenceCategory',anchor['general_title_resource_id'])):
+                        raise ValueError('native settings anchor is outside General')
+                    matches+=1
+                parents.append((tag,attrs.get('title')))
+            if matches!=1: raise ValueError('native settings anchor missing or ambiguous')
         for name,expected in profile['dex'].items():
             b=z.read(name);d=Dex(b)
             if hashlib.sha256(b).hexdigest()!=expected['sha256'] or len(d.classes)!=expected['classes']: raise ValueError('DEX digest/class roster mismatch')
-            for row in profile['active_methods']+profile['app_links_candidates']+profile.get('app_links_accessors',[])+profile.get('b03_accessors',[])+profile.get('workspace_accessors',[])+profile.get('appearance_methods',[])+profile.get('extension_methods',[])+profile.get('media_methods',[])+profile.get('gecko_methods',[]):
+            for row in profile['active_methods']+profile['app_links_candidates']+profile.get('app_links_accessors',[])+profile.get('b03_accessors',[])+profile.get('workspace_accessors',[])+profile.get('appearance_methods',[])+profile.get('extension_methods',[])+profile.get('media_methods',[])+profile.get('gecko_methods',[])+profile.get('native_settings_methods',[]):
                 if row['dex']!=name: continue
                 owner,method=row['descriptor'].split('->',1)
                 matches=[m for m in d.classes.get(owner,{}).get('methods',[]) if m['name']+m['descriptor']==method and m['flags']==row['flags'] and m['code_offset']==row['code_offset']]
-                if len(matches)!=1 or ((row in profile['active_methods'] or row['descriptor'] in profile.get('appearance_active_methods',[])+profile.get('extension_active_methods',[])+profile.get('media_active_methods',[])) and row['code_offset']==0): raise ValueError('exact method missing: '+row['descriptor'])
-            for row in profile.get('app_links_fields',[])+profile.get('b03_fields',[])+profile.get('workspace_fields',[])+profile.get('appearance_fields',[])+profile.get('extension_fields',[])+profile.get('media_fields',[])+profile.get('gecko_fields',[]):
+                if len(matches)!=1 or ((row in profile['active_methods'] or row['descriptor'] in profile.get('appearance_active_methods',[])+profile.get('extension_active_methods',[])+profile.get('media_active_methods',[])+profile.get('native_settings_active_methods',[])) and row['code_offset']==0): raise ValueError('exact method missing: '+row['descriptor'])
+            for row in profile.get('app_links_fields',[])+profile.get('b03_fields',[])+profile.get('workspace_fields',[])+profile.get('appearance_fields',[])+profile.get('extension_fields',[])+profile.get('media_fields',[])+profile.get('gecko_fields',[])+profile.get('native_settings_fields',[]):
                 if row['dex']!=name: continue
                 owner,field=row['descriptor'].split('->',1)
                 matches=[f for f in d.classes.get(owner,{}).get('fields',[]) if f['name']+':'+f['type']==field and f['flags']==row['flags']]
                 if len(matches)!=1: raise ValueError('exact field missing: '+row['descriptor'])
-    return {'apk_sha256':digest,'package':m['package'],'classes':sum(x['classes'] for x in profile['dex'].values()),'active_methods':len(profile['active_methods']),'candidate_methods':len(profile['app_links_candidates']),'appearance_active_methods':len(profile.get('appearance_active_methods',[])),'appearance_accessors':len(profile.get('appearance_methods',[]))-len(profile.get('appearance_active_methods',[])),'appearance_fields':len(profile.get('appearance_fields',[])),'extension_active_methods':len(profile.get('extension_active_methods',[])),'extension_accessors':len(profile.get('extension_methods',[]))-len(profile.get('extension_active_methods',[])),'extension_fields':len(profile.get('extension_fields',[])),'media_active_methods':len(profile.get('media_active_methods',[])),'media_accessors':len(profile.get('media_methods',[]))-len(profile.get('media_active_methods',[])),'media_fields':len(profile.get('media_fields',[])),'gecko_methods':len(profile.get('gecko_methods',[])),'gecko_fields':len(profile.get('gecko_fields',[])),'scope':'static-only'}
+    return {'apk_sha256':digest,'package':m['package'],'classes':sum(x['classes'] for x in profile['dex'].values()),'active_methods':len(profile['active_methods']),'candidate_methods':len(profile['app_links_candidates']),'appearance_active_methods':len(profile.get('appearance_active_methods',[])),'appearance_accessors':len(profile.get('appearance_methods',[]))-len(profile.get('appearance_active_methods',[])),'appearance_fields':len(profile.get('appearance_fields',[])),'extension_active_methods':len(profile.get('extension_active_methods',[])),'extension_accessors':len(profile.get('extension_methods',[]))-len(profile.get('extension_active_methods',[])),'extension_fields':len(profile.get('extension_fields',[])),'media_active_methods':len(profile.get('media_active_methods',[])),'media_accessors':len(profile.get('media_methods',[]))-len(profile.get('media_active_methods',[])),'media_fields':len(profile.get('media_fields',[])),'gecko_methods':len(profile.get('gecko_methods',[])),'gecko_fields':len(profile.get('gecko_fields',[])),'native_settings_anchor':bool(profile.get('native_settings_anchor')),'native_settings_methods':len(profile.get('native_settings_methods',[])),'native_settings_fields':len(profile.get('native_settings_fields',[])),'native_settings_active_methods':len(profile.get('native_settings_active_methods',[])),'scope':'static-only'}
 
 if __name__=='__main__':
     import argparse

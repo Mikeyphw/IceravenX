@@ -59,6 +59,19 @@ class SettingsController(private val ctx: Context) : XposedServiceHelper.OnServi
             write(change(old))
         } catch (_: Exception) { refresh(); message = "Configuration update refused."; false }
     }
+    /** Read and compare-and-write under the same controller lock as companion edits. */
+    @Synchronized fun nativeSettingsRead(): NativeSettingsResult = NativeSettingsTransactions.read {
+        remote?.let { ConfigCodec.safeDecode(it.getString(ConfigCodec.KEY, null)) }
+    }
+
+    @Synchronized fun nativeSettingsEdit(edit: NativeSettingsEdit): NativeSettingsResult {
+        val p = remote ?: return NativeSettingsResult(NativeSettingsStatus.UNAVAILABLE, null)
+        return try {
+            NativeSettingsTransactions.apply(edit, { ConfigCodec.safeDecode(p.getString(ConfigCodec.KEY, null)) }) { next ->
+                p.edit().putString(ConfigCodec.KEY, ConfigCodec.encode(next)).commit()
+            }
+        } finally { main.post { refresh() } }
+    }
     @Synchronized fun authorizedReportConfig(revision:Long):Config? = try { remote?.let{ConfigCodec.safeDecode(it.getString(ConfigCodec.KEY,null))}?.takeIf{it.revision==revision} } catch (_:Exception) { null }
     @Synchronized fun authorizedConfig(revision:Long,feature:Feature):Config? = try { remote?.let { ConfigCodec.safeDecode(it.getString(ConfigCodec.KEY,null)) }?.takeIf { it.revision==revision && it.allows(feature) } } catch (_:Exception) { null }
     @Synchronized fun rememberLink(revision: Long, scope: RememberScope, domain: String, app: LinkApp): Boolean {

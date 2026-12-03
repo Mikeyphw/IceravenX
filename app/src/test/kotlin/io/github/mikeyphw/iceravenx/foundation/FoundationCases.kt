@@ -362,6 +362,52 @@ object FoundationCases {
             checkEq(listOf(4,8,12,16,20,24,48),listOf(UiMetrics.SMALL,UiMetrics.COMPACT,UiMetrics.CORNER,UiMetrics.CONTENT,UiMetrics.PAGE,UiMetrics.SECTION,UiMetrics.TOUCH))
             check(UiMetrics.TOUCH>=48)
         },
+        "ux02_disabled_config_read" to {
+            val c=Config(revision=7, enabled=false, safeMode=true)
+            checkEq(NativeSettingsResult(NativeSettingsStatus.READY, NativeSettingsSnapshot.from(c)), NativeSettingsTransactions.read{c})
+            checkEq(NativeSettingsStatus.UNAVAILABLE, NativeSettingsTransactions.read{null}.status)
+            checkEq(NativeSettingsStatus.UNAVAILABLE, NativeSettingsTransactions.read{error("disconnected")}.status)
+        },
+        "ux02_write_readback" to {
+            var c=Config(revision=7, enabled=false, safeMode=true, features=setOf(Feature.MEDIA,Feature.APP_LINKS),pausedFeatures=setOf(Feature.MEDIA))
+            val before=c;var writes=0
+            val edit=NativeSettingsEdit(7,true,false,setOf(Feature.MEDIA,Feature.WORKSPACES))
+            val result=NativeSettingsTransactions.apply(edit,{c}){writes++;c=it;true}
+            checkEq(NativeSettingsStatus.APPLIED,result.status);checkEq(1,writes);checkEq(8L,c.revision)
+            checkEq(before.links,c.links);checkEq(before.b03,c.b03);checkEq(before.appearance,c.appearance);checkEq(before.gecko,c.gecko);checkEq(before.performance,c.performance);checkEq(before.recoveryEpoch,c.recoveryEpoch);checkEq(setOf(Feature.MEDIA),c.pausedFeatures)
+            checkEq(result,NativeSettingsTransactions.validateResponse(edit,NativeSettingsSnapshot.from(before),result))
+        },
+        "ux02_stale_and_unchanged_never_write" to {
+            val c=Config(revision=8);var writes=0
+            val stale=NativeSettingsEdit(7,true,false,setOf(Feature.MEDIA))
+            val result=NativeSettingsTransactions.apply(stale,{c}){writes++;true}
+            checkEq(NativeSettingsStatus.STALE,result.status);checkEq(NativeSettingsSnapshot.from(c),result.snapshot);checkEq(0,writes)
+            val unchanged=NativeSettingsEdit(8,false,true,emptySet())
+            checkEq(NativeSettingsStatus.UNCHANGED,NativeSettingsTransactions.apply(unchanged,{c}){writes++;true}.status);checkEq(0,writes)
+            checkEq(NativeSettingsStatus.UNAVAILABLE,NativeSettingsTransactions.apply(unchanged,{null}){writes++;true}.status);checkEq(0,writes)
+        },
+        "ux02_uncertain_write_never_retries" to {
+            val c=Config(revision=8);val edit=NativeSettingsEdit(8,true,false,setOf(Feature.MEDIA));var writes=0
+            checkEq(NativeSettingsStatus.UNCERTAIN,NativeSettingsTransactions.apply(edit,{c}){writes++;false}.status);checkEq(1,writes)
+            checkEq(NativeSettingsStatus.UNCERTAIN,NativeSettingsTransactions.apply(edit,{c}){writes++;true}.status);checkEq(2,writes)
+            checkEq(NativeSettingsStatus.UNCERTAIN,NativeSettingsTransactions.apply(edit,{c}){writes++;error("write result lost")}.status);checkEq(3,writes)
+            val limit=Config(revision=Long.MAX_VALUE-1);checkEq(NativeSettingsStatus.REFUSED,NativeSettingsTransactions.apply(NativeSettingsEdit(limit.revision,true,false,emptySet()),{limit}){writes++;true}.status);checkEq(3,writes)
+        },
+        "ux02_wire_feature_roster" to {
+            val flags=setOf(Feature.APP_LINKS,Feature.MEDIA);checkEq(flags,NativeSettingsProtocol.decodeFeatures(NativeSettingsProtocol.encodeFeatures(flags)))
+            checkEq(emptySet<Feature>(),NativeSettingsProtocol.decodeFeatures(""))
+            for(raw in listOf("MEDIA,APP_LINKS","MEDIA,MEDIA","MEDIA,","UNKNOWN","x".repeat(513)))refusal{NativeSettingsProtocol.decodeFeatures(raw)}
+            refusal{NativeSettingsEdit(-1,true,false,emptySet())};refusal{NativeSettingsSnapshot(0,false,true,emptySet(),flags)}
+            refusal{NativeSettingsResult(NativeSettingsStatus.APPLIED,null)}
+        },
+        "ux02_readback_mismatch_is_uncertain" to {
+            val c=Config(revision=8, features=setOf(Feature.MEDIA),pausedFeatures=setOf(Feature.MEDIA));val before=NativeSettingsSnapshot.from(c)
+            val edit=NativeSettingsEdit(8,true,false,setOf(Feature.MEDIA))
+            val good=NativeSettingsSnapshot(9,true,false,setOf(Feature.MEDIA),setOf(Feature.MEDIA))
+            for(bad in listOf(good.copy(revision=8),good.copy(enabled=false),good.copy(paused=emptySet())))checkEq(NativeSettingsStatus.UNCERTAIN,NativeSettingsTransactions.validateResponse(edit,before,NativeSettingsResult(NativeSettingsStatus.APPLIED,bad)).status)
+            checkEq(NativeSettingsStatus.UNCERTAIN,NativeSettingsTransactions.validateResponse(edit,before,NativeSettingsResult(NativeSettingsStatus.STALE,before)).status)
+            checkEq(NativeSettingsStatus.APPLIED,NativeSettingsTransactions.validateResponse(edit,before,NativeSettingsResult(NativeSettingsStatus.APPLIED,good)).status)
+        },
         "m02_route_expiry" to {val key=wt().key;val gate=WorkspaceRouteGate();val store=Any();gate.arm(key,store,publicUrl,100);check(!gate.consume(key,store,publicUrl,10101));gate.arm(key,store,publicUrl,10102);refusal{gate.arm(key,store,publicUrl,10103)};gate.clear();check(!gate.consume(key,store,publicUrl,10104))}
     )
     @JvmStatic fun main(args: Array<String>) {

@@ -90,3 +90,6 @@ M00-HF04: address Compose 1.13.0 AAR minimum compile SDK 37.1 in both required w
 
 ## UX01 — Shared presentation foundation
 Separate UX track: [design system, navigation, reusable primitives and reference adoption](UX01-SHARED-PRESENTATION.md). Actual device acceptance remains pending. Full browser-injected screens (UX02), companion screens (UX03) and WebExtension screens (UX08) are separate scope.
+
+## UX02 — Native Iceraven settings entry and configuration integration
+[Native entry, revision-bound configuration, fallback and acceptance](UX02-NATIVE-SETTINGS.md). UI injection is optional and does not change browser scope, APK admission or feature activation. Actual device/DEX runtime acceptance is independent.
