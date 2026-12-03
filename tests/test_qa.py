@@ -1,7 +1,7 @@
-import copy
 import tempfile
-from pathlib import Path
 import unittest
+from pathlib import Path
+
 from tools import qa
 
 

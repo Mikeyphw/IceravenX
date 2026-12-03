@@ -2,9 +2,10 @@
 import argparse
 import hashlib
 import json
-import zipfile
 import sys
+import zipfile
 from pathlib import Path
+
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tools.archive_security import inventory, regular_archive

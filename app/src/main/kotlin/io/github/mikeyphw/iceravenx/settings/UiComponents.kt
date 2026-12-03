@@ -2,6 +2,8 @@ package io.github.mikeyphw.iceravenx.settings
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -13,6 +15,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -121,4 +124,46 @@ import kotlin.math.roundToInt
     AlertDialog(onDismissRequest = onDismiss, title = { Text(title) }, text = { Text(description) },
         confirmButton = { TextButton(onClick = onConfirm) { Text("Confirm") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } })
+}
+
+/** Separate destination pages, not a jump in a single large document. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable internal fun IcxPageBar(section: SettingsSection, home: () -> Unit) {
+    TopAppBar(title = { Text(if (section == SettingsSection.OVERVIEW) "IceravenX" else section.label,
+        maxLines = 1, overflow = TextOverflow.Ellipsis) }, navigationIcon = {
+        if (section != SettingsSection.OVERVIEW) TextButton(onClick = home,
+            modifier = Modifier.heightIn(min = UiMetrics.TOUCH.dp)) { Text("Back") }
+    })
+}
+
+@Composable internal fun IcxDestinationCard(title: String, description: String, open: () -> Unit) {
+    Card(onClick = open, modifier = Modifier.fillMaxWidth().heightIn(min = UiMetrics.TOUCH.dp)) {
+        Column(Modifier.padding(UiMetrics.CONTENT.dp), verticalArrangement = Arrangement.spacedBy(UiMetrics.SMALL.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(description, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+/**
+ * Retain in-memory form state during navigation without serializing URLs, imports or reviews.
+ * Unselected pages are not measured/placed and have no exposed semantics. No hidden page is clickable.
+ */
+@Composable internal fun IcxRouteHost(sections: List<SettingsSection>, selected: SettingsSection,
+                                     modifier: Modifier = Modifier, content: @Composable ColumnScope.(SettingsSection) -> Unit) {
+    androidx.compose.ui.layout.Layout(content = {
+        sections.forEach { section -> key(section.id) {
+            val semantics = if (section == selected) Modifier else Modifier.clearAndSetSemantics { }
+            Column(Modifier.fillMaxSize().then(semantics).verticalScroll(rememberScrollState())
+                .padding(UiMetrics.PAGE.dp), verticalArrangement = Arrangement.spacedBy(UiMetrics.CONTENT.dp)) {
+                content(section)
+            }
+        } }
+    }, modifier = modifier) { children, constraints ->
+        val index = sections.indexOf(selected)
+        val visible = children.getOrNull(index)?.measure(constraints)
+        layout(visible?.width ?: constraints.minWidth, visible?.height ?: constraints.minHeight) {
+            visible?.placeRelative(0, 0)
+        }
+    }
 }

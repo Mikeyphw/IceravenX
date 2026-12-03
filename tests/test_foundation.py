@@ -1,8 +1,14 @@
+import os
+import stat
+import tempfile
+import unittest
+import zipfile
 from pathlib import Path
-import tempfile, unittest, json, os, stat, zipfile, hashlib
-from xml.etree import ElementTree as ET
 from unittest.mock import patch
-from tools import qa, jvm_evidence, gradle_hosted, inspect_apk
+from xml.etree import ElementTree as ET
+
+from tools import gradle_hosted, inspect_apk, jvm_evidence, qa
+
 
 class FoundationProfileTests(unittest.TestCase):
     def setUp(self):
@@ -29,8 +35,8 @@ class FoundationProfileTests(unittest.TestCase):
 
 class HostedGradleTests(unittest.TestCase):
     def test_local_refusal(self):
-        with patch.dict(os.environ,{'GITHUB_ACTIONS':'false','CI':'false'}):
-            with self.assertRaisesRegex(gradle_hosted.Refused,'hosted CI only'):gradle_hosted.run([':app:assembleDebug'])
+        with patch.dict(os.environ,{'GITHUB_ACTIONS':'false','CI':'false'}), self.assertRaisesRegex(gradle_hosted.Refused,'hosted CI only'):
+            gradle_hosted.run([':app:assembleDebug'])
     def archive(self,root,entries):
         p=root/'fake.zip'
         with zipfile.ZipFile(p,'w') as z:

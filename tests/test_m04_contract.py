@@ -1,7 +1,8 @@
 """B07 source binding; Android device behavior remains an independent gate."""
 import re
 import unittest
-from tools import qa, jvm_evidence
+
+from tools import jvm_evidence, qa
 
 
 class ExtensionManagementContract(unittest.TestCase):

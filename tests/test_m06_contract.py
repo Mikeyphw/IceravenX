@@ -1,5 +1,7 @@
 import unittest
-from tools import qa, jvm_evidence
+
+from tools import jvm_evidence, qa
+
 
 class MediaContracts(unittest.TestCase):
     def setUp(self):

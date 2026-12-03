@@ -1,5 +1,8 @@
-import unittest, json
-from tools import qa, jvm_evidence
+import json
+import unittest
+
+from tools import jvm_evidence, qa
+
 
 class AppLinksContractTests(unittest.TestCase):
     def setUp(self):

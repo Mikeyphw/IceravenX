@@ -1,15 +1,16 @@
 """Repository gates and deterministic CI24 test receipts (stdlib only)."""
 from __future__ import annotations
+
 import argparse
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import subprocess
 import sys
 import tomllib
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path: sys.path.insert(0,str(ROOT))
@@ -77,7 +78,7 @@ def check_repo(root, require_policy=False):
     require(config['targets']['bootstrap']['runner']=='python','wrong bootstrap runner')
     require(any(x['id']=='bootstrap-contract' and x['command']==['python3','-B','tools/qa.py','fast'] for x in config['test']), 'missing actual native test command')
     text=(root/'docs/ROADMAP.md').read_text()
-    ids=re.findall(r'^## ((?:M|W)\d\d[A-Z]?) — ',text,re.M)
+    ids=re.findall(r'^## ((?:M|W)\d\d[A-Z]?) — ',text,re.MULTILINE)
     require(tuple(ids)==MILESTONES,'roadmap roster changed without review')
     for filename, name in WORKFLOWS.items():
         data=(root/'.github/workflows'/filename).read_text()

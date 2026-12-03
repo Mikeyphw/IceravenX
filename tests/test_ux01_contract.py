@@ -1,7 +1,7 @@
 """Cross-surface token and reference integration checks; actual device layout is separate."""
-from pathlib import Path
 import re
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'app/src/main/kotlin/io/github/mikeyphw/iceravenx'
@@ -26,21 +26,21 @@ class SharedUiContract(unittest.TestCase):
     def test_routes_cover_existing_sections_without_replacing_forms(self):
         native = (SRC / 'foundation/UiDesign.kt').read_text()
         main = (SRC / 'settings/MainActivity.kt').read_text()
-        defined = re.findall(r'^    ([A-Z_]+)\("[a-z-]+", "[^"\n]+"(?:, true)?\)', native, re.M)
-        used = re.findall(r'IcxSection\(SettingsSection\.([A-Z_]+), rememberOffset\)', main)
+        defined = re.findall(r'^    ([A-Z_]+)\("[a-z-]+", "[^"\n]+"(?:, true)?\)', native, re.MULTILINE)
+        used = re.findall(r'^\s*SettingsSection\.([A-Z_]+) ->', main, re.MULTILINE)
         self.assertEqual(defined, used)
         self.assertEqual(len(used), 9)
         self.assertIn('SettingsNavigation.sections(config != null)', main)
-        self.assertIn('SettingsNavigation.targetOffset(section, config != null, offsets, scroll.maxValue)', main)
-        self.assertIn('scroll.scrollTo(target)', main)
+        self.assertIn('IcxRouteHost(sections, selected,', main)
         for name in ('AppLinksSettings(settings, config)', 'B03SettingsScreen(settings, config)',
                      'AppearanceSettingsScreen(settings, config)', 'MediaSettingsScreen(config)',
                      'AdvancedSettingsScreen(settings,config,advanced)'):
             self.assertEqual(main.count(name), 1)
-        self.assertIn('Feature.entries.forEach', main)
+        feature_ui = (SRC / 'settings/CompanionScreen.kt').read_text()
+        self.assertIn('Feature.entries.forEach', feature_ui)
         for action in ('it.edit(resetRecovery = true)', 'settings.restore()', 'settings.reset()'):
             self.assertEqual(main.count(action), 1)
-        self.assertIn('IcxConfirmDialog(action,', main)
+        self.assertIn('IcxConfirmDialog(action.title,', main)
 
     def test_reusable_components_do_not_own_configuration_or_hooks(self):
         ui = (SRC / 'settings/UiComponents.kt').read_text()
@@ -82,7 +82,7 @@ class SharedUiContract(unittest.TestCase):
 
     def test_options_checkbox_targets_have_shared_minimum_height(self):
         options = (ROOT / 'extension/ui/options.html').read_text()
-        labels = re.findall(r'<label\b([^>]*)>(.*?)</label>', options, re.S)
+        labels = re.findall(r'<label\b([^>]*)>(.*?)</label>', options, re.DOTALL)
         checkboxes = [(attrs, body) for attrs, body in labels if 'type="checkbox"' in body]
         self.assertGreaterEqual(len(checkboxes), 10)
         for attrs, body in checkboxes:

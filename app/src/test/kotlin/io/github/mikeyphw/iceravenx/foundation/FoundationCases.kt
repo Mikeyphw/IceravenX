@@ -362,6 +362,56 @@ object FoundationCases {
             checkEq(listOf(4,8,12,16,20,24,48),listOf(UiMetrics.SMALL,UiMetrics.COMPACT,UiMetrics.CORNER,UiMetrics.CONTENT,UiMetrics.PAGE,UiMetrics.SECTION,UiMetrics.TOUCH))
             check(UiMetrics.TOUCH>=48)
         },
+        "ux03_search_complete" to {
+            val all = CompanionPresentation.search("", true)
+            checkEq(SettingsNavigation.sections(true).drop(1), all.map { it.section })
+            checkEq(all.size, all.map { it.section }.distinct().size)
+            checkEq(listOf(SettingsSection.ACTIVATION, SettingsSection.FEATURES, SettingsSection.RECOVERY), CompanionPresentation.search("", false).map { it.section })
+        },
+        "ux03_search_keywords" to {
+            checkEq(listOf(SettingsSection.TRANSFERS), CompanionPresentation.search("  TERMUX  QUEUE ", true).map { it.section })
+            checkEq(listOf(SettingsSection.ADVANCED), CompanionPresentation.search("gecko compatibility", true).map { it.section })
+            checkEq(emptyList<CompanionPresentation.Destination>(), CompanionPresentation.search("gecko compatibility", false))
+            checkEq(emptyList<CompanionPresentation.Destination>(), CompanionPresentation.search("unmatchable", true))
+        },
+        "ux03_route_invalidated" to {
+            for (section in SettingsSection.entries) {
+                checkEq(section, CompanionPresentation.route(section.id, true))
+                checkEq(if (section.requiresConfiguration) SettingsSection.OVERVIEW else section, CompanionPresentation.route(section.id, false))
+            }
+            checkEq(SettingsSection.OVERVIEW, CompanionPresentation.route("unknown", true))
+            checkEq(SettingsSection.OVERVIEW, CompanionPresentation.route(null, true))
+        },
+        "ux03_feature_routes" to {
+            checkEq(SettingsSection.APP_LINKS, CompanionPresentation.destination(Feature.APP_LINKS))
+            checkEq(SettingsSection.TRANSFERS, CompanionPresentation.destination(Feature.URL_ROUTING))
+            checkEq(SettingsSection.TRANSFERS, CompanionPresentation.destination(Feature.DOWNLOADS))
+            checkEq(SettingsSection.APPEARANCE, CompanionPresentation.destination(Feature.APPEARANCE))
+            checkEq(SettingsSection.MEDIA, CompanionPresentation.destination(Feature.MEDIA))
+            checkEq(SettingsSection.ADVANCED, CompanionPresentation.destination(Feature.WORKSPACES))
+            checkEq(SettingsSection.ADVANCED, CompanionPresentation.destination(Feature.EXTENSIONS))
+            check(Feature.entries.all { CompanionPresentation.destination(it) in SettingsNavigation.sections(true) })
+        },
+        "ux03_stored_status" to {
+            val f = Feature.MEDIA; val selected = Config(features=setOf(f)); val state = CompanionPresentation.StoredState.entries
+            checkEq(state[0], CompanionPresentation.storedState(null, f))
+            checkEq(CompanionPresentation.StoredState.OFF, CompanionPresentation.storedState(Config(), f))
+            checkEq(CompanionPresentation.StoredState.SAFE_MODE, CompanionPresentation.storedState(selected, f))
+            checkEq(CompanionPresentation.StoredState.DISABLED, CompanionPresentation.storedState(selected.copy(safeMode=false), f))
+            checkEq(CompanionPresentation.StoredState.REQUESTED, CompanionPresentation.storedState(selected.copy(safeMode=false, enabled=true), f))
+            checkEq(CompanionPresentation.StoredState.PAUSED, CompanionPresentation.storedState(selected.copy(pausedFeatures=setOf(f)), f))
+        },
+        "ux03_runtime_report" to {
+            val c = Config(revision=4); val f = Feature.MEDIA
+            val report = mapOf("revision" to 4L, "received" to 1L, f.name to "ACTIVE")
+            checkEq(HookStatus.ACTIVE, CompanionPresentation.runtimeState(c, f, report))
+            checkEq(null, CompanionPresentation.runtimeState(c.edit(), f, report))
+            checkEq(null, CompanionPresentation.runtimeState(null, f, report))
+            checkEq(null, CompanionPresentation.runtimeState(c, f, report + (f.name to "private text")))
+            checkEq(null, CompanionPresentation.runtimeState(c, f, report - "received"))
+            checkEq(null, CompanionPresentation.runtimeState(c, f, report + ("received" to -1L)))
+            check(CompanionPresentation.runtimeLabel(HookStatus.ACTIVE).startsWith("Last browser report:"))
+        },
         "ux02_disabled_config_read" to {
             val c=Config(revision=7, enabled=false, safeMode=true)
             checkEq(NativeSettingsResult(NativeSettingsStatus.READY, NativeSettingsSnapshot.from(c)), NativeSettingsTransactions.read{c})

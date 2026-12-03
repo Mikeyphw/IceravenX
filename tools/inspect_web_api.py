@@ -1,8 +1,15 @@
 """Static API admission from the supplied APK's exact GeckoView archive.
 This is not a browser/device test or evidence of an installed native message delegate.
 """
+import argparse
+import hashlib
+import io
+import json
+import re
+import sys
+import zipfile
 from pathlib import Path
-import argparse, hashlib, io, json, zipfile, re, sys
+
 ROOT=Path(__file__).resolve().parents[1]
 P='chrome/toolkit/content/extensions/'
 G='chrome/geckoview/content/'
