@@ -94,7 +94,7 @@ class SettingsController(private val ctx: Context) : XposedServiceHelper.OnServi
         if(old!=null && old.gecko.copy(debugUntil=0)!=next.gecko.copy(debugUntil=0))geckoBackup.edit().putString("profiles",GeckoCodec.export(old.gecko)).apply()
         refresh();return config==next
     }
-    @Synchronized fun restorePreviousGecko() { try { val saved=GeckoCodec.import(geckoBackup.getString("profiles",null)?:error("no backup"));update{it.edit(safeMode=true,gecko=saved)} } catch (_:Exception) {message="No valid previous Gecko profile."} }
+    @Synchronized fun restorePreviousGecko(expected:Config):Boolean = try { val saved=GeckoCodec.import(geckoBackup.getString("profiles",null)?:error("no backup"));update{require(it==expected);it.edit(safeMode=true,gecko=saved)} } catch (_:Exception) {message="No valid previous Gecko profile.";false}
     @Synchronized fun restorePreviousB03(expected:Config):Boolean = try {
         val saved=B03Codec.decode(b03Backup.getString("profiles",null) ?: error("no backup"))
         update { require(it==expected);it.edit(safeMode=true,b03=saved) }
