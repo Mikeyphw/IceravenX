@@ -105,3 +105,6 @@ See [UX05 design, integration and acceptance](UX05-MEDIA-CONTEXT.md). Hosted and
 
 ## UX06 — App links, downloads and routing editors
 [Policy editor, reviewed queue, native chooser and acceptance](UX06-ROUTING-DOWNLOADS.md). Hosted and physical acceptance are independent.
+
+## UX07 — Appearance and Gecko visual editors
+[Preview, scoped settings and acceptance](UX07-APPEARANCE-GECKO.md). Native appearance and Gecko settings redesign; WebExtension UI and device visual acceptance remain UX08 and UX09.
