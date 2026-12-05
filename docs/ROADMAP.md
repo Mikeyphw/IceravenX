@@ -108,3 +108,9 @@ See [UX05 design, integration and acceptance](UX05-MEDIA-CONTEXT.md). Hosted and
 
 ## UX07 — Appearance and Gecko visual editors
 [Preview, scoped settings and acceptance](UX07-APPEARANCE-GECKO.md). Native appearance and Gecko settings redesign; WebExtension UI and device visual acceptance remain UX08 and UX09.
+
+## UX08 — WebExtension presentation
+[Workspace navigation, exact selection, reviewed media/appearance/settings and security boundaries](UX08-WEBEXTENSION.md). Physical and hosted acceptance remain separate.
+
+## UX09 — Physical UI and accessibility acceptance
+Exercise the admitted Android/Gecko runtime and installed extension with portrait/landscape, text scaling, screen readers, navigation, permission/refusal/recovery, and native integration. Record exact device/build evidence; no release claim from local fixtures.
