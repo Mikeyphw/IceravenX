@@ -244,7 +244,8 @@
     "Lorg/mozilla/fenix/utils/Settings;->getToolbarTabStripShortcutKey()Ljava/lang/String;",
     "Lorg/mozilla/fenix/utils/Settings;->isDynamicToolbarEnabled()Z",
     "Lorg/mozilla/fenix/utils/Settings;->isPullToRefreshEnabledInBrowser()Z",
-    "Lorg/mozilla/fenix/utils/Settings;->isSwipeToolbarToSwitchTabsEnabled()Z"
+    "Lorg/mozilla/fenix/utils/Settings;->isSwipeToolbarToSwitchTabsEnabled()Z",
+    "Lmozilla/components/compose/base/theme/AcornThemeKt;->ProvideAcornTokens(Lmozilla/components/compose/base/theme/layout/AcornWindowSize;Lmozilla/components/compose/base/theme/AcornColors;Lmozilla/components/compose/base/theme/AcornGradientScheme;Landroidx/compose/runtime/internal/ComposableLambdaImpl;Landroidx/compose/runtime/Composer;I)V"
   ],
   "appearance_fields": [
     {
@@ -546,6 +547,106 @@
       "descriptor": "Landroidx/fragment/app/Fragment;->mView:Landroid/view/View;",
       "dex": "classes.dex",
       "flags": 1
+    },
+    {
+      "descriptor": "Landroidx/compose/ui/graphics/Color;->value:J",
+      "dex": "classes.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lkotlin/Pair;->first:Ljava/lang/Object;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lkotlin/Pair;->second:Ljava/lang/Object;",
+      "dex": "classes3.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/compose/base/theme/AcornColorsKt;->darkColorPalette:Lmozilla/components/compose/base/theme/AcornColors;",
+      "dex": "classes2.dex",
+      "flags": 25
+    },
+    {
+      "descriptor": "Lmozilla/components/compose/base/theme/AcornColorsKt;->lightColorPalette:Lmozilla/components/compose/base/theme/AcornColors;",
+      "dex": "classes2.dex",
+      "flags": 25
+    },
+    {
+      "descriptor": "Lmozilla/components/compose/base/theme/AcornColorsKt;->oledColorPalette:Lmozilla/components/compose/base/theme/AcornColors;",
+      "dex": "classes2.dex",
+      "flags": 25
+    },
+    {
+      "descriptor": "Lmozilla/components/compose/base/theme/AcornColorsKt;->privateColorPalette:Lmozilla/components/compose/base/theme/AcornColors;",
+      "dex": "classes2.dex",
+      "flags": 25
+    },
+    {
+      "descriptor": "Lmozilla/components/compose/base/theme/AcornGradient;->colorStops:Ljava/util/List;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/compose/base/theme/AcornGradient;->type:Lmozilla/components/compose/base/theme/AcornGradientType;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/compose/base/theme/AcornGradientScheme;->accent:Lmozilla/components/compose/base/theme/AcornGradient;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/compose/base/theme/AcornGradientScheme;->accentSubtle:Lmozilla/components/compose/base/theme/AcornGradient;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/compose/base/theme/AcornGradientScheme;->cfr:Lmozilla/components/compose/base/theme/AcornGradient;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/compose/base/theme/AcornGradientScheme;->privacyMask:Lmozilla/components/compose/base/theme/AcornGradient;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/compose/base/theme/AcornGradientScheme;->tabOutline:Lmozilla/components/compose/base/theme/AcornGradient;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/compose/base/theme/AcornGradientSchemeKt;->darkAcornGradientScheme:Lmozilla/components/compose/base/theme/AcornGradientScheme;",
+      "dex": "classes2.dex",
+      "flags": 25
+    },
+    {
+      "descriptor": "Lmozilla/components/compose/base/theme/AcornGradientSchemeKt;->lightAcornGradientScheme:Lmozilla/components/compose/base/theme/AcornGradientScheme;",
+      "dex": "classes2.dex",
+      "flags": 25
+    },
+    {
+      "descriptor": "Lmozilla/components/compose/base/theme/AcornGradientSchemeKt;->oledAcornGradientScheme:Lmozilla/components/compose/base/theme/AcornGradientScheme;",
+      "dex": "classes2.dex",
+      "flags": 25
+    },
+    {
+      "descriptor": "Lmozilla/components/compose/base/theme/AcornGradientSchemeKt;->privateAcornGradientScheme:Lmozilla/components/compose/base/theme/AcornGradientScheme;",
+      "dex": "classes2.dex",
+      "flags": 25
+    },
+    {
+      "descriptor": "Lmozilla/components/compose/base/utils/ColorStop;->colorStop:Lkotlin/Pair;",
+      "dex": "classes2.dex",
+      "flags": 17
+    },
+    {
+      "descriptor": "Lmozilla/components/compose/base/utils/Position;->position:F",
+      "dex": "classes2.dex",
+      "flags": 17
     }
   ],
   "appearance_methods": [
@@ -788,6 +889,42 @@
       "descriptor": "Landroidx/fragment/app/Fragment;->getActivity()Landroidx/fragment/app/FragmentActivity;",
       "dex": "classes.dex",
       "flags": 17
+    },
+    {
+      "code_offset": 10429072,
+      "descriptor": "Landroidx/compose/ui/graphics/Color;-><init>(J)V",
+      "dex": "classes.dex",
+      "flags": 69633
+    },
+    {
+      "code_offset": 6235024,
+      "descriptor": "Lkotlin/Pair;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V",
+      "dex": "classes3.dex",
+      "flags": 65537
+    },
+    {
+      "code_offset": 7050744,
+      "descriptor": "Lmozilla/components/compose/base/theme/AcornGradient;-><init>(Lmozilla/components/compose/base/theme/AcornGradientType;Ljava/util/List;)V",
+      "dex": "classes2.dex",
+      "flags": 65537
+    },
+    {
+      "code_offset": 7051416,
+      "descriptor": "Lmozilla/components/compose/base/theme/AcornGradientScheme;-><init>(Lmozilla/components/compose/base/theme/AcornGradient;Lmozilla/components/compose/base/theme/AcornGradient;Lmozilla/components/compose/base/theme/AcornGradient;Lmozilla/components/compose/base/theme/AcornGradient;Lmozilla/components/compose/base/theme/AcornGradient;)V",
+      "dex": "classes2.dex",
+      "flags": 65537
+    },
+    {
+      "code_offset": 7054460,
+      "descriptor": "Lmozilla/components/compose/base/theme/AcornThemeKt;->ProvideAcornTokens(Lmozilla/components/compose/base/theme/layout/AcornWindowSize;Lmozilla/components/compose/base/theme/AcornColors;Lmozilla/components/compose/base/theme/AcornGradientScheme;Landroidx/compose/runtime/internal/ComposableLambdaImpl;Landroidx/compose/runtime/Composer;I)V",
+      "dex": "classes2.dex",
+      "flags": 25
+    },
+    {
+      "code_offset": 7058600,
+      "descriptor": "Lmozilla/components/compose/base/utils/ColorStop;-><init>(Lkotlin/Pair;)V",
+      "dex": "classes2.dex",
+      "flags": 69633
     }
   ],
   "b03_accessors": [
