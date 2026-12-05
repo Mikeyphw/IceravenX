@@ -92,13 +92,38 @@ internal class AppearanceSurfaces(private val loader:ClassLoader) {
         val next=appearanceOrder(original,appearance.toolbarOrder){item->known.lastOrNull{it.first.get()===item}?.second}
         return if(next==original)original else ArrayList(next)
     }
+    private fun accentRgb(appearance:AppearanceSettings,context:Context?,dark:Boolean):Int? = when(appearance.palette){
+        NativePalette.STOCK->null
+        NativePalette.CUSTOM->AppearanceColor.rgb(appearance.accent)
+        NativePalette.MATERIAL_YOU->{if(Build.VERSION.SDK_INT<31||context==null)null else {val resource=if(dark)android.R.color.system_accent1_200 else android.R.color.system_accent1_700;context.getColor(resource) and 0xffffff}}
+    }
+    // Resolve only when requested. No class initialization or palette substitution for Stock.
+    private val gradientAdapter = lazy { AcornAccentAdapter(::type) }
+    private val gradients by gradientAdapter
+    private fun stockSurface(factory:String):Int? {
+        val native=type("mozilla.components.compose.base.theme.AcornColorsKt").getDeclaredMethod(factory).invoke(null)
+        require(native?.javaClass===colorScheme)
+        return AppearanceColor.unpack(colorFields[colorNames.indexOf("surface")].getLong(native))
+    }
+    private val lightSurface by lazy { stockSurface("acornLightColorScheme") }
+    private val darkSurface by lazy { stockSurface("acornDarkColorScheme") }
+    fun gradientArgs(args:List<Any?>,appearance:AppearanceSettings,context:Context?,active:Boolean):Array<Any?>? {
+        if(args.size!=6)return null
+        if((!active || appearance.palette==NativePalette.STOCK) && !gradientAdapter.isInitialized())return null
+        val palette=args[1];val original=args[2]
+        val theme=gradients.theme(palette,original) ?: return null
+        val rgb=if(active)accentRgb(appearance,context,theme!=AccentTheme.LIGHT)else null
+        val surface=if(rgb==null)null else when(theme){AccentTheme.LIGHT->lightSurface;AccentTheme.DARK->darkSurface;AccentTheme.OLED->0}
+        val replacement=gradients.replace(palette,original,rgb,surface)
+        if(replacement===original)return null
+        // Third composable parameter (gradient) has three dirty bits at 7..9.
+        // Clear them so the native composer re-evaluates the replacement identity.
+        val dirty=args[5] as? Int ?: return null
+        return args.toTypedArray().also{it[2]=replacement;it[5]=dirty and 0x380.inv()}
+    }
     fun palette(original:Any?,appearance:AppearanceSettings,context:Context?,dark:Boolean):Any? {
         if(appearance.palette==NativePalette.STOCK||original?.javaClass!==colorScheme)return original
-        val rgb=when(appearance.palette){
-            NativePalette.STOCK->return original
-            NativePalette.CUSTOM->AppearanceColor.rgb(appearance.accent)
-            NativePalette.MATERIAL_YOU->{if(Build.VERSION.SDK_INT<31||context==null)return original;val resource=if(dark)android.R.color.system_accent1_200 else android.R.color.system_accent1_700;context.getColor(resource) and 0xffffff}
-        }
+        val rgb=accentRgb(appearance,context,dark) ?: return original
         val values=colorFields.map{it.getLong(original)}.toMutableList()
         val surface=AppearanceColor.unpack(values[colorNames.indexOf("surface")])?:return original
         val inverse=AppearanceColor.unpack(values[colorNames.indexOf("inverseSurface")])?:return original

@@ -112,5 +112,8 @@ See [UX05 design, integration and acceptance](UX05-MEDIA-CONTEXT.md). Hosted and
 ## UX08 — WebExtension presentation
 [Workspace navigation, exact selection, reviewed media/appearance/settings and security boundaries](UX08-WEBEXTENSION.md). Physical and hosted acceptance remain separate.
 
+## UX08-HF01 — Native accent integration
+[Exact APK semantic gradient adapter, limits and device acceptance](UX08-HF01-ACCENT.md). Resolve the native loading-gradient coverage gap before UX09.
+
 ## UX09 — Physical UI and accessibility acceptance
 Exercise the admitted Android/Gecko runtime and installed extension with portrait/landscape, text scaling, screen readers, navigation, permission/refusal/recovery, and native integration. Record exact device/build evidence; no release claim from local fixtures.

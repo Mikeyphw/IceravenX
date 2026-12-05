@@ -212,6 +212,10 @@ class ModuleEntry : XposedModule() {
                             val active=registry?.active(feature)==true
                             // Disabling a gesture before native admission avoids interrupting an already-started gesture.
                             if(active && method.name=="onSwipeStarted" && settings.traySwipe==AppearanceToggle.OFF) false
+                            else if(method.name=="ProvideAcornTokens") {
+                                val args=try{surfaces.gradientArgs(chain.args,settings,context.get(),active)}catch(_:Exception){registry?.callbackFailure(feature);null}catch(_:LinkageError){registry?.callbackFailure(feature);null}
+                                if(args==null)chain.proceed() else chain.proceed(args)
+                            }
                             else if(active && method.name=="height-3ABfNKs") {
                                 val args=try{surfaces.heightArgs(chain.args,settings)}catch(_:Exception){registry?.callbackFailure(feature);null}
                                 if(args==null)chain.proceed() else chain.proceed(args)

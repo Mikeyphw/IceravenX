@@ -31,7 +31,7 @@ class ResolutionRecovery(unittest.TestCase):
 p = pathlib.Path(os.environ['FIXTURE_COUNT'])
 index = int(p.read_text()) if p.exists() else 0
 p.write_text(str(index+1))
-assert sys.argv[1:] == ['--no-daemon','--console=plain',':app:testDebugUnitTest',':app:lintDebug',':app:assembleDebug']
+assert sys.argv[1:] == ['--no-daemon','--console=plain'] + (['--refresh-dependencies'] if index else []) + [':app:testDebugUnitTest',':app:lintDebug',':app:assembleDebug']
 code, output = json.loads(os.environ['FIXTURE_RESPONSES'])[index]
 print(output, end='')
 sys.exit(code)
@@ -72,6 +72,32 @@ sys.exit(code)
 
     def test_second_nonresolution_failure_preserved(self):
         self.assertEqual(self.exercise([(1, FAILURE), (7, 'unexpected failure\n')])[:3], (7, 2, [15]))
+
+    def test_root_classpath_metadata_failure_refreshes(self):
+        failure = '\n'.join((
+            'FAILURE: Build failed with an exception.', '* What went wrong:',
+            gradle.ROOT_CONFIGURATION, gradle.CLASSPATH_RESOLUTION,
+            '   ' + gradle.CLASSPATH_MISSING[0], 'BUILD FAILED in 19s',
+        )) + '\n'
+        code, count, waits, log = self.exercise([(1, failure), (0, 'BUILD SUCCESSFUL\n')])
+        self.assertEqual((code, count, waits), (0, 2, [15]))
+        self.assertIn(failure, log)
+        self.assertIn('refreshing dependency metadata', log)
+        self.assertEqual(self.exercise([(1, failure)] * 3)[:3], (1, 3, [15, 30]))
+        for bad in (
+            failure.replace(gradle.CLASSPATH_RESOLUTION, '> Could not resolve configuration debugRuntimeClasspath.'),
+            failure.replace(gradle.ROOT_CONFIGURATION, "A problem occurred configuring root project 'Other'."),
+            failure.replace(gradle.CLASSPATH_MISSING[0], '> Could not find example:unknown:1.0.'),
+            failure.replace('BUILD FAILED', '   > Dependency verification failed\nBUILD FAILED'),
+            failure.replace('BUILD FAILED', '   > PKIX path building failed\nBUILD FAILED'),
+            '> Task :app:lintDebug FAILED\n' + failure,
+        ):
+            with self.subTest(log=bad):
+                self.assertEqual(self.exercise([(1, bad)])[:3], (1, 1, []))
+
+    def test_marker_integrity_failure_not_retried(self):
+        failure = FAILURE.replace('BUILD FAILED', '   > Checksum mismatch\nBUILD FAILED')
+        self.assertEqual(self.exercise([(1, failure)])[:3], (1, 1, []))
 
     def test_ambiguous_exit_not_retried(self):
         self.assertEqual(self.exercise([(2, FAILURE)])[:3], (2, 1, []))

@@ -1,6 +1,8 @@
 package io.github.mikeyphw.iceravenx.settings
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.*
@@ -115,6 +117,14 @@ import io.github.mikeyphw.iceravenx.foundation.*
                 Column(Modifier.padding(8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     if(!p.bottom) PreviewToolbar(accent,onAccent,p)
                     Text("Example page",style=MaterialTheme.typography.titleMedium)
+                    val previewRgb=if(a.palette==NativePalette.CUSTOM)AppearanceColor.rgb(a.accent)else if(a.palette==NativePalette.MATERIAL_YOU){(accent.red*255).toInt() shl 16 or ((accent.green*255).toInt() shl 8) or (accent.blue*255).toInt()}else null
+                    if(previewRgb!=null){
+                        val surfaceRgb=if(a.theme==BrowserTheme.OLED)0 else if(dark)0x202124 else 0xf5f5f5
+                        val stops=AccentEngine.preview(previewRgb,surfaceRgb).map{Color((0xff000000L or it.toLong()).toInt())}
+                        Box(Modifier.fillMaxWidth().height(4.dp).background(Brush.horizontalGradient(stops),RoundedCornerShape(2.dp)))
+                        Text("Illustrative loading accent",style=MaterialTheme.typography.bodySmall)
+                    }
+
                     Text("Read a sample paragraph at the requested text scale.",fontSize=(14f*p.textScale).sp)
                     Text("Homepage: ${p.homeSummary}")
                     if(p.trayColumns==1) repeat(2){ Surface(color=foreground.copy(alpha=.10f),shape=RoundedCornerShape(8.dp),modifier=Modifier.fillMaxWidth()){Text("Sample tab ${it+1}",Modifier.padding(8.dp))} }

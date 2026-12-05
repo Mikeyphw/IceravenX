@@ -44,11 +44,20 @@ def check_zip(archive, dest, version=VERSION):
     if not binary.is_file() or not os.access(binary,os.X_OK): raise Refused('Gradle executable missing')
     return binary
 
-# This exact configuration-stage failure has occurred on required CI while the
-# independent CI24 job successfully resolved the same pinned plugin and compiled
-# the same source. Retry configuration, never a failed compilation/test/lint task.
+# Required CI has observed missing Compose marker and classpath metadata while
+# CI24 resolved the same pinned toolchain. Refresh dependency metadata on the
+# bounded retries; Gradle caches negative repository lookups. Never replay a
+# compilation, test or lint failure.
 COMPOSE_RESOLUTION = "Plugin [id: 'org.jetbrains.kotlin.plugin.compose', version: '2.4.21', apply: false] was not found in any of the following sources:"
 COMPOSE_ARTIFACT = "could not resolve plugin artifact 'org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin:2.4.21'"
+ROOT_CONFIGURATION = "A problem occurred configuring root project 'IceravenX'."
+CLASSPATH_RESOLUTION = "> Could not resolve all artifacts for configuration 'classpath'."
+CLASSPATH_MISSING = (
+    '> Could not find org.jetbrains.kotlin:kotlin-stdlib:2.3.20.',
+    '> Could not find org.jetbrains.kotlin:kotlin-reflect:2.3.20.',
+    '> Could not find org.jetbrains:annotations:13.0.',
+    '> Could not find org.jetbrains.kotlin:kotlin-gradle-plugins-bom:2.4.21.',
+)
 RETRY_DELAYS = (15, 30)
 
 class GradleAttempt:
@@ -57,6 +66,11 @@ class GradleAttempt:
         self.tasks_started = False
         self.plugin_missing = False
         self.artifact_missing = False
+        self.root_configuration = False
+        self.classpath_resolution = False
+        self.classpath_missing = False
+        self.in_details = False
+        self.unsafe_failure = False
         self.failure = False
         self.success = False
         self.other_problem = False
@@ -71,15 +85,33 @@ class GradleAttempt:
         if line == '* What went wrong:':
             self.problems += 1
             self.in_problem = True
+            self.in_details = True
         elif self.in_problem and line:
             if line == COMPOSE_RESOLUTION:
                 self.plugin_missing = True
+            elif line == ROOT_CONFIGURATION:
+                self.root_configuration = True
             else:
                 self.other_problem = True
             self.problem_seen = True
             self.in_problem = False
-        if COMPOSE_ARTIFACT in line:
-            self.artifact_missing = True
+        if line.startswith('* ') and line != '* What went wrong:':
+            self.in_details = False
+        if self.in_details:
+            if line == CLASSPATH_RESOLUTION:
+                self.classpath_resolution = True
+            if line in CLASSPATH_MISSING:
+                self.classpath_missing = True
+            if COMPOSE_ARTIFACT in line:
+                self.artifact_missing = True
+            # Do not retry integrity, trust, authorization or explicit verification
+            # failures even if a missing dependency appears in the same report.
+            if any(term in line.lower() for term in (
+                'checksum', 'verification failed', 'signature verification',
+                'pkix', 'certificate', '401 unauthorized', '403 forbidden',
+                'authentication failed', 'access denied', 'permission denied',
+            )):
+                self.unsafe_failure = True
         if line.startswith('BUILD FAILED'):
             self.failure = True
         if line.startswith('BUILD SUCCESSFUL'):
@@ -87,13 +119,18 @@ class GradleAttempt:
 
     def retryable(self, code):
         return (code == 1 and self.failure and not self.success and self.problems == 1
-                and self.problem_seen and self.plugin_missing and self.artifact_missing
-                and not self.other_problem and not self.tasks_started)
+                and self.problem_seen and not self.other_problem and not self.tasks_started
+                and not self.unsafe_failure
+                and ((self.plugin_missing and self.artifact_missing)
+                     or (self.root_configuration and self.classpath_resolution and self.classpath_missing)))
 
 
 def run_gradle(gradle, args, env):
-    command = [str(gradle), '--no-daemon', '--console=plain', *args]
     for index in range(len(RETRY_DELAYS) + 1):
+        command = [str(gradle), '--no-daemon', '--console=plain']
+        if index:
+            command.append('--refresh-dependencies')
+        command.extend(args)
         attempt = GradleAttempt()
         # Always stream the original failure and preserve its real exit status.
         # The archive and toolchain remain the exact verified bytes for every try.
@@ -108,8 +145,8 @@ def run_gradle(gradle, args, env):
         if index == len(RETRY_DELAYS) or not attempt.retryable(code):
             return code
         delay = RETRY_DELAYS[index]
-        print(f'Gradle configuration-only Compose resolution failure (exit {code}); '
-              f'retrying pinned build in {delay}s ({index + 2}/{len(RETRY_DELAYS) + 1}).', flush=True)
+        print(f'Gradle configuration-only dependency resolution failure (exit {code}); '
+              f'refreshing dependency metadata and retrying pinned build in {delay}s ({index + 2}/{len(RETRY_DELAYS) + 1}).', flush=True)
         time.sleep(delay)
     raise AssertionError('unreachable retry loop')
 

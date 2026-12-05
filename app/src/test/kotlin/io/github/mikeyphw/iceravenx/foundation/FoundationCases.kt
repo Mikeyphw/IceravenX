@@ -62,7 +62,106 @@ object FoundationCases {
     private fun book(vararg tabs:WorkspaceTab)=WorkspaceBook().upsert(workspaceGroup).reconcile(tabs.toList(),true)
     private fun ext(id:String="test",on:Boolean=false)=ExtensionInfo(ExtensionKey(id,"1",1),id,on,false,false,false,0,0)
     private fun mediaObs(generation:Long=1,flags:Long=399L,fullscreen:Boolean=true,pip:Boolean=false,playback:MediaPlayback=MediaPlayback.PLAYING)=MediaObservation(MediaIdentity("tab",10,generation),playback,flags,120.0,30.0,1.0,1920,1080,1,1,fullscreen,pip)
+    // Public fields and constructor order model the exact APK reflection surface; no Android claims.
+    class AccentFixturePosition(@JvmField val position:Float)
+    class AccentFixtureColor(@JvmField val value:Long)
+    class AccentFixturePair(@JvmField val first:Any,@JvmField val second:Any)
+    class AccentFixtureStop(@JvmField val colorStop:AccentFixturePair)
+    class AccentFixtureType(val angle:Float)
+    class AccentFixtureGradient(@JvmField val type:AccentFixtureType,@JvmField val colorStops:List<AccentFixtureStop>)
+    class AccentFixtureScheme(@JvmField val cfr:AccentFixtureGradient,@JvmField val accent:AccentFixtureGradient,
+        @JvmField val accentSubtle:AccentFixtureGradient,@JvmField val tabOutline:AccentFixtureGradient,@JvmField val privacyMask:AccentFixtureGradient)
+    class AccentFixturePalette
+    object AccentFixtureColorsKt {
+        @JvmField val lightColorPalette=AccentFixturePalette()
+        @JvmField val darkColorPalette=AccentFixturePalette()
+        @JvmField val oledColorPalette=AccentFixturePalette()
+        @JvmField val privateColorPalette=AccentFixturePalette()
+    }
+    object AccentFixtureGradientsKt {
+        private fun gradient(angle:Float,a:Long,b:Long,start:Float=0f,end:Float=1f)=AccentFixtureGradient(AccentFixtureType(angle),listOf(
+            AccentFixtureStop(AccentFixturePair(AccentFixturePosition(start),AccentFixtureColor(a))),AccentFixtureStop(AccentFixturePair(AccentFixturePosition(end),AccentFixtureColor(b)))))
+        private fun scheme(light:Boolean):AccentFixtureScheme {
+            val violet=0xffb393ff00000000UL.toLong();val deep=0xff764edd00000000UL.toLong()
+            return AccentFixtureScheme(gradient(135f,0xff00000000000000UL.toLong(),deep),
+                gradient(96f,violet,if(light)0xffff8f5d00000000UL.toLong()else deep,0f,.71f),
+                gradient(if(light)150f else 146f,0x00000000ff000000L,0x00000000ff000000L,.4f,1f),
+                gradient(96f,violet,deep,0f,.71f),gradient(90f,0xffcdb7ff00000000UL.toLong(),0xffffffff00000000UL.toLong()))
+        }
+        @JvmField val lightAcornGradientScheme=scheme(true)
+        @JvmField val darkAcornGradientScheme=scheme(false)
+        @JvmField val oledAcornGradientScheme=darkAcornGradientScheme
+        @JvmField val privateAcornGradientScheme=scheme(false)
+    }
+    private fun accentAdapter()=AcornAccentAdapter { name ->
+        when(name.substringAfterLast('.')) {
+            "AcornGradient"->AccentFixtureGradient::class.java;"AcornGradientScheme"->AccentFixtureScheme::class.java
+            "AcornGradientSchemeKt"->AccentFixtureGradientsKt::class.java;"AcornColors"->AccentFixturePalette::class.java
+            "AcornColorsKt"->AccentFixtureColorsKt::class.java;"AcornGradientType"->AccentFixtureType::class.java
+            "ColorStop"->AccentFixtureStop::class.java;"Position"->AccentFixturePosition::class.java
+            "Color"->AccentFixtureColor::class.java;"Pair"->AccentFixturePair::class.java
+            else->error("unexpected target class")
+        }
+    }
+    private fun shades(g:AccentFixtureGradient)=g.colorStops.map{(it.colorStop.second as AccentFixtureColor).value}
+    private fun positions(g:AccentFixtureGradient)=g.colorStops.map{(it.colorStop.first as AccentFixturePosition).position}
     val cases: Map<String, () -> Unit> = linkedMapOf(
+        "hf01_gradient_actual_srgb_transparent_encoding" to {
+            val raw=listOf(AccentStop(.4f,0x00000000ff000000L),AccentStop(1f,0x00000000ff000000L))
+            checkEq(raw,AccentEngine.stops(AccentRole.SUBTLE,raw,0x21ab87,0xffffff))
+        },
+        "hf01_gradient_chromatic_stops_and_contrast" to {
+            for(surface in listOf(0,0xffffff,0x202124,0xf5f5f5))for(rgb in listOf(0,0xffffff,0xff0000,0x21ab87,0x1245fa)){
+                val raw=listOf(AccentStop(0f,0xffb393ff00000000UL.toLong()),AccentStop(.71f,0xffff8f5d00000000UL.toLong()))
+                val next=AccentEngine.stops(AccentRole.ACCENT,raw,rgb,surface)
+                checkEq(raw.map{it.position},next.map{it.position});check(next!=raw)
+                check(next.all{AppearanceColor.contrast(AppearanceColor.unpack(it.packed)!!,surface)>=4.5})
+                checkEq(2,next.map{it.packed}.distinct().size)
+            }
+        },
+        "hf01_gradient_opacity_neutral_and_refusal" to {
+            val raw=listOf(AccentStop(0f,0x80b393ff00000000UL.toLong()),AccentStop(.71f,0xffffffff00000000UL.toLong()),AccentStop(1f,0x00000000ff000000L))
+            val next=AccentEngine.stops(AccentRole.CFR,raw,0x11aa33,0xffffff)
+            checkEq(128L,next[0].packed ushr 56);checkEq(raw[1],next[1]);checkEq(raw[2],next[2]);check(next[0]!=raw[0])
+            refusal{AccentEngine.stops(AccentRole.ACCENT,raw.reversed(),0x11aa33,0xffffff)}
+            refusal{AccentEngine.stops(AccentRole.ACCENT,listOf(raw[0].copy(packed=1L),raw[1]),0x11aa33,0xffffff)}
+        },
+        "hf01_reflection_reconstructs_all_visible_accent_roles" to {
+            val a=accentAdapter();val p=AccentFixtureColorsKt.lightColorPalette;val stock=AccentFixtureGradientsKt.lightAcornGradientScheme
+            val next=a.replace(p,stock,0x21ab87,0xffffff) as AccentFixtureScheme
+            check(next!==stock);check(next.privacyMask===stock.privacyMask);check(next.accentSubtle===stock.accentSubtle)
+            for((x,y) in listOf(stock.accent to next.accent,stock.cfr to next.cfr,stock.tabOutline to next.tabOutline)){
+                check(x.type===y.type);checkEq(positions(x),positions(y));check(shades(x)!=shades(y));check(x!==y)
+            }
+            checkEq(listOf(0xffb393ff00000000UL.toLong(),0xffff8f5d00000000UL.toLong()),shades(stock.accent))
+        },
+        "hf01_private_unknown_and_mixed_palettes_unchanged" to {
+            val a=accentAdapter();val c=AccentFixtureColorsKt;val g=AccentFixtureGradientsKt
+            for((p,s) in listOf(c.privateColorPalette to g.privateAcornGradientScheme,c.privateColorPalette to g.darkAcornGradientScheme,c.lightColorPalette to g.privateAcornGradientScheme,c.lightColorPalette to g.darkAcornGradientScheme,AccentFixturePalette() to g.lightAcornGradientScheme)){
+                checkEq(null,a.theme(p,s));check(a.replace(p,s,0x21ab87,0xffffff)===s)
+            }
+        },
+        "hf01_oled_shared_stock_identity_and_restore" to {
+            val a=accentAdapter();val c=AccentFixtureColorsKt;val g=AccentFixtureGradientsKt
+            check(g.darkAcornGradientScheme===g.oledAcornGradientScheme)
+            checkEq(AccentTheme.DARK,a.theme(c.darkColorPalette,g.darkAcornGradientScheme));checkEq(AccentTheme.OLED,a.theme(c.oledColorPalette,g.oledAcornGradientScheme))
+            val oled=a.replace(c.oledColorPalette,g.oledAcornGradientScheme,0x21ab87,0)!!
+            val dark=a.replace(c.darkColorPalette,g.darkAcornGradientScheme,0x21ab87,0x202124)!!
+            check(oled!==dark);check(a.replace(c.oledColorPalette,oled,0x21ab87,0)===oled)
+            check(a.replace(c.oledColorPalette,oled,null,null)===g.oledAcornGradientScheme)
+            check(a.replace(c.darkColorPalette,dark,null,null)===g.darkAcornGradientScheme)
+        },
+        "hf01_recomposition_does_not_drift_or_recolor_stock" to {
+            val a=accentAdapter();val p=AccentFixtureColorsKt.lightColorPalette;val stock=AccentFixtureGradientsKt.lightAcornGradientScheme
+            var next=a.replace(p,stock,0x21ab87,0xffffff);val first=next
+            repeat(100){next=a.replace(p,next,0x21ab87,0xffffff);check(next===first)}
+            val changed=a.replace(p,next,0x1122dd,0xffffff);check(changed!==next)
+            check(a.replace(p,changed,null,null)===stock);check(a.replace(p,stock,null,null)===stock)
+        },
+        "hf01_preview_shares_accent_tones" to {
+            val stops=listOf(AccentStop(0f,0xffb393ff00000000UL.toLong()),AccentStop(.71f,0xff764edd00000000UL.toLong()))
+            for(surface in listOf(0,0xffffff))checkEq(AccentEngine.preview(0x21ab87,surface),AccentEngine.stops(AccentRole.ACCENT,stops,0x21ab87,surface).map{AppearanceColor.unpack(it.packed)!!})
+        },
         "ux07_stock_preview_is_illustrative" to {val a=AppearanceSettings();val p=AppearancePresentation.preview(a,false);checkEq(1,p.trayColumns);checkEq(48,p.toolbarHeight);checkEq(1f,p.textScale);check("stock" in p.summary);checkEq(emptyList<String>(),AppearancePresentation.changed(a,a))},
         "ux07_preview_placement_and_height" to {val a=AppearanceSettings(placement=ToolbarPlacement.BOTTOM,density=ToolbarDensity.EXPANDED,heightExtraDp=16);val p=AppearancePresentation.preview(a,false);check(p.bottom);checkEq(72,p.toolbarHeight);checkEq(listOf("Toolbar"),AppearancePresentation.changed(AppearanceSettings(),a))},
         "ux07_preview_tray_portrait_landscape" to {for((tray,counts) in listOf(TrayLayout.GRID to (2 to 3),TrayLayout.COMPACT to (3 to 4),TrayLayout.LIST to (1 to 1))){val a=AppearanceSettings(tray=tray);checkEq(counts.first,AppearancePresentation.preview(a,false).trayColumns);checkEq(counts.second,AppearancePresentation.preview(a,true).trayColumns)}},

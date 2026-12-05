@@ -14,9 +14,9 @@ class AppearanceContractTests(unittest.TestCase):
         methods=self.profile['appearance_methods']
         active=self.profile['appearance_active_methods']
         fields=self.profile['appearance_fields']
-        self.assertEqual(33,len(active))
-        self.assertEqual(40,len(methods))
-        self.assertEqual(60,len(fields))
+        self.assertEqual(34,len(active))
+        self.assertEqual(46,len(methods))
+        self.assertEqual(80,len(fields))
         self.assertEqual(len(methods),len({m['descriptor'] for m in methods}))
         self.assertEqual(len(fields),len({m['descriptor'] for m in fields}))
         self.assertTrue(set(active)<{m['descriptor'] for m in methods})
@@ -72,3 +72,17 @@ class AppearanceContractTests(unittest.TestCase):
     def test_source_candidate_docs(self):
         self.assertIn('B06-APPEARANCE.md',(self.root/'docs/ROADMAP.md').read_text())
         self.assertIn('AppearanceSettingsScreen(settings, config)',(self.src/'settings/MainActivity.kt').read_text())
+
+    def test_hf01_native_gradient_hook_and_roster(self):
+        active=self.profile['appearance_active_methods']
+        self.assertEqual(1,sum('ProvideAcornTokens(' in name for name in active))
+        self.assertEqual(8,len([n for n in jvm_evidence.roster(self.root) if n.startswith('hf01_')]))
+        adapter=(self.src/'foundation/AccentEngine.kt').read_text()
+        module=(self.src/'runtime/ModuleEntry.kt').read_text()
+        surfaces=(self.src/'runtime/AppearanceSurfaces.kt').read_text()
+        for marker in ['privacyMask','paletteFields','stockFields','WeakReference','index !in 0..2']:
+            self.assertIn(marker,adapter)
+        self.assertIn('surfaces.gradientArgs(chain.args,settings,context.get(),active)',module)
+        self.assertIn('dirty and 0x380.inv()',surfaces)
+        self.assertIn('!gradientAdapter.isInitialized()',surfaces)
+        self.assertIn('UX08-HF01-ACCENT.md',(self.root/'docs/ROADMAP.md').read_text())
